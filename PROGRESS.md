@@ -1,6 +1,6 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 35 web part built, test pending (2026-11-28).
+Audit date: 2026-11-28. Last update: item 36 optimisation and error pages (2026-11-28).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
@@ -85,7 +85,7 @@ PARTIAL items count for 0 j.
 | 33 | Log model versions | 3 | AI | NOT STARTED | No code. | Everything. |
 | 34 | Data quality / privacy for models | 4 | AI | NOT STARTED | No code. | Everything. |
 | 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | PARTIAL | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html` (single-hue bar charts with hover titles and « Voir les données » tables), links in the sidebar and the admin dashboard | **Only the automated test is missing** (tests skipped on request); add one to reach DONE. AI predictions come with the `ia` app. |
-| 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | PARTIAL | 257 passing tests, including a full workflow test (`candidatures/tests.py:34-81`) and role-access tests in every app. `select_related`/`prefetch_related` in the views. | No integration test across the whole chain (offer → PFE → deliverable → defense → grade). No performance check. |
+| 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | PARTIAL | 257 passing tests (last full run after item 22), with a workflow test (`candidatures/tests.py:34-81`) and role-access tests in every app. Query audit of 28 pages for the 5 roles with ~40 extra projects: every page now runs a fixed number of queries (4–20); two pages that grew with the data were fixed: « Projets à encadrer » 39 → 7 (`pfe/views.py:293`, last deliverable via a subquery) and « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`, finish rule on prefetched deliverables). Custom error pages `templates/404.html`, `templates/500.html` (next to the existing `403.html`) | **An integration test across the whole chain** (offer → application → PFE → deliverable → defense → grade) and query-count tests that lock these numbers in (skipped on request). |
 | 37 | Stable production URL | 5 | Web | NOT STARTED | `crud/settings.py` is in development mode only (DEBUG, no `ALLOWED_HOSTS`/static config for production). No deployment files. | Everything. |
 | 38 | Technical docs + user manual | 4 | Web | PARTIAL | `README.md` (install, demo data, demo accounts), `CONTRIBUTING.md` | No user manual per role. No architecture/technical documentation (models, roles, flows). |
 | 39 | Final acceptance testing | 5 | Web | NOT STARTED | No acceptance checklist or report. | Everything (comes last). |
@@ -296,3 +296,15 @@ What's left (outside item 22): nothing.
 Files changed: `accounts/analytique.py` (new), `accounts/views.py`, `accounts/urls.py`, `templates/accounts/pilotage.html` (new), `templates/partials/_bar_list.html` (new), `templates/partials/_sidebar.html`, `templates/accounts/dashboards/admin.html`.
 
 What's left: one automated test of the page (skipped on request), then item 35 is DONE.
+
+### Item 36: performance audit and error pages (2026-11-28, tests pending)
+
+- **Query audit**: the number of database queries was measured on 28 pages (every role) with the demo data, then again after adding about 40 projects, 120 deliverables, 40 applications and 10 defenses. Two pages grew with the data (one query per row) and were fixed:
+  - « Projets à encadrer »: 9 → 39 queries before the fix, **7** after (the last deliverable of each project is fetched with one subquery);
+  - « Mes étudiants »: 7 → 27 before, **7** after (the « Terminer » rule now reads the deliverables already loaded; checked to give the same answer as before on all 44 projects).
+  All other pages stayed flat (4–20 queries whatever the data size).
+- **Error pages**: a 404 page (« Page introuvable ») and a standalone 500 page, matching the existing 403 page, instead of Django's defaults when `DEBUG` is off.
+
+Files changed: `pfe/views.py`, `pfe/workflow.py`, `templates/pfe/affectations.html`, `templates/404.html` (new), `templates/500.html` (new).
+
+What's left: the whole-chain integration test and query-count tests (skipped on request), then item 36 is DONE.

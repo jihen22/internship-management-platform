@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import IntegrityError, transaction
+from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -297,9 +298,13 @@ def affectations(request):
         .select_related(*related)
         .order_by('-date_creation')
     )
+    dernier_livrable = (
+        Livrable.objects.filter(projet=OuterRef('pk')).order_by('-date_depot', '-pk').values('titre')[:1]
+    )
     mes_projets = (
         ProjetPFE.objects.filter(encadrant_acad=request.user)
         .select_related(*related)
+        .annotate(dernier_livrable=Subquery(dernier_livrable))
         .order_by('-date_creation')
     )
 

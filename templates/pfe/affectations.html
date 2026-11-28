@@ -177,13 +177,11 @@
                 {% include "partials/_status_badge.html" with status=projet.status label=projet.get_status_display %}
               </td>
               <td>
-                {% with livrable=projet.livrables.first %}
-                  {% if livrable %}
-                    <span class="small">{{ livrable.titre }}</span>
-                  {% else %}
-                    <span class="text-muted small">Aucun dépôt</span>
-                  {% endif %}
-                {% endwith %}
+                {% if projet.dernier_livrable %}
+                  <span class="small">{{ projet.dernier_livrable }}</span>
+                {% else %}
+                  <span class="text-muted small">Aucun dépôt</span>
+                {% endif %}
               </td>
               <td class="text-end">
                 {% if projet.status == 'EN_COURS' %}

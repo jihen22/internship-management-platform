@@ -44,10 +44,13 @@ def _garde_affecter(projet, encadrant_acad=None, **_):
 
 
 def _garde_terminer(projet, **_):
-    livrables = projet.livrables.dernieres_versions()
-    if not livrables.filter(status=Livrable.Status.VALIDE).exists():
+    # Uses projet.livrables.all() so lists that prefetch the deliverables run no extra query.
+    tous = list(projet.livrables.all())
+    remplaces = {lv.version_precedente_id for lv in tous if lv.version_precedente_id}
+    dernieres = [lv for lv in tous if lv.pk not in remplaces]
+    if not any(lv.status == Livrable.Status.VALIDE for lv in dernieres):
         return "Au moins un livrable doit être validé avant de terminer le projet."
-    if livrables.filter(status=Livrable.Status.DEPOSE).exists():
+    if any(lv.status == Livrable.Status.DEPOSE for lv in dernieres):
         return "Des livrables attendent encore votre validation."
     return None
 
