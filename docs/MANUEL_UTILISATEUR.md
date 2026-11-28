@@ -1,0 +1,114 @@
+# Manuel utilisateur — Plateforme de gestion des stages et PFE
+
+Ce manuel explique comment utiliser la plateforme, rôle par rôle.
+Après connexion, chaque utilisateur arrive sur **son tableau de bord** ; le menu de gauche
+ne montre que les pages de son rôle. La cloche en haut affiche les notifications.
+
+**Pour tous les rôles — Mon profil** (menu du haut → « Mon profil ») : modifier son prénom,
+son nom, son e-mail et son mot de passe, et choisir le thème (clair, sombre, automatique) et
+la couleur d'accent. L'identifiant ne peut pas être modifié.
+
+---
+
+## 1. Étudiant
+
+**Créer son compte** : page d'accueil → « Créer un compte », puis se connecter.
+
+1. **Compléter son profil étudiant** (« Mon profil étudiant ») : filière, niveau, compétences,
+   CV de base, téléphone, présentation. La barre de progression du tableau de bord indique
+   ce qui manque.
+2. **Chercher des offres** (« Offres ») : recherche par mot-clé (titre, description,
+   compétences) et filtre Stage / PFE. Seules les offres validées sont visibles.
+3. **Postuler** : ouvrir une offre → « Postuler », joindre un CV et une lettre de motivation.
+   Une seule candidature par offre.
+4. **Suivre ses candidatures** (« Mes candidatures ») : statut En attente / Acceptée /
+   Refusée ; une notification arrive à chaque changement.
+5. **Mon PFE** : le projet est créé automatiquement quand une candidature PFE est acceptée ;
+   sinon, déclarer son sujet (titre, domaine, description). Un encadrant académique du domaine
+   le prendra en charge. La frise « Avancement du projet » montre l'étape actuelle
+   (en attente d'encadrant → en cours → terminé → soutenance planifiée → soutenu).
+6. **Déposer des livrables** (« Mon PFE » → « Déposer un livrable ») : rapport, présentation…
+   Pour corriger un livrable, utiliser **« Nouvelle version »** sur ce livrable : l'historique
+   des versions et les remarques de l'encadrant restent consultables. Le dépôt se ferme quand
+   l'encadrant marque le projet comme terminé.
+7. **Ma soutenance** : date, horaire, salle, jury, puis la moyenne une fois notée.
+   **« Ma convocation »** ouvre la convocation imprimable (« Imprimer / Enregistrer en PDF »).
+
+## 2. Encadrant professionnel (entreprise)
+
+**Créer son compte** : « Créer un compte » → inscription encadrant professionnel (entreprise et
+poste obligatoires).
+
+1. **Mon profil** : informations personnelles, informations de l'entreprise, mot de passe.
+2. **Publier une offre** (« Mes offres » → « Nouvelle offre ») : titre, type (stage ou PFE),
+   **domaine**, description, compétences, durée. « Enregistrer (brouillon) » ou
+   « Soumettre à validation » : l'offre est relue par un encadrant académique du domaine, et
+   une notification indique si elle est publiée ou refusée (avec le motif). Une offre refusée
+   peut être corrigée et soumise de nouveau.
+3. **Candidatures reçues** : liste filtrable par offre, CV et lettre ; « Accepter » ou
+   « Refuser » (l'étudiant est notifié).
+
+## 3. Encadrant académique
+
+Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administration
+(visibles dans « Mon profil »).
+
+1. **Offres à valider** : les offres soumises dans votre domaine ; « Valider » (publication)
+   ou « Refuser » avec un motif.
+2. **Projets à encadrer** : les projets en attente d'un encadrant, avec leur domaine et les
+   **encadrants suggérés** (score selon le domaine et les places libres). Les projets
+   « Suggéré pour vous » apparaissent en premier. « Prendre en charge » n'est possible que
+   pour votre domaine et tant que votre capacité n'est pas atteinte (sinon le bouton est
+   grisé avec la raison). « Créer un projet pour un étudiant » rattache directement un sujet
+   à un étudiant sans projet.
+3. **Livrables à valider** : chaque dépôt (version la plus récente) avec, s'il s'agit d'une
+   nouvelle version, la version précédente et votre remarque. « Valider » ou « À corriger »
+   avec des instructions ; l'étudiant est notifié.
+4. **Mes étudiants** : suivi des projets ; **« Terminer »** quand au moins un livrable est
+   validé et qu'aucun n'attend de relecture (le projet devient planifiable en soutenance),
+   **« Rouvrir »** pour revenir en arrière tant que la soutenance n'est pas planifiée.
+5. **Ma charge** : projets actifs par rapport à la capacité (jauge verte / orange / rouge),
+   travail en attente, soutenances à venir de vos étudiants.
+
+## 4. Administration
+
+1. **Salles et créneaux** : ajouter les salles (nom, bâtiment, places), les désactiver ;
+   ajouter un créneau ou **générer les créneaux d'une journée** (de… à…, durée, pause).
+   Un créneau inutilisé peut être supprimé.
+2. **Planifier une soutenance** : choisir un projet **terminé**, un créneau à venir, une salle
+   disponible et les membres du jury. L'étudiant et le jury sont notifiés.
+3. **Conflits** : si une salle ou un membre du jury est déjà occupé sur un créneau qui se
+   chevauche, l'enregistrement est refusé et des créneaux libres sont proposés (un clic les
+   sélectionne). Les conflits existants sont signalés sur le planning et le tableau de bord ;
+   la page « Conflits de planning » permet de **déplacer** une soutenance en un clic ou de la
+   **modifier** (créneau, salle, jury).
+4. **Planning des soutenances** : une grille par jour (créneaux × salles), puis la liste
+   complète avec les moyennes, les convocations et le bouton « Modifier ».
+5. **Tableau analytique** : chiffres clés, candidatures par mois (3, 6 ou 12 mois), projets
+   par étape et par domaine, offres par domaine, répartition des moyennes, charge des
+   encadrants. Chaque graphique a un tableau « Voir les données ». Les indicateurs prédictifs
+   arriveront avec le module d'IA.
+6. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
+   administrateurs ; fixer le domaine et la capacité des encadrants académiques.
+
+## 5. Membre du jury
+
+1. **Mes soutenances** : vos soutenances avec date, horaire, salle, étudiant et statut de votre
+   note. Pour chacune : **convocation** (imprimable), **dossier** (projet et dernière version de
+   chaque rapport, à télécharger) et saisie de la note.
+2. **Saisir les notes** : note sur 20 (par pas de 0,25) et remarques, modifiables ensuite.
+   Quand tous les membres du jury ont noté, le projet passe automatiquement à « Soutenu » et
+   l'étudiant reçoit sa moyenne.
+
+---
+
+## Questions fréquentes
+
+- **Je ne vois pas une offre que l'entreprise dit avoir publiée** : elle attend sans doute la
+  validation d'un encadrant académique de son domaine.
+- **Le bouton « Prendre en charge » est grisé** : le projet est d'un autre domaine que le vôtre,
+  ou votre capacité d'encadrement est atteinte (voir « Ma charge »).
+- **Je ne peux plus déposer de livrable** : le projet a été marqué comme terminé ; demandez à
+  votre encadrant de le rouvrir si nécessaire.
+- **Un projet n'apparaît pas dans le formulaire de planification** : il doit d'abord être marqué
+  « Terminé » par son encadrant académique, et ne pas avoir déjà de soutenance.

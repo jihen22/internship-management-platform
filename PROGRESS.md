@@ -1,6 +1,6 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 36 optimisation and error pages (2026-11-28).
+Audit date: 2026-11-28. Last update: item 38 done (2026-11-28).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
@@ -31,18 +31,18 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **64 j** | 168 j | **38.1 %** |
-| Non-AI items | **64 j** | 107 j | **59.8 %** |
+| All items | **68 j** | 168 j | **40.5 %** |
+| Non-AI items | **68 j** | 107 j | **63.6 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) = 64 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 38 (4 j) = 68 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 17 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 20, 21, 22 |
-| PARTIAL | 3 | 35, 36, 38 |
+| DONE | 18 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 20, 21, 22, 38 |
+| PARTIAL | 2 | 35, 36 |
 | NOT STARTED | 19 | 9, 11, 15, 17, 18, 23, 24–34, 37, 39 |
 | **Total** | **39** | |
 
@@ -87,7 +87,7 @@ PARTIAL items count for 0 j.
 | 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | PARTIAL | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html` (single-hue bar charts with hover titles and « Voir les données » tables), links in the sidebar and the admin dashboard | **Only the automated test is missing** (tests skipped on request); add one to reach DONE. AI predictions come with the `ia` app. |
 | 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | PARTIAL | 257 passing tests (last full run after item 22), with a workflow test (`candidatures/tests.py:34-81`) and role-access tests in every app. Query audit of 28 pages for the 5 roles with ~40 extra projects: every page now runs a fixed number of queries (4–20); two pages that grew with the data were fixed: « Projets à encadrer » 39 → 7 (`pfe/views.py:293`, last deliverable via a subquery) and « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`, finish rule on prefetched deliverables). Custom error pages `templates/404.html`, `templates/500.html` (next to the existing `403.html`) | **An integration test across the whole chain** (offer → application → PFE → deliverable → defense → grade) and query-count tests that lock these numbers in (skipped on request). |
 | 37 | Stable production URL | 5 | Web | NOT STARTED | `crud/settings.py` is in development mode only (DEBUG, no `ALLOWED_HOSTS`/static config for production). No deployment files. | Everything. |
-| 38 | Technical docs + user manual | 4 | Web | PARTIAL | `README.md` (install, demo data, demo accounts), `CONTRIBUTING.md` | No user manual per role. No architecture/technical documentation (models, roles, flows). |
+| 38 | Technical docs + user manual | 4 | Web | **DONE** | `docs/ARCHITECTURE.md` (stack, apps, roles and access control, data model diagram, PFE lifecycle diagram, business rules with their code location, notifications, AI extension points, development and migration rules), `docs/MANUEL_UTILISATEUR.md` (step-by-step use for each of the 5 roles + FAQ), both linked from `README.md` (install, demo data, accounts) and `CONTRIBUTING.md` | — (documentation task: the user-story criteria on models and tests don't apply; the content was checked against the code and URLs). |
 | 39 | Final acceptance testing | 5 | Web | NOT STARTED | No acceptance checklist or report. | Everything (comes last). |
 
 ## Next 5 non-AI items to build (dependency order)
@@ -308,3 +308,13 @@ What's left: one automated test of the page (skipped on request), then item 35 i
 Files changed: `pfe/views.py`, `pfe/workflow.py`, `templates/pfe/affectations.html`, `templates/404.html` (new), `templates/500.html` (new).
 
 What's left: the whole-chain integration test and query-count tests (skipped on request), then item 36 is DONE.
+
+### Item 38: technical documentation and user manual (done 2026-11-28)
+
+- `docs/ARCHITECTURE.md`, for maintainers: stack, the 6 Django apps and their models, roles and access control, data model (Mermaid diagram), PFE lifecycle (state diagram), each business rule with the file that implements it, notifications, AI extension points, development commands, migration and test rules.
+- `docs/MANUEL_UTILISATEUR.md`, for users: what each role does, step by step (student, company supervisor, academic supervisor, admin, jury), plus a short FAQ.
+- Both are written in French like the application, and linked from the README.
+
+Files changed: `docs/ARCHITECTURE.md` (new), `docs/MANUEL_UTILISATEUR.md` (new), `README.md`.
+
+What's left (outside item 38): update the docs when the AI items and documents (items 17–18) arrive.

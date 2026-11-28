@@ -87,6 +87,13 @@ python manage.py test
 partager un jeu de données, utilisez `python manage.py seed_showcase` plutôt
 que la base de données elle-même.
 
+## Documentation
+
+- [Documentation technique](docs/ARCHITECTURE.md) : applications, modèle de données, cycle de vie
+  d'un PFE, règles métier, points d'extension pour l'IA, développement.
+- [Manuel utilisateur](docs/MANUEL_UTILISATEUR.md) : utilisation de la plateforme, rôle par rôle.
+- [Avancement du backlog](PROGRESS.md).
+
 ## Contribuer
 
 Le workflow (branches, pull requests, conventions de commits) est décrit dans
