@@ -24,4 +24,5 @@ urlpatterns = [
     path('dashboard/encadrant-acad/', views.dashboard_encadrant_acad, name='dashboard_encadrant_acad'),
     path('dashboard/admin/', views.dashboard_admin, name='dashboard_admin'),
     path('dashboard/jury/', views.dashboard_jury, name='dashboard_jury'),
+    path('pilotage/', views.pilotage, name='pilotage'),
 ]

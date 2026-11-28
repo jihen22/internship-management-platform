@@ -1,0 +1,221 @@
+{% extends "base_app.html" %}
+
+{% block title %}Tableau analytique — Administration{% endblock %}
+
+{% block content %}
+<style>
+  /* One series per chart: a single hue, light and dark steps from the reference palette. */
+  .viz-root { --series-1: #2a78d6; --viz-track: rgba(127, 127, 127, .12); }
+  [data-bs-theme="dark"] .viz-root { --series-1: #3987e5; --viz-track: rgba(255, 255, 255, .08); }
+
+  /* Label and value on one line, the bar underneath at full width: works in narrow cards too. */
+  .viz-barlist-row { display: grid; grid-template-columns: minmax(0, 1fr) auto;
+                     grid-template-areas: "label value" "track track";
+                     column-gap: .5rem; row-gap: 2px; padding: 4px; border-radius: 4px; }
+  .viz-barlist-row:hover { background: var(--viz-track); }
+  .viz-barlist-label { grid-area: label; font-size: .875rem; color: var(--bs-secondary-color); }
+  .viz-barlist-track { grid-area: track; display: block; height: .6rem; }
+  .viz-bar { display: block; height: 100%; min-width: 2px; background: var(--series-1);
+             border-radius: 0 4px 4px 0; }
+  .viz-barlist-value { grid-area: value; text-align: right; font-size: .875rem; color: var(--bs-body-color); }
+
+  .viz-columns { display: flex; align-items: flex-end; gap: 2px; height: 11rem;
+                 border-bottom: 1px solid var(--bs-border-color); }
+  .viz-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%;
+             position: relative; }
+  .viz-col:hover { background: var(--viz-track); }
+  .viz-col-bar { background: var(--series-1); border-radius: 4px 4px 0 0; min-height: 2px; margin: 0 18%; }
+  .viz-col-value { text-align: center; font-size: .75rem; color: var(--bs-secondary-color); margin-bottom: 2px; }
+  .viz-col-labels { display: flex; gap: 2px; }
+  .viz-col-labels span { flex: 1; text-align: center; font-size: .75rem; color: var(--bs-secondary-color); }
+</style>
+
+<div class="viz-root">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 mb-1">Tableau analytique</h1>
+      <p class="text-muted mb-0">Pilotage de la plateforme : candidatures, projets, soutenances et encadrement.</p>
+    </div>
+    <a href="{% url 'accounts:dashboard_admin' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Tableau de bord
+    </a>
+  </div>
+
+  {# ================= KEY FIGURES ================= #}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      {% include "partials/_stat_card.html" with label="Offres publiées" value=kpi.offres_publiees icon="briefcase" color="primary" %}
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="stat-card-value tabular-nums">{{ kpi.candidatures }}</div>
+        <div class="stat-card-label text-muted">Candidatures · {{ kpi.candidatures_30j }} sur 30 jours</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="stat-card-value tabular-nums">{% if kpi.taux_acceptation is not None %}{{ kpi.taux_acceptation }} %{% else %}—{% endif %}</div>
+        <div class="stat-card-label text-muted">Taux d'acceptation (candidatures traitées)</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="stat-card-value tabular-nums">{{ kpi.projets_actifs }}</div>
+        <div class="stat-card-label text-muted">Projets PFE actifs · {{ kpi.projets_en_attente }} sans encadrant</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-4">
+      {% include "partials/_stat_card.html" with label="Soutenances à venir" value=kpi.soutenances_a_venir icon="calendar-event" color="info" %}
+    </div>
+    <div class="col-6 col-lg-4">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="stat-card-value tabular-nums">{% if kpi.moyenne_generale is not None %}{{ kpi.moyenne_generale }}/20{% else %}—{% endif %}</div>
+        <div class="stat-card-label text-muted">Moyenne des soutenances notées</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="stat-card-value tabular-nums">{% if kpi.attente_validation_jours is not None %}{{ kpi.attente_validation_jours }} j{% else %}—{% endif %}</div>
+        <div class="stat-card-label text-muted">Plus longue attente d'une offre à valider</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    {# ================= APPLICATIONS PER MONTH ================= #}
+    <div class="col-xl-7">
+      <div class="card h-100">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <h2 class="h6 mb-0">Candidatures par mois</h2>
+          <form method="get" class="d-flex align-items-center gap-2">
+            <label for="periode" class="small text-muted mb-0">Période</label>
+            <select id="periode" name="mois" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+              {% for p in periodes %}<option value="{{ p }}"{% if p == periode %} selected{% endif %}>{{ p }} derniers mois</option>{% endfor %}
+            </select>
+            <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Afficher</button></noscript>
+          </form>
+        </div>
+        <div class="card-body">
+          <div class="viz-columns" role="img" aria-label="Candidatures par mois sur {{ periode }} mois">
+            {% for m in candidatures_mois %}
+              <div class="viz-col" title="{{ m.libelle }} : {{ m.valeur }} candidature{{ m.valeur|pluralize }}">
+                <div class="viz-col-value tabular-nums">{% if m.valeur %}{{ m.valeur }}{% endif %}</div>
+                <div class="viz-col-bar" style="height: {{ m.pourcentage }}%"></div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="viz-col-labels mt-1">
+            {% for m in candidatures_mois %}<span>{{ m.libelle }}</span>{% endfor %}
+          </div>
+          <details class="mt-2 small">
+            <summary class="text-muted">Voir les données</summary>
+            <table class="table table-sm mt-2 mb-0">
+              <thead><tr><th scope="col">Mois</th><th scope="col" class="text-end">Candidatures</th></tr></thead>
+              <tbody>{% for m in candidatures_mois %}<tr><td>{{ m.libelle }}</td><td class="text-end tabular-nums">{{ m.valeur }}</td></tr>{% endfor %}</tbody>
+            </table>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    {# ================= PFE PIPELINE ================= #}
+    <div class="col-xl-5">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 mb-0">Projets PFE par étape</h2></div>
+        <div class="card-body">
+          {% include "partials/_bar_list.html" with lignes=pipeline titre="Projets PFE par étape" unite="projet" %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 mb-0">Projets PFE par domaine</h2></div>
+        <div class="card-body">
+          {% include "partials/_bar_list.html" with lignes=projets_domaine titre="Projets PFE par domaine" unite="projet" %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 mb-0">Offres publiées par domaine</h2></div>
+        <div class="card-body">
+          {% include "partials/_bar_list.html" with lignes=offres_domaine titre="Offres publiées par domaine" unite="offre" %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 mb-0">Répartition des moyennes (/20)</h2></div>
+        <div class="card-body">
+          {% include "partials/_bar_list.html" with lignes=distribution titre="Répartition des moyennes de soutenance" unite="soutenance" %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {# ================= SUPERVISOR WORKLOAD ================= #}
+    <div class="col-xl-8">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 mb-0">Charge des encadrants académiques</h2></div>
+        {% if charges %}
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr><th>Encadrant</th><th>Domaine</th><th style="width: 40%">Projets actifs / capacité</th></tr>
+              </thead>
+              <tbody>
+                {% for c in charges %}
+                  <tr>
+                    <td class="fw-semibold">{{ c.encadrant.get_full_name|default:c.encadrant.username }}</td>
+                    <td class="small">{{ c.encadrant.get_domaine_display|default:"—" }}</td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" role="progressbar" aria-label="Charge de {{ c.encadrant.get_full_name|default:c.encadrant.username }}"
+                             aria-valuenow="{{ c.actifs }}" aria-valuemin="0" aria-valuemax="{{ c.capacite }}" style="height: .5rem;">
+                          <div class="progress-bar bg-{{ c.niveau }}" style="width: {{ c.jauge }}%"></div>
+                        </div>
+                        <span class="small tabular-nums text-nowrap">{{ c.actifs }} / {{ c.capacite }}</span>
+                        {% if c.niveau == 'danger' %}<span class="badge text-bg-danger">Complet</span>{% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body text-muted small">Aucun encadrant académique.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# ================= PREDICTIVE INDICATORS (AI extension point) ================= #}
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-stars me-1"></i> Indicateurs prédictifs</h2></div>
+        <div class="card-body">
+          {% if predictifs %}
+            <ul class="list-unstyled mb-0">
+              {% for p in predictifs %}
+                <li class="mb-2">
+                  <div class="fw-semibold">{{ p.libelle }} : {{ p.valeur }}</div>
+                  {% if p.explication %}<div class="small text-muted">{{ p.explication }}</div>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted small mb-0">
+              Bientôt disponibles avec le module d'IA : risque de retard des projets, prévision des placements,
+              tendances des candidatures. Les indicateurs ci-contre sont calculés à partir des données actuelles.
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

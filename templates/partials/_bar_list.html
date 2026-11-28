@@ -1,0 +1,29 @@
+{% comment %}
+Horizontal bar list: one series, one hue (item 35).
+
+Usage:
+  {% include "partials/_bar_list.html" with lignes=pipeline titre="Projets PFE par étape" unite="projet" %}
+Each row: {'libelle', 'valeur', 'pourcentage'}. Bars are relative to the largest value;
+the exact values sit at the end of each bar and in the « Voir les données » table.
+{% endcomment %}
+<ul class="viz-barlist list-unstyled mb-0" aria-label="{{ titre }}">
+  {% for ligne in lignes %}
+    <li class="viz-barlist-row" title="{{ ligne.libelle }} : {{ ligne.valeur }} {{ unite }}{{ ligne.valeur|pluralize }}">
+      <span class="viz-barlist-label">{{ ligne.libelle }}</span>
+      <span class="viz-barlist-track">
+        <span class="viz-bar" style="width: {{ ligne.pourcentage }}%"></span>
+      </span>
+      <span class="viz-barlist-value tabular-nums">{{ ligne.valeur }}</span>
+    </li>
+  {% endfor %}
+</ul>
+<details class="mt-2 small">
+  <summary class="text-muted">Voir les données</summary>
+  <table class="table table-sm mt-2 mb-0">
+    <caption class="visually-hidden">{{ titre }}</caption>
+    <thead><tr><th scope="col">Catégorie</th><th scope="col" class="text-end">Nombre</th></tr></thead>
+    <tbody>
+      {% for ligne in lignes %}<tr><td>{{ ligne.libelle }}</td><td class="text-end tabular-nums">{{ ligne.valeur }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</details>

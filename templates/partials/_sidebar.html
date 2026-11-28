@@ -72,6 +72,9 @@
 
       {% elif user.role == 'ADMIN' %}
         <div class="app-sidebar-section">Pilotage</div>
+        <a class="nav-link {% if rn == 'pilotage' %}active{% endif %}" href="{% url 'accounts:pilotage' %}">
+          <i class="bi bi-graph-up"></i> Tableau analytique
+        </a>
         <a class="nav-link {% if rn == 'planning' %}active{% endif %}" href="{% url 'soutenances:planning' %}">
           <i class="bi bi-calendar3"></i> Planning soutenances
         </a>

@@ -15,6 +15,7 @@ from pfe.charge import charge_encadrant
 from pfe.models import ProjetPFE
 from soutenances.conflits import detecter_conflits
 
+from . import analytique
 from .forms import BootstrapAuthenticationForm, BootstrapPasswordChangeForm, ProfilEtudiantForm, StudentRegistrationForm , EncadrantProRegistrationForm , ProfilEncadrantProForm, UserInfoForm
 from .mixins import role_required
 from .models import ProfilEncadrantPro, ProfilEtudiant, User
@@ -132,6 +133,30 @@ def dashboard_admin(request):
         'nb_conflits': len(detecter_conflits()),
     }
     return render(request, 'accounts/dashboards/admin.html', context)
+
+
+@role_required(User.Role.ADMIN)
+def pilotage(request):
+    """Analytics page for the administration (item 35)."""
+    try:
+        periode = int(request.GET.get('mois', 6))
+    except ValueError:
+        periode = 6
+    if periode not in analytique.PERIODES:
+        periode = 6
+    distribution, _ = analytique.distribution_moyennes()
+    return render(request, 'accounts/pilotage.html', {
+        'kpi': analytique.indicateurs_cles(),
+        'periode': periode,
+        'periodes': analytique.PERIODES,
+        'candidatures_mois': analytique.candidatures_par_mois(periode),
+        'pipeline': analytique.pipeline_pfe(),
+        'projets_domaine': analytique.projets_par_domaine(),
+        'offres_domaine': analytique.offres_par_domaine(),
+        'distribution': distribution,
+        'charges': analytique.charge_encadrants(),
+        'predictifs': analytique.indicateurs_predictifs(),
+    })
 
 
 @role_required(User.Role.JURY)

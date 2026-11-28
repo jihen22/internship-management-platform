@@ -1,6 +1,6 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 22 done (2026-11-28).
+Audit date: 2026-11-28. Last update: item 35 web part built, test pending (2026-11-28).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
@@ -84,7 +84,7 @@ PARTIAL items count for 0 j.
 | 32 | Detect unusual applications | 6 | AI | NOT STARTED | No code. | Everything. |
 | 33 | Log model versions | 3 | AI | NOT STARTED | No code. | Everything. |
 | 34 | Data quality / privacy for models | 4 | AI | NOT STARTED | No code. | Everything. |
-| 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | PARTIAL | `accounts/views.py:120-128` (4 counters), `templates/accounts/dashboards/admin.html` | No real analytics (trends, breakdowns, charts). No empty extension point for predictive indicators. Only a "page loads" test (`accounts/tests.py:98`). |
+| 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | PARTIAL | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html` (single-hue bar charts with hover titles and « Voir les données » tables), links in the sidebar and the admin dashboard | **Only the automated test is missing** (tests skipped on request); add one to reach DONE. AI predictions come with the `ia` app. |
 | 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | PARTIAL | 257 passing tests, including a full workflow test (`candidatures/tests.py:34-81`) and role-access tests in every app. `select_related`/`prefetch_related` in the views. | No integration test across the whole chain (offer → PFE → deliverable → defense → grade). No performance check. |
 | 37 | Stable production URL | 5 | Web | NOT STARTED | `crud/settings.py` is in development mode only (DEBUG, no `ALLOWED_HOSTS`/static config for production). No deployment files. | Everything. |
 | 38 | Technical docs + user manual | 4 | Web | PARTIAL | `README.md` (install, demo data, demo accounts), `CONTRIBUTING.md` | No user manual per role. No architecture/technical documentation (models, roles, flows). |
@@ -284,3 +284,15 @@ What's left (outside item 21): the student's link to their notice is item 22.
 Files changed: `templates/soutenances/ma_soutenance.html`, `soutenances/views.py`, `soutenances/test_convocation.py`.
 
 What's left (outside item 22): nothing.
+
+### Item 35: admin analytics page (web part built 2026-11-28, test pending)
+
+- New « Tableau analytique » page for the admin: key figures (published offers, applications and last 30 days, acceptance rate, active projects and projects without a supervisor, upcoming defenses, average grade, longest wait of an offer to approve).
+- Charts: applications per month (3, 6 or 12 months, filter above the chart), PFE projects by stage, projects and published offers by field, spread of defense averages. One series per chart in a single blue (light and dark steps), value at the end of each bar, hover title, and a « Voir les données » table for each chart.
+- Supervisor workload table (reuses `annoter_charge` from item 16).
+- « Indicateurs prédictifs » card: empty AI extension point (`accounts.analytique.indicateurs_predictifs()` returns nothing until the `ia` app exists), as CLAUDE.md requires for mixed items.
+- Layout checked in the browser with demo data at 1024 px and 375 px: bars proportional, no cut-off labels, no horizontal overflow. (A first version squeezed the bars in narrow cards; fixed by putting the bar under its label.)
+
+Files changed: `accounts/analytique.py` (new), `accounts/views.py`, `accounts/urls.py`, `templates/accounts/pilotage.html` (new), `templates/partials/_bar_list.html` (new), `templates/partials/_sidebar.html`, `templates/accounts/dashboards/admin.html`.
+
+What's left: one automated test of the page (skipped on request), then item 35 is DONE.
