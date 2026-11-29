@@ -1,0 +1,94 @@
+{% comment %}
+Hero illustration of the home page (original artwork, inline SVG).
+Colours come from the theme: --app-accent follows the user's accent, --bs-* the light/dark theme.
+{% endcomment %}
+<svg class="home-illu home-illu-hero" viewBox="0 0 560 470" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-labelledby="illu-hero-title">
+  <title id="illu-hero-title">Un ordinateur affichant le tableau de bord de la plateforme, entouré d'une toque de diplômé, d'une convention validée et d'une soutenance planifiée.</title>
+
+  <!-- soft background shapes -->
+  <circle cx="300" cy="235" r="200" class="ill-accent-soft"/>
+  <circle cx="470" cy="90" r="46" class="ill-accent-softer"/>
+  <circle cx="90" cy="380" r="34" class="ill-accent-softer"/>
+  <g class="ill-dots">
+    <circle cx="70" cy="90" r="3"/><circle cx="90" cy="90" r="3"/><circle cx="110" cy="90" r="3"/>
+    <circle cx="70" cy="110" r="3"/><circle cx="90" cy="110" r="3"/><circle cx="110" cy="110" r="3"/>
+    <circle cx="470" cy="400" r="3"/><circle cx="490" cy="400" r="3"/><circle cx="510" cy="400" r="3"/>
+  </g>
+
+  <!-- laptop -->
+  <g transform="translate(120 120)">
+    <rect x="0" y="0" width="320" height="205" rx="14" class="ill-device"/>
+    <rect x="12" y="12" width="296" height="181" rx="8" class="ill-screen"/>
+    <!-- sidebar -->
+    <rect x="12" y="12" width="62" height="181" rx="8" class="ill-screen-side"/>
+    <rect x="22" y="26" width="40" height="7" rx="3.5" class="ill-accent"/>
+    <rect x="22" y="46" width="34" height="5" rx="2.5" class="ill-line"/>
+    <rect x="22" y="60" width="40" height="5" rx="2.5" class="ill-line"/>
+    <rect x="22" y="74" width="30" height="5" rx="2.5" class="ill-line"/>
+    <rect x="22" y="88" width="38" height="5" rx="2.5" class="ill-line"/>
+    <!-- tiles -->
+    <rect x="86" y="24" width="64" height="40" rx="7" class="ill-card"/>
+    <rect x="94" y="33" width="22" height="8" rx="3" class="ill-accent"/>
+    <rect x="94" y="48" width="40" height="5" rx="2.5" class="ill-line"/>
+    <rect x="158" y="24" width="64" height="40" rx="7" class="ill-card"/>
+    <rect x="166" y="33" width="16" height="8" rx="3" class="ill-ink"/>
+    <rect x="166" y="48" width="44" height="5" rx="2.5" class="ill-line"/>
+    <rect x="230" y="24" width="66" height="40" rx="7" class="ill-card"/>
+    <rect x="238" y="33" width="26" height="8" rx="3" class="ill-ink"/>
+    <rect x="238" y="48" width="38" height="5" rx="2.5" class="ill-line"/>
+    <!-- bar chart -->
+    <rect x="86" y="74" width="136" height="107" rx="7" class="ill-card"/>
+    <g class="ill-accent">
+      <rect x="100" y="140" width="14" height="30" rx="3"/>
+      <rect x="122" y="122" width="14" height="48" rx="3"/>
+      <rect x="144" y="130" width="14" height="40" rx="3"/>
+      <rect x="166" y="104" width="14" height="66" rx="3"/>
+      <rect x="188" y="92" width="14" height="78" rx="3"/>
+    </g>
+    <!-- list -->
+    <rect x="230" y="74" width="66" height="107" rx="7" class="ill-card"/>
+    <circle cx="243" cy="92" r="5" class="ill-good"/><rect x="252" y="89" width="34" height="5" rx="2.5" class="ill-line"/>
+    <circle cx="243" cy="112" r="5" class="ill-good"/><rect x="252" y="109" width="28" height="5" rx="2.5" class="ill-line"/>
+    <circle cx="243" cy="132" r="5" class="ill-warn"/><rect x="252" y="129" width="32" height="5" rx="2.5" class="ill-line"/>
+    <circle cx="243" cy="152" r="5" class="ill-accent"/><rect x="252" y="149" width="24" height="5" rx="2.5" class="ill-line"/>
+    <!-- base -->
+    <path d="M-30 205 h380 l-14 18 h-352 z" class="ill-device"/>
+    <rect x="130" y="205" width="60" height="6" rx="3" class="ill-screen-side"/>
+  </g>
+
+  <!-- graduation cap -->
+  <g transform="translate(395 40) rotate(12)" class="ill-float ill-float-1">
+    <path d="M0 30 L52 6 L104 30 L52 54 Z" class="ill-ink-strong"/>
+    <path d="M22 40 v22 c0 10 60 10 60 0 v-22 l-30 14 z" class="ill-ink-strong"/>
+    <path d="M92 34 v26" class="ill-stroke-accent"/>
+    <circle cx="92" cy="64" r="5" class="ill-accent"/>
+  </g>
+
+  <!-- floating card: agreement validated -->
+  <g transform="translate(18 160)" class="ill-float ill-float-2">
+    <rect width="150" height="58" rx="12" class="ill-card ill-shadow"/>
+    <circle cx="28" cy="29" r="14" class="ill-good-soft"/>
+    <path d="M21 29 l5 5 l10 -11" class="ill-stroke-good"/>
+    <text x="50" y="25" class="ill-text-strong">Convention</text>
+    <text x="50" y="42" class="ill-text">validée</text>
+  </g>
+
+  <!-- floating card: defense planned -->
+  <g transform="translate(372 300)" class="ill-float ill-float-3">
+    <rect width="170" height="64" rx="12" class="ill-card ill-shadow"/>
+    <rect x="14" y="14" width="36" height="36" rx="8" class="ill-accent-soft-strong"/>
+    <text x="32" y="30" text-anchor="middle" class="ill-text-strong ill-text-accent">12</text>
+    <text x="32" y="43" text-anchor="middle" class="ill-text-small ill-text-accent">déc.</text>
+    <text x="62" y="29" class="ill-text-strong">Soutenance</text>
+    <text x="62" y="46" class="ill-text">09:00 · Amphi A</text>
+  </g>
+
+  <!-- floating card: deliverable version -->
+  <g transform="translate(60 335)" class="ill-float ill-float-1">
+    <rect width="140" height="52" rx="12" class="ill-card ill-shadow"/>
+    <path d="M18 14 h16 l8 8 v18 h-24 z" class="ill-accent-soft-strong"/>
+    <text x="52" y="24" class="ill-text-strong">Rapport v2</text>
+    <text x="52" y="40" class="ill-text ill-text-good">Validé</text>
+  </g>
+</svg>

@@ -14,8 +14,8 @@
         Gérez vos stages et PFE, <span class="text-primary">de l'offre à la soutenance</span>.
       </h1>
       <p class="hero-lead reveal" data-delay="2">
-        Une seule plateforme pour publier des offres, candidater en ligne, suivre les
-        projets de fin d'études, déposer les livrables et organiser les soutenances.
+        Offres validées par les encadrants, candidatures en ligne, suivi du projet et des livrables,
+        soutenances planifiées sans conflit et documents officiels générés en un clic.
       </p>
       <div class="d-flex flex-wrap gap-2 reveal" data-delay="3">
         {% if user.is_authenticated %}
@@ -41,60 +41,8 @@
       </div>
     </div>
 
-    <div class="col-lg-6">
-      <div class="hero-preview reveal" data-delay="2" aria-hidden="true">
-        <div class="preview-top">
-          <span class="preview-dot"></span>
-          <span class="preview-dot"></span>
-          <span class="preview-dot"></span>
-          <span class="preview-label">Aperçu · Tableau de bord</span>
-        </div>
-
-        <div class="preview-tiles">
-          <div class="preview-tile">
-            <div class="preview-value">3</div>
-            <div class="preview-caption">Candidatures</div>
-          </div>
-          <div class="preview-tile">
-            <div class="preview-value">1</div>
-            <div class="preview-caption">Acceptée</div>
-          </div>
-          <div class="preview-tile">
-            <div class="preview-value">68%</div>
-            <div class="preview-caption">Profil</div>
-          </div>
-        </div>
-
-        <div class="preview-panel">
-          <div class="preview-panel-head">
-            <span>Profil étudiant</span>
-            <span class="preview-chip">En cours</span>
-          </div>
-          <div class="progress" style="height: .4rem;" role="progressbar"
-               aria-label="Progression du profil" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-bar" style="width: 68%"></div>
-          </div>
-          <div class="preview-row mt-2">
-            <i class="bi bi-person-check"></i> CV et compétences à jour
-            <span class="preview-row-end">+12%</span>
-          </div>
-        </div>
-
-        <div class="preview-panel">
-          <div class="preview-panel-head">
-            <span>Mon PFE</span>
-            <span class="preview-chip">En cours</span>
-          </div>
-          <div class="preview-row">
-            <i class="bi bi-file-earmark-text"></i> Rapport d'avancement
-            <span class="preview-row-end">Validé</span>
-          </div>
-          <div class="preview-row">
-            <i class="bi bi-calendar-event"></i> Soutenance
-            <span class="preview-row-end">12 nov.</span>
-          </div>
-        </div>
-      </div>
+    <div class="col-lg-6 reveal" data-delay="2">
+      {% include "partials/illustrations/_hero.html" %}
     </div>
   </div>
 </section>
@@ -107,75 +55,184 @@
       <div class="stat-label">rôles, un espace dédié</div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="stat-number tabular-nums" data-counter="4">4</div>
-      <div class="stat-label">étapes de l'offre à la soutenance</div>
+      <div class="stat-number tabular-nums" data-counter="5">5</div>
+      <div class="stat-label">étapes suivies pour chaque PFE</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-number tabular-nums" data-counter="3">3</div>
+      <div class="stat-label">documents officiels générés</div>
     </div>
     <div class="col-6 col-md-3">
       <div class="stat-number tabular-nums" data-counter="100" data-counter-suffix="%">100%</div>
       <div class="stat-label">des démarches en ligne</div>
     </div>
-    <div class="col-6 col-md-3">
-      <div class="stat-number tabular-nums" data-counter="1">1</div>
-      <div class="stat-label">plateforme pour tout suivre</div>
-    </div>
   </div>
 </section>
 
-{# ================= SERVICES ================= #}
-<section id="services" class="mb-5 pb-2">
+{# ================= FEATURES, WITH SCREEN MOCK-UPS ================= #}
+<section id="services" class="mb-5 pb-3">
   <div class="section-head reveal">
     <div class="eyebrow">Nos services</div>
-    <h2>Tout au même endroit</h2>
-    <p>De la publication d'une offre à la soutenance finale.</p>
+    <h2>Tout le parcours, au même endroit</h2>
+    <p>Chaque étape a son écran, pensé pour la personne qui l'utilise.</p>
   </div>
 
-  <div class="row g-4">
-    <div class="col-md-6 col-lg-4">
-      <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-briefcase"></i></div>
-        <h3>Offres de stage / PFE</h3>
-        <p>Publiez, validez et diffusez les offres de stage et de PFE aux étudiants.</p>
+  {# --- Offers & applications --- #}
+  <div class="home-feature row align-items-center g-4 g-lg-5">
+    <div class="col-lg-6 order-lg-2 reveal">
+      <div class="eyebrow">Offres et candidatures</div>
+      <h3>Des offres validées, des candidatures suivies</h3>
+      <p class="text-muted">L'entreprise publie son offre dans un domaine ; un encadrant académique de ce domaine la valide
+        avant qu'elle soit visible. L'étudiant cherche, postule et suit chaque décision.</p>
+      <ul class="home-checks">
+        <li><i class="bi bi-check-circle-fill"></i> Recherche par mot-clé, type et domaine</li>
+        <li><i class="bi bi-check-circle-fill"></i> Candidature avec CV et lettre de motivation</li>
+        <li><i class="bi bi-check-circle-fill"></i> Notification à chaque changement de statut</li>
+      </ul>
+    </div>
+    <div class="col-lg-6 order-lg-1 reveal" data-delay="1" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-bar"><span></span><span></span><span></span><small>Offres</small></div>
+        <div class="mock-card">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-semibold">PFE — Détection de fraude</div>
+              <div class="mock-muted">Python, scikit-learn · 6 mois</div>
+            </div>
+            <span class="mock-chip">Data science et IA</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="mock-chip mock-chip-good">Validée</span>
+            <span class="mock-btn">Postuler</span>
+          </div>
+        </div>
+        <div class="mock-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <div><div class="fw-semibold">Stage — Application mobile</div><div class="mock-muted">Flutter · 4 mois</div></div>
+            <span class="mock-chip mock-chip-warn">En attente</span>
+          </div>
+        </div>
+        <div class="mock-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <div><div class="fw-semibold">PFE — Plateforme web</div><div class="mock-muted">Django, Bootstrap</div></div>
+            <span class="mock-chip mock-chip-good">Acceptée</span>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="col-md-6 col-lg-4">
-      <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-file-earmark-text"></i></div>
-        <h3>Candidatures en ligne</h3>
-        <p>Postulez avec CV et lettre de motivation, et recevez la décision en temps réel.</p>
+  </div>
+
+  {# --- PFE follow-up --- #}
+  <div class="home-feature row align-items-center g-4 g-lg-5">
+    <div class="col-lg-6 reveal">
+      <div class="eyebrow">Suivi du PFE</div>
+      <h3>Un projet suivi étape par étape</h3>
+      <p class="text-muted">L'encadrant académique est suggéré selon son domaine et sa charge. Le projet avance
+        d'« en attente » à « soutenu », les livrables gardent toutes leurs versions et l'espace de suivi
+        réunit les échanges.</p>
+      <ul class="home-checks">
+        <li><i class="bi bi-check-circle-fill"></i> Cycle de vie clair, avec historique</li>
+        <li><i class="bi bi-check-circle-fill"></i> Livrables versionnés, validés ou à corriger</li>
+        <li><i class="bi bi-check-circle-fill"></i> Messages et pièces jointes avec l'encadrant</li>
+      </ul>
+    </div>
+    <div class="col-lg-6 reveal" data-delay="1" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-bar"><span></span><span></span><span></span><small>Mon PFE</small></div>
+        <div class="mock-card">
+          <div class="d-flex justify-content-between mb-2"><span class="fw-semibold">Avancement</span><span class="mock-chip">En cours</span></div>
+          <div class="mock-steps"><span class="done"></span><span class="done"></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="mock-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-file-earmark-text me-1"></i> Rapport d'avancement <span class="mock-chip">v2</span></span>
+            <span class="mock-chip mock-chip-good">Validé</span>
+          </div>
+        </div>
+        <div class="mock-card">
+          <div class="fw-semibold mb-1"><i class="bi bi-chat-dots me-1"></i> Espace de suivi</div>
+          <div class="mock-bubble">Pensez à détailler la partie tests.</div>
+          <div class="mock-bubble mine">C'est fait, la v2 est déposée !</div>
+        </div>
       </div>
     </div>
-    <div class="col-md-6 col-lg-4">
-      <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-clipboard-check"></i></div>
-        <h3>Suivi et livrables</h3>
-        <p>Déposez vos rapports, versionnez-les et suivez la validation de l'encadrant.</p>
+  </div>
+
+  {# --- Defenses --- #}
+  <div class="home-feature row align-items-center g-4 g-lg-5">
+    <div class="col-lg-6 order-lg-2 reveal">
+      <div class="eyebrow">Soutenances</div>
+      <h3>Un planning sans double réservation</h3>
+      <p class="text-muted">L'administration prépare les salles et les créneaux, puis planifie chaque soutenance.
+        Une salle ou un membre du jury déjà pris ? La plateforme le signale et propose un créneau libre.</p>
+      <ul class="home-checks">
+        <li><i class="bi bi-check-circle-fill"></i> Grille par jour : créneaux × salles</li>
+        <li><i class="bi bi-check-circle-fill"></i> Conflits détectés et résolus en un clic</li>
+        <li><i class="bi bi-check-circle-fill"></i> Convocations imprimables, dossier et notes du jury</li>
+      </ul>
+    </div>
+    <div class="col-lg-6 order-lg-1 reveal" data-delay="1" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-bar"><span></span><span></span><span></span><small>Planning · 12 décembre</small></div>
+        <div class="mock-grid">
+          <div class="head">Créneau</div><div class="head">Amphi A</div><div class="head">Amphi C</div><div class="head">Salle B12</div>
+          <div class="head">09:00</div><div class="busy">S. Ben Ali</div><div>Libre</div><div>Libre</div>
+          <div class="head">10:00</div><div>Libre</div><div class="busy">N. Gharbi</div><div>Libre</div>
+          <div class="head">11:00</div><div class="clash">Conflit</div><div>Libre</div><div class="busy">I. Bouazizi</div>
+          <div class="head">14:00</div><div>Libre</div><div>Libre</div><div>Libre</div>
+        </div>
+        <div class="mock-card mt-3 d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-lightbulb me-1"></i> Créneau libre : 14:00 · Amphi A</span>
+          <span class="mock-btn">Déplacer</span>
+        </div>
       </div>
     </div>
-    <div class="col-md-6 col-lg-4">
-      <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-calendar-event"></i></div>
-        <h3>Planification des soutenances</h3>
-        <p>Planifiez les dates, les salles et la composition du jury.</p>
-      </div>
+  </div>
+
+  {# --- Documents & analytics --- #}
+  <div class="home-feature row align-items-center g-4 g-lg-5">
+    <div class="col-lg-6 reveal">
+      <div class="eyebrow">Documents et pilotage</div>
+      <h3>Conventions, attestations, PV… et une vue d'ensemble</h3>
+      <p class="text-muted">L'administration génère les documents officiels ; l'entreprise valide la convention en ligne.
+        Le tableau analytique suit les candidatures, l'avancement des projets et la charge des encadrants.</p>
+      <ul class="home-checks">
+        <li><i class="bi bi-check-circle-fill"></i> Convention, attestation et procès-verbal référencés</li>
+        <li><i class="bi bi-check-circle-fill"></i> Validation de la convention par l'entreprise</li>
+        <li><i class="bi bi-check-circle-fill"></i> Indicateurs et graphiques pour piloter la plateforme</li>
+      </ul>
     </div>
-    <div class="col-md-6 col-lg-4">
-      <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-folder2-open"></i></div>
-        <h3>Documents administratifs</h3>
-        <p>Centralisez CV, conventions, rapports et attestations au même endroit.</p>
-      </div>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-speedometer2"></i></div>
-        <h3>Tableaux de bord</h3>
-        <p>Chaque rôle dispose d'un espace dédié avec ses indicateurs clés.</p>
+    <div class="col-lg-6 reveal" data-delay="1" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-bar"><span></span><span></span><span></span><small>Documents · Tableau analytique</small></div>
+        <div class="row g-2">
+          <div class="col-6">
+            <div class="mock-card h-100">
+              <div class="mock-muted">Convention de stage</div>
+              <div class="fw-semibold font-monospace small">CONV-2026-0001</div>
+              <div class="mt-3"><span class="mock-stamp"><i class="bi bi-patch-check-fill"></i> Validée</span></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="mock-card h-100">
+              <div class="mock-muted mb-2">Candidatures par mois</div>
+              <div class="mock-bars">
+                <span style="height: 30%"></span><span style="height: 45%"></span><span style="height: 40%"></span>
+                <span style="height: 70%"></span><span style="height: 100%"></span><span style="height: 80%"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mock-card mt-2 d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-file-earmark-check me-1"></i> Procès-verbal de soutenance</span>
+          <span class="mock-chip mock-chip-good">15,25/20 · Bien</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-{# ================= COMMENT ÇA MARCHE ================= #}
+{# ================= HOW IT WORKS ================= #}
 <section id="etapes" class="mb-5 pb-2">
   <div class="section-head reveal">
     <div class="eyebrow">Comment ça marche</div>
@@ -183,39 +240,43 @@
     <p>Un déroulé simple, du premier clic jusqu'à la note finale.</p>
   </div>
 
-  <div class="row g-4">
+  <div class="row g-4 home-steps">
     <div class="col-6 col-lg-3">
-      <div class="card step-card lift reveal" data-delay="1">
+      <div class="home-step reveal" data-delay="1">
+        {% include "partials/illustrations/_etapes.html" with etape="publier" %}
         <div class="step-pill">1</div>
-        <h3>Publier</h3>
-        <p>L'entreprise crée une offre, l'administration la valide et la publie.</p>
+        <h3 class="h5">Publier</h3>
+        <p class="text-muted small">L'entreprise publie une offre ; un encadrant académique du domaine la valide.</p>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card step-card lift reveal" data-delay="2">
+      <div class="home-step reveal" data-delay="2">
+        {% include "partials/illustrations/_etapes.html" with etape="postuler" %}
         <div class="step-pill">2</div>
-        <h3>Postuler</h3>
-        <p>L'étudiant candidate avec son CV et sa lettre de motivation.</p>
+        <h3 class="h5">Postuler</h3>
+        <p class="text-muted small">L'étudiant candidate avec son CV ; l'entreprise accepte ou refuse.</p>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card step-card lift reveal" data-delay="3">
+      <div class="home-step reveal" data-delay="3">
+        {% include "partials/illustrations/_etapes.html" with etape="suivre" %}
         <div class="step-pill">3</div>
-        <h3>Suivre</h3>
-        <p>Le PFE est créé, les encadrants suivent les livrables et versions.</p>
+        <h3 class="h5">Suivre</h3>
+        <p class="text-muted small">Le PFE est encadré : livrables versionnés, échanges, validation.</p>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card step-card lift reveal" data-delay="4">
+      <div class="home-step reveal" data-delay="4">
+        {% include "partials/illustrations/_etapes.html" with etape="soutenir" %}
         <div class="step-pill">4</div>
-        <h3>Soutenir</h3>
-        <p>La soutenance est planifiée et le jury est désigné.</p>
+        <h3 class="h5">Soutenir</h3>
+        <p class="text-muted small">Soutenance planifiée, jury convoqué, notes saisies, PV généré.</p>
       </div>
     </div>
   </div>
 </section>
 
-{# ================= POUR QUI ================= #}
+{# ================= FOR WHOM ================= #}
 <section id="roles" class="mb-5 pb-2">
   <div class="section-head reveal">
     <div class="eyebrow">Pour qui ?</div>
@@ -226,56 +287,67 @@
   <div class="row g-4">
     <div class="col-md-6 col-lg-4">
       <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-mortarboard"></i></div>
+        <div class="role-badge"><i class="bi bi-mortarboard"></i></div>
         <h3>Étudiant</h3>
         <ul class="role-list">
-          <li><i class="bi bi-check2"></i> Parcourir les offres et candidater en ligne</li>
-          <li><i class="bi bi-check2"></i> Suivre l'avancement de mon PFE et mes livrables</li>
-          <li><i class="bi bi-check2"></i> Consulter ma soutenance et mon jury</li>
+          <li><i class="bi bi-check2"></i> Chercher des offres et candidater en ligne</li>
+          <li><i class="bi bi-check2"></i> Suivre mon PFE, mes livrables et leurs versions</li>
+          <li><i class="bi bi-check2"></i> Échanger avec mon encadrant, consulter ma convocation</li>
         </ul>
       </div>
     </div>
     <div class="col-md-6 col-lg-4">
       <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-building"></i></div>
+        <div class="role-badge"><i class="bi bi-building"></i></div>
         <h3>Encadrant professionnel</h3>
         <ul class="role-list">
-          <li><i class="bi bi-check2"></i> Publier et soumettre des offres de stage / PFE</li>
-          <li><i class="bi bi-check2"></i> Recevoir et traiter les candidatures</li>
-          <li><i class="bi bi-check2"></i> Suivre les projets acceptés par mon entreprise</li>
+          <li><i class="bi bi-check2"></i> Publier des offres de stage et de PFE</li>
+          <li><i class="bi bi-check2"></i> Traiter les candidatures reçues</li>
+          <li><i class="bi bi-check2"></i> Valider la convention de stage en ligne</li>
         </ul>
       </div>
     </div>
     <div class="col-md-6 col-lg-4">
       <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-person-workspace"></i></div>
+        <div class="role-badge"><i class="bi bi-person-workspace"></i></div>
         <h3>Encadrant académique</h3>
         <ul class="role-list">
-          <li><i class="bi bi-check2"></i> Prendre en charge un projet ou en créer un</li>
-          <li><i class="bi bi-check2"></i> Suivre mes étudiants et leurs projets</li>
-          <li><i class="bi bi-check2"></i> Valider ou demander la correction des livrables</li>
+          <li><i class="bi bi-check2"></i> Valider les offres de mon domaine</li>
+          <li><i class="bi bi-check2"></i> Prendre en charge des projets selon ma charge</li>
+          <li><i class="bi bi-check2"></i> Valider les livrables et suivre mes étudiants</li>
         </ul>
       </div>
     </div>
     <div class="col-md-6 col-lg-4">
       <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+        <div class="role-badge"><i class="bi bi-shield-check"></i></div>
         <h3>Administration</h3>
         <ul class="role-list">
-          <li><i class="bi bi-check2"></i> Valider les offres soumises par les entreprises</li>
-          <li><i class="bi bi-check2"></i> Planifier les soutenances</li>
-          <li><i class="bi bi-check2"></i> Superviser l'ensemble de la plateforme</li>
+          <li><i class="bi bi-check2"></i> Préparer salles et créneaux, planifier les soutenances</li>
+          <li><i class="bi bi-check2"></i> Générer conventions, attestations et PV</li>
+          <li><i class="bi bi-check2"></i> Piloter la plateforme avec le tableau analytique</li>
         </ul>
       </div>
     </div>
     <div class="col-md-6 col-lg-4">
       <div class="card feature-card lift reveal">
-        <div class="feature-icon"><i class="bi bi-people"></i></div>
+        <div class="role-badge"><i class="bi bi-people"></i></div>
         <h3>Jury</h3>
         <ul class="role-list">
-          <li><i class="bi bi-check2"></i> Consulter les soutenances planifiées</li>
-          <li><i class="bi bi-check2"></i> Accéder aux dossiers et livrables</li>
-          <li><i class="bi bi-check2"></i> Saisir les notes et remarques</li>
+          <li><i class="bi bi-check2"></i> Consulter ma convocation et mon planning</li>
+          <li><i class="bi bi-check2"></i> Lire le dossier et les rapports de l'étudiant</li>
+          <li><i class="bi bi-check2"></i> Saisir mes notes et remarques</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="card feature-card lift reveal h-100">
+        <div class="role-badge"><i class="bi bi-bell"></i></div>
+        <h3>Pour tous</h3>
+        <ul class="role-list">
+          <li><i class="bi bi-check2"></i> Notifications à chaque étape importante</li>
+          <li><i class="bi bi-check2"></i> Thème clair ou sombre, couleur au choix</li>
+          <li><i class="bi bi-check2"></i> Profil et mot de passe modifiables</li>
         </ul>
       </div>
     </div>
