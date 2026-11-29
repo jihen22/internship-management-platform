@@ -1,16 +1,16 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 38 done (2026-11-28).
+Audit date: 2026-11-28. Last update: item 35 done (2026-11-29).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 257 tests, OK** (0 failures, 0 errors).
+`python manage.py test` → **Ran 271 tests, OK** (0 failures, 0 errors).
 
 | App | Tests |
 |---|---|
-| accounts | 47 |
+| accounts | 61 (47 in `tests.py` + 14 in `test_pilotage.py`) |
 | pfe | 103 (30 in `tests.py` + 27 in `test_workflow.py` + 11 in `test_charge.py` + 19 in `test_suggestion.py` + 16 in `test_versions.py`) |
 | soutenances | 75 (17 in `tests.py` + 21 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
 | notifications | 10 |
@@ -31,18 +31,18 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **68 j** | 168 j | **40.5 %** |
-| Non-AI items | **68 j** | 107 j | **63.6 %** |
+| All items | **74 j** | 168 j | **44.0 %** |
+| Non-AI items | **74 j** | 107 j | **69.2 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 38 (4 j) = 68 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 38 (4 j) = 74 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 18 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 20, 21, 22, 38 |
-| PARTIAL | 2 | 35, 36 |
+| DONE | 19 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 20, 21, 22, 35, 38 |
+| PARTIAL | 1 | 36 |
 | NOT STARTED | 19 | 9, 11, 15, 17, 18, 23, 24–34, 37, 39 |
 | **Total** | **39** | |
 
@@ -84,7 +84,7 @@ PARTIAL items count for 0 j.
 | 32 | Detect unusual applications | 6 | AI | NOT STARTED | No code. | Everything. |
 | 33 | Log model versions | 3 | AI | NOT STARTED | No code. | Everything. |
 | 34 | Data quality / privacy for models | 4 | AI | NOT STARTED | No code. | Everything. |
-| 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | PARTIAL | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html` (single-hue bar charts with hover titles and « Voir les données » tables), links in the sidebar and the admin dashboard | **Only the automated test is missing** (tests skipped on request); add one to reach DONE. AI predictions come with the `ia` app. |
+| 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | **DONE** | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html`, links in the sidebar and the admin dashboard. Tests: `accounts/test_pilotage.py` (14 tests: each figure on known data, empty platform, empty months, period filter, AI predictions shown when provided, admin only) | AI predictions come with the `ia` app (items 31, 35). |
 | 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | PARTIAL | 257 passing tests (last full run after item 22), with a workflow test (`candidatures/tests.py:34-81`) and role-access tests in every app. Query audit of 28 pages for the 5 roles with ~40 extra projects: every page now runs a fixed number of queries (4–20); two pages that grew with the data were fixed: « Projets à encadrer » 39 → 7 (`pfe/views.py:293`, last deliverable via a subquery) and « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`, finish rule on prefetched deliverables). Custom error pages `templates/404.html`, `templates/500.html` (next to the existing `403.html`) | **An integration test across the whole chain** (offer → application → PFE → deliverable → defense → grade) and query-count tests that lock these numbers in (skipped on request). |
 | 37 | Stable production URL | 5 | Web | NOT STARTED | `crud/settings.py` is in development mode only (DEBUG, no `ALLOWED_HOSTS`/static config for production). No deployment files. | Everything. |
 | 38 | Technical docs + user manual | 4 | Web | **DONE** | `docs/ARCHITECTURE.md` (stack, apps, roles and access control, data model diagram, PFE lifecycle diagram, business rules with their code location, notifications, AI extension points, development and migration rules), `docs/MANUEL_UTILISATEUR.md` (step-by-step use for each of the 5 roles + FAQ), both linked from `README.md` (install, demo data, accounts) and `CONTRIBUTING.md` | — (documentation task: the user-story criteria on models and tests don't apply; the content was checked against the code and URLs). |
@@ -318,3 +318,11 @@ What's left: the whole-chain integration test and query-count tests (skipped on 
 Files changed: `docs/ARCHITECTURE.md` (new), `docs/MANUEL_UTILISATEUR.md` (new), `README.md`.
 
 What's left (outside item 38): update the docs when the AI items and documents (items 17–18) arrive.
+
+### Item 35: analytics page tested (done 2026-11-29)
+
+- Added `accounts/test_pilotage.py` (14 tests): every key figure on a known data set (acceptance rate on decided applications only, defended projects not counted as active, longest wait of an offer), an empty platform (no division by zero), months without applications, applications placed in the right month, stages in lifecycle order, « Non précisé » row for projects without a field, grade bins, supervisor workload, the period filter (invalid values fall back to 6 months), the AI hook (empty by default, its predictions displayed when it returns some), admin-only access.
+
+Files changed: `accounts/test_pilotage.py` (new).
+
+What's left (outside item 35): the AI predictions themselves.
