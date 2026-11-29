@@ -1,0 +1,61 @@
+{% extends "documents/_document.html" %}
+
+{% block titre_document %}Convention de stage{% endblock %}
+
+{% block corps %}
+<p>La présente convention règle les rapports entre les parties ci-dessous, dans le cadre du stage
+de fin d'études de l'étudiant(e).</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="p-3 border rounded h-100">
+      <div class="small text-muted text-uppercase">L'établissement</div>
+      <div class="fw-semibold">{{ d.etablissement }}</div>
+      <div class="small">Encadrant académique : {{ d.encadrant_acad }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="p-3 border rounded h-100">
+      <div class="small text-muted text-uppercase">L'organisme d'accueil</div>
+      <div class="fw-semibold">{{ d.entreprise|default:"—" }}</div>
+      {% if d.entreprise_ville %}<div class="small">{{ d.entreprise_ville }}{% if d.entreprise_secteur %} · {{ d.entreprise_secteur }}{% endif %}</div>{% endif %}
+      <div class="small">Encadrant : {{ d.encadrant_pro }}{% if d.encadrant_pro_poste %}, {{ d.encadrant_pro_poste }}{% endif %}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="p-3 border rounded h-100">
+      <div class="small text-muted text-uppercase">L'étudiant(e)</div>
+      <div class="fw-semibold">{{ d.etudiant }}</div>
+      {% if d.filiere or d.niveau %}<div class="small">{{ d.filiere }}{% if d.filiere and d.niveau %} · {% endif %}{{ d.niveau }}</div>{% endif %}
+      <div class="small">{{ d.etudiant_email }}</div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted">Article 1 — Objet du stage</h2>
+<dl class="row mb-3">
+  <dt class="col-sm-4">Sujet</dt><dd class="col-sm-8">{{ d.sujet }}</dd>
+  <dt class="col-sm-4">Type</dt><dd class="col-sm-8">{{ d.type_stage }}</dd>
+  {% if d.domaine %}<dt class="col-sm-4">Domaine</dt><dd class="col-sm-8">{{ d.domaine }}</dd>{% endif %}
+  <dt class="col-sm-4">Durée</dt><dd class="col-sm-8">{{ d.duree|default:"Selon l'offre" }}</dd>
+</dl>
+{% if d.description %}<p class="small" style="white-space: pre-line;">{{ d.description }}</p>{% endif %}
+
+<h2 class="h6 text-uppercase text-muted mt-4">Article 2 — Encadrement</h2>
+<p class="small">L'étudiant(e) est suivi(e) par l'encadrant de l'organisme d'accueil et par l'encadrant
+académique de l'établissement, qui échangent sur l'avancement et participent à l'évaluation du stage.</p>
+
+<h2 class="h6 text-uppercase text-muted">Article 3 — Obligations</h2>
+<p class="small">L'étudiant(e) respecte le règlement intérieur de l'organisme d'accueil et la confidentialité
+des informations dont il (elle) a connaissance. L'organisme d'accueil s'engage à confier des missions
+conformes au sujet ci-dessus.</p>
+
+<h2 class="h6 text-uppercase text-muted">Article 4 — Évaluation</h2>
+<p class="small">Le stage donne lieu à un rapport et à une soutenance devant un jury désigné par l'établissement.</p>
+
+<div class="row text-center mt-5 small">
+  <div class="col-4"><div class="fw-semibold">L'établissement</div><div class="text-muted" style="height: 4rem;">Signature et cachet</div></div>
+  <div class="col-4"><div class="fw-semibold">L'organisme d'accueil</div><div class="text-muted" style="height: 4rem;">Signature et cachet</div></div>
+  <div class="col-4"><div class="fw-semibold">L'étudiant(e)</div><div class="text-muted" style="height: 4rem;">Signature</div></div>
+</div>
+{% endblock %}

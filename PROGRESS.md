@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 36 done (2026-11-29).
+Audit date: 2026-11-28. Last update: item 17 done (2026-11-29).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 274 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
+`python manage.py test` → **Ran 290 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
@@ -16,6 +16,7 @@ Method: I read the code only and changed nothing.
 | notifications | 10 |
 | candidatures | 3 |
 | offres | 19 |
+| documents | 16 |
 | crud (whole platform) | 3 in `crud/test_parcours.py` |
 
 ## Definition of done (CLAUDE.md)
@@ -32,19 +33,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **80 j** | 168 j | **47.6 %** |
-| Non-AI items | **80 j** | 107 j | **74.8 %** |
+| All items | **85 j** | 168 j | **50.6 %** |
+| Non-AI items | **85 j** | 107 j | **79.4 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 36 (6 j) + 38 (4 j) = 80 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 17 (5 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 36 (6 j) + 38 (4 j) = 85 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 20 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 20, 21, 22, 35, 36, 38 |
+| DONE | 21 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 17, 19, 20, 21, 22, 35, 36, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 19 | 9, 11, 15, 17, 18, 23, 24–34, 37, 39 |
+| NOT STARTED | 18 | 9, 11, 15, 18, 23, 24–34, 37, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -67,7 +68,7 @@ PARTIAL items count for 0 j.
 | 14 | PFE lifecycle state machine | 6 | Web | **DONE** | States `EN_ATTENTE → EN_COURS → TERMINE → PLANIFIE → SOUTENU` (`pfe/models.py:10-17`), initial state + history on creation (`pfe/models.py:61-72`), `HistoriqueStatut` (`pfe/models.py:86-113`), migrations `pfe/migrations/0002_cycle_de_vie.py` and `0003_statuts_existants.py` (converts existing projects). Transitions, guards and atomic conditional update: `pfe/workflow.py` (`TRANSITIONS`, `appliquer`, `peut`). Wired into: claim/release (`pfe/views.py:240, 265`), finish/reopen (`pfe/views.py:311-349`, academic supervisor only), upload closed after « terminé » (`pfe/views.py:116`), scheduling only of finished projects (`soutenances/forms.py:38-42`, `soutenances/views.py:208`), grading only once planned and auto « soutenu » after the last grade (`soutenances/views.py:35-50, 136`). Screens: stepper + history in `templates/pfe/mon_pfe.html`, buttons in `templates/pfe/mes_etudiants.html`. Tests: `pfe/test_workflow.py` (27 tests) | — (status is read-only in the Django admin on purpose: it only changes through `pfe/workflow.py`). |
 | 15 | Company supervisor follows progress + evaluates the internship | 3 | Web | NOT STARTED | `accounts/views.py:98-109`: the dashboard only counts offers/applications. No view on `ProjetPFE` for this role, no evaluation model. | Everything. |
 | 16 | Academic supervisor sees their workload | 2 | Web | **DONE** | Capacity: `User.capacite_encadrement` (`accounts/models.py:66-71`, migration `accounts/migrations/0008_user_capacite_encadrement.py`, editable in the Django admin). Workload service: `pfe/charge.py` (`charge_encadrant`, `annoter_charge` for item 10, `niveau`). Page: `pfe/views.py:168` (`ma_charge`, academic supervisor only), URL `pfe:ma_charge`, `templates/pfe/ma_charge.html` (gauge vs capacity, overload alert, breakdown by status, deliverables to review / in correction, per-student follow-up, upcoming defenses). Also on `templates/accounts/dashboards/encadrant_acad.html` and in the sidebar. Tests: `pfe/test_charge.py` (11 tests) | — (capacity is set by the admin; the supervisor only reads it). |
-| 17 | Admin generates documents (agreement, certificate, minutes) | 5 | Web | NOT STARTED | No document model, no PDF library in `requirements.txt` (only `Django==5.2.18`). The wording only appears in marketing text, `templates/home.html:165`. | Everything. |
+| 17 | Admin generates documents (agreement, certificate, minutes) | 5 | Web | **DONE** | App `documents`: `Document` model (type, project, unique reference `CONV/ATT/PV-<year>-<n>`, version, frozen data `donnees`, who and when; one per project and type) + migration `documents/migrations/0001_initial.py`. Rules and data: `documents/services.py` (agreement only for a project from a company offer; certificate and minutes only once « Soutenu » and graded; grade band and decision; regenerating keeps the reference, next version). Pages: `documents/views.py` (`liste` + `generer_document`: admin only, people concerned notified; `voir`: admin, student and academic supervisor see all, company sees the agreement, the defense's jury sees the minutes), templates `templates/documents/` (printable, « Imprimer / Enregistrer en PDF »). Links: admin menu and dashboard, « Mes documents » on Mon PFE, minutes in the jury's defense file. Tests: `documents/tests.py` (16 tests) | No server-side PDF file: the browser's print-to-PDF is used, as for the defense notice (no new dependency). Company approval of the agreement is item 18. |
 | 18 | Company supervisor approves the generated agreement | 2 | Web | NOT STARTED | Depends on 17. No agreement model. | Everything. |
 | 19 | Plan defenses (juries, rooms, time slots) | 6 | Web | **DONE** | Models: `Salle` and `Creneau` (end after start, unique), `Soutenance.creneau` / `Soutenance.salle` foreign keys (`soutenances/models.py:8-110`), migration `soutenances/migrations/0002_salles_creneaux.py` (converts existing defenses: room names → rooms, dates → 1-hour slots). Rooms and slots page (admin only): `soutenances/views.py:277-347` (`ressources`, `basculer_salle`, `supprimer_creneau`), `templates/soutenances/ressources.html` (add / deactivate rooms, add one slot, generate a day of slots with duration and break). Planning: `SoutenanceForm` (finished project + upcoming slot + active room + jury), `soutenances/views.py:183-232` (grid per day: slots × rooms), `templates/soutenances/planning.html`, `planifier.html`. Tests: `soutenances/test_salles_creneaux.py` (21 tests) | Double bookings (same room / jury / student in one slot) are item 20. |
 | 20 | Detect / fix scheduling conflicts | 5 | Web | **DONE** | Detection: `soutenances/conflits.py` (`conflits_pour`: same room or same jury member in overlapping slots; `detecter_conflits`: whole upcoming planning; `alternatives`: free slot + room for the whole jury, closest first). Prevention: `SoutenanceForm.clean` refuses a conflicting plan or change and the page proposes alternatives (`soutenances/forms.py:54`, `soutenances/views.py:281`). Resolution: `modifier_soutenance` (move / change jury, participants notified, only « soutenance planifiée »), `deplacer_soutenance` (one-click move to a suggestion, re-checked), `conflits` page (`soutenances/views.py:300-370`, `templates/soutenances/conflits.html`). Visibility: conflict cells and badges in `templates/soutenances/planning.html`, alert with count on the planning page and the admin dashboard. Tests: `soutenances/test_conflits.py` (21 tests) | — |
@@ -93,18 +94,18 @@ PARTIAL items count for 0 j.
 
 ## Next 5 non-AI items to build (dependency order)
 
-1. **Item 17: admin generates documents (agreement, certificate, minutes)** (5 j).
-   - The minutes use the defense's slot, room, jury and grades (items 19, 21); the certificate needs « soutenu » (item 14).
-2. **Item 18: company supervisor approves the generated agreement** (2 j).
-   - Needs the agreement from item 17.
-3. **Item 21: jury notice, schedule, reports and grades** (5 j).
-   - The notice uses the slot and room (item 19); the reports use the latest approved versions (item 12).
-4. **Item 22: student's defense schedule and notice** (2 j).
-   - Same notice as item 21, for the student.
-5. **Item 11: discussion space between student and supervisor** (4 j).
-   - Independent; can be done at any time.
+1. **Item 18: company supervisor approves the generated agreement** (2 j).
+   - Builds on the agreement of item 17 (lock it once approved).
+2. **Item 11: discussion space between student and supervisor** (4 j).
+   - Independent.
+3. **Item 15: company supervisor follows progress and evaluates the internship** (3 j).
+   - Uses the lifecycle (item 14) and the deliverables (item 12).
+4. **Item 23: log of critical actions** (3 j).
+   - Can reuse the status history (item 14) and the document generations (item 17).
+5. **Item 37: stable production URL** (5 j).
+   - Deployment with SQLite, after the features.
 
-After these: 15, 23 → 2, 35, 36, 38 → 37 → AI items → 39.
+After these: AI items (9, 24–34) → 39 (final acceptance).
 
 
 ## Change log
@@ -337,3 +338,16 @@ What's left (outside item 35): the AI predictions themselves.
 Files changed: `crud/test_parcours.py` (new).
 
 What's left (outside item 36): nothing.
+
+### Item 17: official documents (done 2026-11-29)
+
+- New `documents` app. The admin's « Documents » page lists every project with three columns: **convention de stage**, **attestation de stage**, **procès-verbal de soutenance** — a « Générer » button, the reason it isn't possible yet, or the generated document with « Régénérer ».
+- **Rules**: agreement for a project that comes from a company offer; certificate and minutes once the project is « Soutenu » and graded. The minutes list each jury member's grade and remarks, the average, the grade band (Très bien ≥ 16, Bien ≥ 14, Assez bien ≥ 12, Passable ≥ 10, else Ajourné) and the decision.
+- **Frozen**: the data is copied into the document when it is generated, so it never changes afterwards; « Régénérer » keeps the reference and creates version 2, 3… References: `CONV-2026-0001`, `ATT-2026-0001`, `PV-2026-0001`.
+- **Who reads what**: admin, the student and the academic supervisor see the project's documents; the company supervisor sees the agreement; the jury of that defense sees the minutes. The student, the supervisor (and the company for the agreement) are notified.
+- **PDF**: each document is a printable page (« Imprimer / Enregistrer en PDF »), like the defense notice; no PDF library was added, so `requirements.txt` is unchanged.
+- Docs updated: `docs/ARCHITECTURE.md`, `docs/MANUEL_UTILISATEUR.md`.
+
+Files changed: `documents/` (new app: models, migration, services, views, urls, admin, tests), `crud/settings.py`, `crud/urls.py`, `templates/documents/` (new), `pfe/views.py`, `templates/pfe/mon_pfe.html`, `soutenances/views.py`, `templates/soutenances/dossier.html`, `templates/partials/_sidebar.html`, `templates/accounts/dashboards/admin.html`, `docs/ARCHITECTURE.md`, `docs/MANUEL_UTILISATEUR.md`.
+
+What's left (outside item 17): the company's approval of the agreement (item 18).

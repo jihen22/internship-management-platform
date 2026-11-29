@@ -120,6 +120,7 @@ def dossier(request, pk):
         ma_note = soutenance.notes.filter(jury_member=request.user).first()
     groupes = regrouper_versions(livrables)
     return render(request, 'soutenances/dossier.html', {
+        'pv': soutenance.projet.documents.filter(type='PV').first(),
         'soutenance': soutenance,
         'livrables': groupes,
         'nb_valides': sum(1 for lv, _ in groupes if lv.status == Livrable.Status.VALIDE),

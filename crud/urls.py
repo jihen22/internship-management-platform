@@ -16,6 +16,7 @@ urlpatterns = [
     path('pfe/', include('pfe.urls')),
     path('soutenances/', include('soutenances.urls')),
     path('notifications/', include('notifications.urls')),
+    path('documents/', include('documents.urls')),
 ]
 
 # Serve uploaded media (CVs) in development.

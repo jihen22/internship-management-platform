@@ -78,6 +78,7 @@ def _contexte_mon_pfe(projet):
         'livrables': regrouper_versions(projet.livrables.all()),
         'historique': projet.historique.select_related('auteur'),
         'depot_ouvert': projet.status in ETATS_DEPOT_OUVERT,
+        'documents': projet.documents.all(),
     }
 
 

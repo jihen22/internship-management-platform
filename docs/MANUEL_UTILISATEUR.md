@@ -33,6 +33,8 @@ la couleur d'accent. L'identifiant ne peut pas être modifié.
    l'encadrant marque le projet comme terminé.
 7. **Ma soutenance** : date, horaire, salle, jury, puis la moyenne une fois notée.
    **« Ma convocation »** ouvre la convocation imprimable (« Imprimer / Enregistrer en PDF »).
+8. **Mes documents** (« Mon PFE ») : convention de stage, attestation et procès-verbal une fois
+   générés par l'administration.
 
 ## 2. Encadrant professionnel (entreprise)
 
@@ -88,7 +90,12 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
    par étape et par domaine, offres par domaine, répartition des moyennes, charge des
    encadrants. Chaque graphique a un tableau « Voir les données ». Les indicateurs prédictifs
    arriveront avec le module d'IA.
-6. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
+6. **Documents** : une ligne par projet avec la **convention de stage** (projets issus d'une offre),
+   l'**attestation** et le **procès-verbal** (projets « Soutenus »). « Générer » crée le document
+   (référence unique) et prévient l'étudiant, l'encadrant académique et, pour la convention,
+   l'entreprise ; « Régénérer » en crée une nouvelle version. Chaque document s'imprime ou
+   s'enregistre en PDF depuis le navigateur.
+7. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
    administrateurs ; fixer le domaine et la capacité des encadrants académiques.
 
 ## 5. Membre du jury

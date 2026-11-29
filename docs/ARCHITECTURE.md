@@ -26,6 +26,7 @@ Pas de Docker ni d'intégration continue : le projet se lance avec `python manag
 | `pfe` | Projets PFE, cycle de vie, livrables et versions, affectation, charge | `ProjetPFE`, `HistoriqueStatut`, `Livrable` |
 | `soutenances` | Salles, créneaux, planning, conflits, convocations, notes | `Salle`, `Creneau`, `Soutenance`, `NoteSoutenance` |
 | `notifications` | Notifications internes | `Notification` |
+| `documents` | Convention de stage, attestation, procès-verbal de soutenance | `Document` |
 
 Le projet Django s'appelle `crud` (`crud/settings.py`, `crud/urls.py`).
 L'app `ia` prévue par le cahier des charges n'existe pas encore (voir §8).
@@ -117,6 +118,7 @@ seuls les projets `TERMINE` sont proposés à la planification ; la notation est
 | Seule la dernière version d'un livrable en attente peut être validée ou corrigée | `pfe/views.py` (`_livrable_a_relire`) |
 | Conflit de planning : créneaux qui se chevauchent **et** même salle ou même membre du jury | `soutenances/conflits.py` (`conflits_pour`, `detecter_conflits`, `alternatives`) |
 | Une soutenance ne peut être déplacée que tant que le projet est « soutenance planifiée » | `soutenances/views.py` (`_soutenance_modifiable`) |
+| Documents : convention si le projet vient d'une offre ; attestation et PV quand le projet est « Soutenu ». Les données sont figées dans `Document.donnees` à la génération ; régénérer garde la référence (`CONV-AAAA-NNNN`, `ATT-…`, `PV-…`) et incrémente la version | `documents/services.py` |
 
 ## 7. Notifications
 

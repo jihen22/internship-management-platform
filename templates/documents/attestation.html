@@ -1,0 +1,26 @@
+{% extends "documents/_document.html" %}
+
+{% block titre_document %}Attestation de stage{% endblock %}
+
+{% block corps %}
+<p class="fs-6 lh-lg">
+  Nous soussignés, <strong>{{ d.etablissement }}</strong>, attestons que
+  <strong>{{ d.etudiant }}</strong>{% if d.filiere %}, inscrit(e) en {{ d.filiere }}{% if d.niveau %} ({{ d.niveau }}){% endif %}{% endif %},
+  a effectué son projet de fin d'études intitulé <strong>« {{ d.sujet }} »</strong>
+  {% if d.entreprise %}au sein de <strong>{{ d.entreprise }}</strong>{% if d.entreprise_ville %} ({{ d.entreprise_ville }}){% endif %},
+  sous l'encadrement de {{ d.encadrant_pro }}{% if d.encadrant_pro_poste %}, {{ d.encadrant_pro_poste }}{% endif %}, {% endif %}
+  et sous l'encadrement académique de {{ d.encadrant_acad }}.
+</p>
+
+<p class="fs-6 lh-lg">
+  Le projet a été soutenu le <strong>{{ d.date_soutenance }}</strong> devant le jury, avec la moyenne de
+  <strong>{{ d.moyenne }}/20</strong>{% if d.mention %}, mention <strong>{{ d.mention }}</strong>{% endif %}.
+</p>
+
+<p class="fs-6">La présente attestation est délivrée à l'intéressé(e) pour servir et valoir ce que de droit.</p>
+
+<div class="text-end mt-5 small">
+  <div class="fw-semibold">Pour l'établissement</div>
+  <div class="text-muted" style="height: 4rem;">Signature et cachet</div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "documents/_document.html" %}
+
+{% block titre_document %}Procès-verbal de soutenance{% endblock %}
+
+{% block corps %}
+<p>Le jury s'est réuni le <strong>{{ d.date_soutenance }}</strong> ({{ d.horaire }}), salle <strong>{{ d.salle }}</strong>,
+pour la soutenance du projet de fin d'études suivant.</p>
+
+<dl class="row mb-4">
+  <dt class="col-sm-4">Étudiant(e)</dt><dd class="col-sm-8">{{ d.etudiant }}{% if d.filiere %} — {{ d.filiere }}{% endif %}</dd>
+  <dt class="col-sm-4">Sujet</dt><dd class="col-sm-8">{{ d.sujet }}</dd>
+  <dt class="col-sm-4">Encadrant académique</dt><dd class="col-sm-8">{{ d.encadrant_acad }}</dd>
+  {% if d.entreprise %}<dt class="col-sm-4">Organisme d'accueil</dt><dd class="col-sm-8">{{ d.entreprise }} — {{ d.encadrant_pro }}</dd>{% endif %}
+</dl>
+
+<h2 class="h6 text-uppercase text-muted">Évaluation du jury</h2>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr><th scope="col">Membre du jury</th><th scope="col" class="text-end">Note /20</th><th scope="col">Observations</th><th scope="col" style="width: 9rem;">Signature</th></tr>
+    </thead>
+    <tbody>
+      {% for membre in d.jury %}
+        <tr><td>{{ membre.nom }}</td><td class="text-end tabular-nums">{{ membre.note }}</td><td class="small">{{ membre.remarque }}</td><td></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="row g-3 mb-2">
+  <div class="col-sm-4"><div class="p-3 border rounded text-center"><div class="small text-muted">Moyenne</div><div class="fs-4 fw-semibold tabular-nums">{{ d.moyenne }}/20</div></div></div>
+  <div class="col-sm-4"><div class="p-3 border rounded text-center"><div class="small text-muted">Mention</div><div class="fs-5 fw-semibold">{{ d.mention }}</div></div></div>
+  <div class="col-sm-4"><div class="p-3 border rounded text-center"><div class="small text-muted">Décision</div><div class="fs-5 fw-semibold">{{ d.decision }}</div></div></div>
+</div>
+{% endblock %}

@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'pfe',
     'soutenances',
     'notifications',
+    'documents',
 ]
 
 MIDDLEWARE = [
