@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.urls import reverse
@@ -178,11 +179,63 @@ def create_student_profile(sender, instance, created, **kwargs):
         ProfilEtudiant.objects.get_or_create(user=instance)
 
 
+class Entreprise(models.Model):
+    """A host company, shared by its company supervisors and by the offers it hosts."""
+
+    class Taille(models.TextChoices):
+        TPE = 'TPE', '1 à 10 salariés'
+        PME = 'PME', '11 à 50 salariés'
+        ETI = 'ETI', '51 à 250 salariés'
+        GE = 'GE', '251 à 1 000 salariés'
+        TGE = 'TGE', 'Plus de 1 000 salariés'
+
+    nom = models.CharField("Nom de l'entreprise", max_length=150)
+    secteur = models.CharField("Secteur d'activité", max_length=120, blank=True)
+    ville = models.CharField('Ville', max_length=80, blank=True)
+    adresse = models.CharField('Adresse', max_length=255, blank=True)
+    site_web = models.URLField('Site web', blank=True)
+    taille = models.CharField('Taille', max_length=5, choices=Taille.choices, blank=True)
+    description = models.TextField("Présentation de l'entreprise", blank=True)
+    cree_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name='Créée par',
+    )
+    date_creation = models.DateTimeField('Date de création', auto_now_add=True)
+
+    class Meta:
+        ordering = ['nom']
+        verbose_name = 'entreprise'
+        verbose_name_plural = 'entreprises'
+        constraints = [
+            # « Vermeg » and « vermeg » are the same company.
+            models.UniqueConstraint(Lower('nom'), name='entreprise_nom_unique'),
+        ]
+
+    def __str__(self):
+        return self.nom
+
+    @property
+    def initiales(self):
+        """Up to two letters, used as the company's badge (there is no logo upload)."""
+        mots = [m for m in self.nom.replace('&', ' ').split() if m[:1].isalnum()]
+        return ''.join(m[0] for m in mots[:2]).upper() or '?'
+
+    @property
+    def localisation(self):
+        return ', '.join(filter(None, [self.adresse, self.ville]))
+
+    @classmethod
+    def trouver(cls, nom):
+        """The company called ``nom`` (case and surrounding spaces ignored), or None."""
+        nom = (nom or '').strip()
+        return cls.objects.filter(nom__iexact=nom).first() if nom else None
+
+
 class ProfilEncadrantPro(models.Model):
     """Informations de l'encadrant professionnel : son entreprise et son poste."""
 
-    COMPLETION_FIELDS = ('entreprise', 'poste', 'secteur', 'ville', 'site_web',
-                         'telephone', 'presentation')
+    COMPLETION_FIELDS = ('entreprise', 'poste', 'telephone')
+    COMPLETION_ENTREPRISE = ('secteur', 'ville', 'site_web', 'description')
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -190,24 +243,23 @@ class ProfilEncadrantPro(models.Model):
         related_name='profil_encadrant_pro',
         verbose_name='Encadrant professionnel',
     )
-    entreprise = models.CharField('Entreprise', max_length=150)
+    entreprise = models.ForeignKey(
+        Entreprise, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='encadrants', verbose_name='Entreprise',
+    )
     poste = models.CharField('Poste', max_length=150)
     telephone = models.CharField('Téléphone', max_length=30, blank=True)
-    secteur = models.CharField("Secteur d'activité", max_length=120, blank=True)
-    ville = models.CharField('Ville', max_length=80, blank=True)
-    site_web = models.URLField('Site web', blank=True)
-    presentation = models.TextField("Présentation de l'entreprise", blank=True)
 
     class Meta:
         verbose_name = 'profil encadrant professionnel'
         verbose_name_plural = 'profils encadrants professionnels'
 
     def __str__(self):
-        return f'{self.user} — {self.entreprise}'
+        return f'{self.user} — {self.entreprise or "sans entreprise"}'
 
     @property
     def completion(self):
-        """Pourcentage (0-100) de champs remplis."""
-        total = len(self.COMPLETION_FIELDS)
-        filled = sum(1 for field in self.COMPLETION_FIELDS if getattr(self, field))
-        return round(filled * 100 / total)
+        """Pourcentage (0-100) de champs remplis (profil + fiche de l'entreprise)."""
+        valeurs = [getattr(self, field) for field in self.COMPLETION_FIELDS]
+        valeurs += [getattr(self.entreprise, field, '') for field in self.COMPLETION_ENTREPRISE]
+        return round(sum(1 for v in valeurs if v) * 100 / len(valeurs))

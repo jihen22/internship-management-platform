@@ -1,7 +1,12 @@
+{% comment %}
+One form field: label, widget, help text and errors.
+Options: requis=True adds a red star; compteur=N shows a live character count with N as the advised minimum.
+{% endcomment %}
 <div class="mb-3">
-  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if requis %} <span class="text-danger">*</span>{% endif %}</label>
   {{ field }}
-  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+  {% if compteur %}<div class="form-text d-flex justify-content-between"><span>{{ field.help_text }}</span><span class="tabular-nums" data-compteur="{{ field.id_for_label }}" data-minimum="{{ compteur }}"></span></div>
+  {% elif field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
   {% for error in field.errors %}
     <div class="text-danger small">{{ error }}</div>
   {% endfor %}

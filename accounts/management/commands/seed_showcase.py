@@ -20,22 +20,13 @@ from django.core.files.base import File
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from accounts.models import Domaine, ProfilEncadrantPro, ProfilEtudiant, User
+from accounts.management.commands.seed_demo import DETAILS_OFFRE, entreprise_demo
+from accounts.models import Domaine, ProfilEtudiant, User
 from offres.models import Offre
 from pfe.models import Livrable, ProjetPFE
 from soutenances.models import Creneau, NoteSoutenance, Salle, Soutenance
 
 PASSWORD = "demo1234"
-DEMO_COMPANY = {
-    "entreprise": "NovaSoft Solutions",
-    "poste": "Lead Developer",
-    "secteur": "Édition de logiciels",
-    "ville": "Tunis",
-    "telephone": "+216 71 000 000",
-    "presentation": "Éditeur de solutions web et mobiles pour les entreprises et les établissements "
-                    "d'enseignement (entreprise fictive des données de démonstration).",
-}
-
 PFE_OFFER_TITLE = "PFE — Plateforme de gestion des stages et PFE (Django)"
 LOCAL_REPORT = Path(settings.BASE_DIR) / "rapportpfe.pdf"
 FALLBACK_REPORT = Path(settings.BASE_DIR) / "fixtures" / "demo_report.pdf"
@@ -163,13 +154,8 @@ class Command(BaseCommand):
                                       Domaine.GENIE_LOGICIEL)
         encadrant_pro = ensure_user("encadrant_pro", User.Role.ENCADRANT_PRO, "Karim",
                                     "Trabelsi", "encadrant.pro@example.com")
-        # The host company: printed on the agreement, the defense notice and the offers.
-        profil_pro, _ = ProfilEncadrantPro.objects.get_or_create(
-            user=encadrant_pro, defaults={"entreprise": DEMO_COMPANY["entreprise"], "poste": DEMO_COMPANY["poste"]})
-        for champ, valeur in DEMO_COMPANY.items():
-            if not getattr(profil_pro, champ):
-                setattr(profil_pro, champ, valeur)
-        profil_pro.save()
+        # The host company: printed on the offers, the agreement and the defense notice.
+        entreprise = entreprise_demo(encadrant_pro)
         admin = ensure_user("admin", User.Role.ADMIN, "Nadia", "Gharbi", "admin@example.com")
         # Needs the Django admin to create accounts and set fields / capacities.
         admin.is_staff = admin.is_superuser = True
@@ -197,7 +183,11 @@ class Command(BaseCommand):
             offre.description = description
             offre.competences = competences
             offre.duree = duree
-            offre.save(update_fields=["description", "competences", "duree"])
+            if offre.entreprise_id is None:
+                offre.entreprise = entreprise
+            offre.save(update_fields=["description", "competences", "duree", "entreprise"])
+        # Every demo offer of the company supervisor names its host company.
+        Offre.objects.filter(encadrant_pro=encadrant_pro, entreprise=None).update(entreprise=entreprise)
 
         offre_pfe = Offre.objects.filter(titre__in=("offre1", PFE_OFFER_TITLE)).first()
         if offre_pfe is None:
@@ -212,6 +202,9 @@ class Command(BaseCommand):
         offre_pfe.duree = "6 mois"
         offre_pfe.type = Offre.Type.PFE
         offre_pfe.domaine = Domaine.GENIE_LOGICIEL
+        offre_pfe.entreprise = entreprise
+        for champ, valeur in DETAILS_OFFRE[Offre.Type.PFE].items():
+            setattr(offre_pfe, champ, valeur)
         offre_pfe.status = Offre.Status.PUBLIEE
         if offre_pfe.date_publication is None:
             offre_pfe.date_publication = timezone.now()

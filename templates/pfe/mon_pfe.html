@@ -51,7 +51,7 @@
           <div class="col-sm-6 col-md-4">
             <div class="text-muted small"><i class="bi bi-building me-1"></i> Entreprise / Encadrant pro</div>
             <div class="fw-semibold">
-              {{ projet.offre.encadrant_pro.get_full_name|default:projet.offre.encadrant_pro.username }}
+              {% if projet.offre.entreprise %}<span class="fw-semibold">{{ projet.offre.entreprise }}</span> · {% endif %}{{ projet.offre.encadrant_pro.get_full_name|default:projet.offre.encadrant_pro.username }}
             </div>
             <div class="small text-muted">{{ projet.offre.titre }}</div>
           </div>

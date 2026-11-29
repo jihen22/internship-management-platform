@@ -38,7 +38,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from accounts.models import Domaine, ProfilEncadrantPro, ProfilEtudiant, User
+from accounts.models import Domaine, Entreprise, ProfilEncadrantPro, ProfilEtudiant, User
 from candidatures.models import Candidature
 from offres.models import Offre
 from pfe import workflow
@@ -88,6 +88,20 @@ ENTREPRISES = [
     ('Business & Decision', 'Conseil IT', 'Tunis'),
     ('Wevioo', 'Transformation digitale', 'Tunis'),
 ]
+MISSIONS = [
+    "Analyser le besoin avec les équipes métier",
+    "Concevoir l'architecture et le modèle de données",
+    "Développer les fonctionnalités principales",
+    "Écrire les tests et documenter le code",
+    "Mettre en place un tableau de bord de suivi",
+    "Présenter l'avancement lors des réunions d'équipe",
+]
+PROFILS = [
+    "Autonome, rigoureux(se) et curieux(se).",
+    "À l'aise en équipe, bon relationnel, goût pour la résolution de problèmes.",
+    "Esprit d'analyse, sens de l'organisation et envie d'apprendre.",
+]
+
 POSTES = ['Responsable IT', 'Lead Developer', 'Chef de projet', 'Directeur technique',
           'Architecte logiciel', 'Responsable Data', 'Manager R&D']
 
@@ -237,13 +251,18 @@ class Command(BaseCommand):
     def _profil_pro(self, pro, index):
         if ProfilEncadrantPro.objects.filter(user=pro).exists():
             return
-        entreprise, secteur, ville = ENTREPRISES[index % len(ENTREPRISES)]
-        slug = entreprise.lower().replace(' ', '').replace('&', '')
+        nom, secteur, ville = ENTREPRISES[index % len(ENTREPRISES)]
+        entreprise = Entreprise.trouver(nom)
+        if entreprise is None:  # supervisors of the same company share one company sheet
+            slug = nom.lower().replace(' ', '').replace('&', '')
+            entreprise = Entreprise.objects.create(
+                nom=nom, secteur=secteur, ville=ville, site_web=f'https://www.{slug}.example.tn',
+                taille=Entreprise.Taille.values[index % len(Entreprise.Taille.values)],
+                description=f'{nom} est une entreprise du secteur « {secteur} » basée à {ville}.',
+            )
         ProfilEncadrantPro.objects.create(
             user=pro, entreprise=entreprise, poste=self.rng.choice(POSTES),
-            secteur=secteur, ville=ville, site_web=f'https://www.{slug}.example.tn',
             telephone=f'7{self.rng.randint(0, 9)} {self.rng.randint(100, 999)} {self.rng.randint(100, 999)}',
-            presentation=f'{entreprise} est une entreprise du secteur « {secteur} » basée à {ville}.',
         )
 
     # -- 2. Offres ----------------------------------------------------------
@@ -251,16 +270,32 @@ class Command(BaseCommand):
         # Dedicated RNG: later runs skip existing accounts, which would otherwise
         # shift the shared sequence and create a different set of offers.
         rng = random.Random(self.seed)
+        # Separate RNG for the wizard details, so the choice of offers stays the same as before.
+        details = random.Random(self.seed + 1)
         statuts = [Offre.Status.PUBLIEE] * 7 + [Offre.Status.EN_VALIDATION] * 1 \
                   + [Offre.Status.BROUILLON] * 1 + [Offre.Status.REFUSEE] * 1
         offres = []
         for pro in pros:
             for titre, competences, duree, type_, domaine in rng.sample(MODELES_OFFRES, k=min(4, len(MODELES_OFFRES))):
                 status = rng.choice(statuts)
+                entreprise = pro.profil_encadrant_pro.entreprise
+                pfe = type_ == Offre.Type.PFE
+                # The details asked by the offer wizard.
+                assistant = {
+                    'missions': '\n'.join(details.sample(MISSIONS, k=3)),
+                    'profil_recherche': details.choice(PROFILS),
+                    'niveau_requis': ProfilEtudiant.Niveau.ING3 if pfe else ProfilEtudiant.Niveau.ING2,
+                    'modalite': details.choice(Offre.Modalite.values),
+                    'nombre_postes': details.choice([1, 1, 1, 2]),
+                    'gratification': details.choice([None, 300, 400, 500, 600, 800]) if pfe else None,
+                    'date_limite': timezone.localdate() + timedelta(days=details.randint(10, 60)),
+                }
                 offre, created = Offre.objects.get_or_create(
                     encadrant_pro=pro, titre=titre,
                     defaults={
-                        'description': f'{titre} au sein de {pro.profil_encadrant_pro.entreprise}. '
+                        **assistant,
+                        'entreprise': entreprise,
+                        'description': f'{titre} au sein de {entreprise}. '
                                        f'Vous participerez à la conception, au développement et aux tests.',
                         'competences': competences, 'duree': duree, 'type': type_, 'domaine': domaine,
                         'status': status,
@@ -270,9 +305,12 @@ class Command(BaseCommand):
                                             if status == Offre.Status.PUBLIEE else None,
                     },
                 )
-                if not offre.domaine:  # offer created by an older version of this command
-                    offre.domaine = domaine
-                    offre.save(update_fields=['domaine'])
+                if not created and not offre.missions:  # created by an older version of this command
+                    offre.domaine = offre.domaine or domaine
+                    offre.entreprise = offre.entreprise or entreprise
+                    for champ, valeur in assistant.items():
+                        setattr(offre, champ, valeur)
+                    offre.save()
                 offres.append(offre)
         return offres
 

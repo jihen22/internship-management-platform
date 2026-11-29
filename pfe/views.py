@@ -91,7 +91,7 @@ def mon_pfe(request):
     """Display the student's PFE project or initialize it from an accepted offer."""
     projet = (
         ProjetPFE.objects.filter(etudiant=request.user)
-        .select_related('encadrant_acad', 'offre', 'offre__encadrant_pro')
+        .select_related('encadrant_acad', 'offre', 'offre__encadrant_pro', 'offre__entreprise')
         .first()
     )
 
@@ -233,7 +233,7 @@ def mes_etudiants(request):
     """List all PFE projects supervised by the current academic supervisor."""
     projets = suivi.annoter_non_lus(
         ProjetPFE.objects.filter(encadrant_acad=request.user)
-        .select_related('etudiant', 'etudiant__profil_etudiant', 'offre')
+        .select_related('etudiant', 'etudiant__profil_etudiant', 'offre', 'offre__encadrant_pro', 'offre__entreprise')
         .prefetch_related('livrables')
         .order_by('-date_creation'),
         request.user,
@@ -298,7 +298,7 @@ def corriger_livrable(request, pk):
 @role_required(User.Role.ENCADRANT_ACAD)
 def affectations(request):
     """List projects waiting for a supervisor and the ones this supervisor already runs."""
-    related = ('etudiant', 'offre', 'offre__encadrant_pro')
+    related = ('etudiant', 'offre', 'offre__encadrant_pro', 'offre__entreprise')
     disponibles = list(
         ProjetPFE.objects.filter(encadrant_acad__isnull=True)
         .select_related(*related)

@@ -42,6 +42,8 @@ class WorkflowTests(TestCase):
             'duree': '6 mois',
             'type': Offre.Type.STAGE,
             'domaine': Domaine.GENIE_LOGICIEL,
+            'choix_entreprise': 'nouvelle', 'ent-nom': 'NovaSoft',
+            'nombre_postes': 1, 'modalite': Offre.Modalite.PRESENTIEL,
             'action': 'soumettre',
         })
         self.assertEqual(response.status_code, 302)

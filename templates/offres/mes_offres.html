@@ -29,7 +29,10 @@
         <tbody>
           {% for offre in offres %}
             <tr>
-              <td class="fw-semibold">{{ offre.titre }}</td>
+              <td>
+                <div class="fw-semibold">{{ offre.titre }}</div>
+                <div class="small text-muted"><i class="bi bi-building"></i> {{ offre.entreprise|default:"Entreprise à préciser" }}{% if offre.date_limite %} · {% if offre.candidatures_closes %}<span class="text-danger">candidatures closes</span>{% else %}jusqu'au {{ offre.date_limite|date:"d/m/Y" }}{% endif %}{% endif %}</div>
+              </td>
               <td>{{ offre.get_type_display }}</td>
               <td>
                 {% include "partials/_status_badge.html" with status=offre.status label=offre.get_status_display %}

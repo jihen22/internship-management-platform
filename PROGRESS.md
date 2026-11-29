@@ -1,21 +1,21 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: fixes after the 2026-11-29 review (Sunday, levels, host company, interactive charts).
+Audit date: 2026-11-28. Last update: companies and the new offer wizard (2026-11-29).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 331 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
+`python manage.py test` → **Ran 344 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
-| accounts | 71 (49 in `tests.py` + 16 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
+| accounts | 73 (51 in `tests.py` + 16 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
 | pfe | 113 (30 in `tests.py` + 27 in `test_workflow.py` + 11 in `test_charge.py` + 19 in `test_suggestion.py` + 16 in `test_versions.py` + 10 in `test_suivi.py`) |
 | soutenances | 79 (17 in `tests.py` + 25 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
 | notifications | 10 |
 | candidatures | 3 |
-| offres | 23 |
+| offres | 34 |
 | documents | 29 |
 | crud (whole platform) | 3 in `crud/test_parcours.py` |
 
@@ -401,3 +401,14 @@ Files changed: `accounts/management/commands/generate_data.py`, `accounts/test_g
 - **Interactive analytics** (item 35): every bar shows a tooltip (value, share of the total, a month's split by status); clicking a bar fades the others and lists what it counts (projects of a stage or field, published offers of a field, defenses of a grade band, a month's accepted / pending / refused); Escape or a second click closes it. Keyboard accessible, bars grow in on load (not with reduced motion). Checked in the browser on desktop and mobile.
 
 Files changed: `soutenances/models.py`, `soutenances/forms.py`, `soutenances/views.py`, `soutenances/fabriques.py`, `soutenances/migrations/0003_sans_dimanche.py` (new), `accounts/models.py`, `accounts/migrations/0009_niveau_cycle_ingenieur.py` (new), `accounts/analytique.py`, `accounts/views.py`, `accounts/static/js/pilotage.js` (new), `documents/services.py`, `templates/accounts/pilotage.html`, `templates/partials/_bar_list.html`, `templates/partials/_viz_detail.html` (new), `templates/soutenances/convocation.html`, `templates/soutenances/dossier.html`, seed commands, tests, `docs/MANUEL_UTILISATEUR.md`.
+
+### Companies and the offer wizard (2026-11-29)
+
+- **Companies are a real table** (`accounts.Entreprise`): name (unique, case ignored), sector, size, city, address, website, presentation. Each company supervisor belongs to one company; supervisors of the same company share its sheet. Migration `accounts/0010_entreprise` turns the old free-text company of each profile into a company row (same name = same company).
+- **Each offer names its host company** (`Offre.entreprise`), which can differ from the supervisor's own company. Migration `offres/0003` links existing offers to their supervisor's company.
+- **Offer wizard in 5 steps**: company (mine / existing / create a new one on the spot; an existing name is reused, never duplicated), the position (title, type cards, field, description, missions), the profile (skills as chips with suggestions per field, level, profile), conditions (duration shortcuts, start date, on site / hybrid / remote, place, number of interns, monthly allowance, application deadline, checked against the start date), review with « Modifier » links. A live student preview and an offer-quality checklist sit beside the form; required fields are checked before each next step; leaving with unsaved changes asks for confirmation.
+- **Students** see a richer offer page (company card, missions, skills, key facts, deadline) and cannot apply after the deadline. The company appears next to the company supervisor everywhere (offers, applications, supervisors' lists, student's PFE, defense notices, documents, Django admin).
+- Demo data: the demo supervisor's company is « NovaSoft Solutions » (fictional); `generate_data` creates one company per company name and fills the new offer details (also for offers made by older runs).
+- Fixed a regression from the home page redesign: its `.role-badge` style also enlarged the role label in the top bar (horizontal scroll on every page); the home page now uses `.home-role-icon`.
+
+Files changed: `accounts/models.py`, `accounts/forms.py`, `accounts/views.py`, `accounts/admin.py`, `accounts/migrations/0010_entreprise.py` (new), `offres/models.py`, `offres/forms.py`, `offres/views.py`, `offres/admin.py`, `offres/migrations/0003_offre_entreprise_details.py` (new), `offres/static/js/offre_wizard.js` (new), `candidatures/views.py`, `documents/services.py`, `documents/views.py`, `pfe/views.py`, `accounts/analytique.py`, templates (offer wizard, offer page and list, profile, lists showing supervisors), `accounts/static/css/theme.css`, seed commands, tests, docs.

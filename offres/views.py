@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from accounts.mixins import RoleRequiredMixin, role_required
-from accounts.models import User
+from accounts.models import Domaine, Entreprise, User
 from candidatures.models import Candidature
 from notifications.services import notify
 
@@ -29,8 +29,7 @@ class OffreListView(RoleRequiredMixin, ListView):
     allowed_roles = (User.Role.ETUDIANT,)
 
     def get_queryset(self):
-        qs = Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related(
-            'encadrant_pro', 'encadrant_pro__profil_encadrant_pro')
+        qs = Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related('encadrant_pro', 'entreprise')
         q = self.request.GET.get('q', '').strip()
         type_ = self.request.GET.get('type', '').strip()
         if q:
@@ -38,7 +37,8 @@ class OffreListView(RoleRequiredMixin, ListView):
                 Q(titre__icontains=q)
                 | Q(description__icontains=q)
                 | Q(competences__icontains=q)
-                | Q(encadrant_pro__profil_encadrant_pro__entreprise__icontains=q)
+                | Q(entreprise__nom__icontains=q)
+                | Q(entreprise__ville__icontains=q)
             )
         if type_ in Offre.Type.values:
             qs = qs.filter(type=type_)
@@ -60,7 +60,8 @@ class OffreDetailView(RoleRequiredMixin, DetailView):
 
     def get_queryset(self):
         # Drafts, offers under review and refused offers stay hidden from students.
-        return Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related('encadrant_pro')
+        return Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related(
+            'encadrant_pro', 'encadrant_pro__profil_encadrant_pro', 'entreprise')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -80,10 +81,59 @@ class MesOffresListView(RoleRequiredMixin, ListView):
     allowed_roles = (User.Role.ENCADRANT_PRO,)
 
     def get_queryset(self):
-        return Offre.objects.filter(encadrant_pro=self.request.user)
+        return Offre.objects.filter(encadrant_pro=self.request.user).select_related('entreprise')
 
 
-class OffreCreateView(RoleRequiredMixin, CreateView):
+class OffreWizardMixin:
+    """Shared by creation and edition: the wizard needs the user and the company list."""
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context['form']
+        context['mon_entreprise'] = form.mon_entreprise
+        context['entreprise_form'] = form.entreprise_form
+        entreprises = list(Entreprise.objects.all())
+        context['entreprises'] = entreprises
+        # For the live preview and the company card of the « existing company » choice.
+        context['entreprises_json'] = {
+            e.pk: {'nom': e.nom, 'initiales': e.initiales, 'ville': e.ville, 'secteur': e.secteur,
+                   'taille': e.get_taille_display() if e.taille else ''}
+            for e in entreprises
+        }
+        context['competences_suggerees'] = COMPETENCES_SUGGEREES
+        context['etapes'] = ETAPES_WIZARD
+        return context
+
+    def form_valid(self, form):
+        if form.entreprise_reutilisee is not None:
+            messages.info(self.request, f"« {form.entreprise_reutilisee.nom} » existait déjà : l'offre lui est rattachée.")
+        return super().form_valid(form)
+
+
+ETAPES_WIZARD = [
+    (1, 'Entreprise', "Le lieu d'accueil"),
+    (2, 'Le poste', 'Titre, type, missions'),
+    (3, 'Le profil', 'Compétences, niveau'),
+    (4, 'Conditions', 'Durée, dates, modalités'),
+    (5, 'Vérification', 'Relire et soumettre'),
+]
+
+# Skills offered as one-click suggestions in the wizard, by field.
+COMPETENCES_SUGGEREES = {
+    Domaine.GENIE_LOGICIEL: ['Python', 'Django', 'Java', 'Spring Boot', 'React', 'Angular', 'SQL', 'Git', 'Docker', 'REST'],
+    Domaine.DATA_IA: ['Python', 'pandas', 'scikit-learn', 'TensorFlow', 'SQL', 'Power BI', 'Spark', 'NLP'],
+    Domaine.RESEAUX: ['Linux', 'Cisco', 'TCP/IP', 'VPN', 'Zabbix', 'Ansible', 'Wireshark'],
+    Domaine.CYBERSECURITE: ['Pentest', 'OWASP', 'Kali Linux', 'SIEM', 'Firewall', 'Cryptographie', 'ISO 27001'],
+    Domaine.SYSTEMES_EMBARQUES: ['C', 'C++', 'STM32', 'Arduino', 'IoT', 'MQTT', 'FreeRTOS'],
+}
+
+
+class OffreCreateView(RoleRequiredMixin, OffreWizardMixin, CreateView):
     model = Offre
     form_class = OffreForm
     template_name = 'offres/offre_form.html'
@@ -102,7 +152,7 @@ class OffreCreateView(RoleRequiredMixin, CreateView):
         return reverse('offres:mes_offres')
 
 
-class OffreUpdateView(RoleRequiredMixin, UpdateView):
+class OffreUpdateView(RoleRequiredMixin, OffreWizardMixin, UpdateView):
     model = Offre
     form_class = OffreForm
     template_name = 'offres/offre_form.html'
@@ -157,7 +207,7 @@ class OffresAValiderListView(RoleRequiredMixin, ListView):
     allowed_roles = (User.Role.ENCADRANT_ACAD,)
 
     def get_queryset(self):
-        return offres_a_valider_pour(self.request.user).select_related('encadrant_pro')
+        return offres_a_valider_pour(self.request.user).select_related('encadrant_pro', 'entreprise')
 
 
 @role_required(User.Role.ENCADRANT_ACAD)

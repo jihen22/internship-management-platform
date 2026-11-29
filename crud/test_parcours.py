@@ -60,6 +60,8 @@ class ParcoursCompletTests(TestCase):
             'titre': 'PFE Détection de fraude', 'description': 'Modèle de détection.',
             'domaine': Domaine.DATA_IA, 'competences': 'Python', 'duree': '6 mois',
             'type': Offre.Type.PFE, 'action': 'soumettre',
+            'choix_entreprise': 'nouvelle', 'ent-nom': 'Vermeg', 'ent-ville': 'Tunis',
+            'nombre_postes': 1, 'modalite': Offre.Modalite.HYBRIDE,
         })
         offre = Offre.objects.get()
         self.assertEqual(offre.status, Offre.Status.EN_VALIDATION)

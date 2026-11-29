@@ -25,7 +25,7 @@ class MesCandidaturesListView(RoleRequiredMixin, ListView):
     def get_queryset(self):
         return (
             Candidature.objects.filter(etudiant=self.request.user)
-            .select_related('offre', 'offre__encadrant_pro')
+            .select_related('offre', 'offre__encadrant_pro', 'offre__entreprise')
         )
 
 
@@ -37,6 +37,10 @@ def postuler(request, offre_pk):
     if Candidature.objects.filter(etudiant=request.user, offre=offre).exists():
         messages.info(request, 'Vous avez déjà postulé à cette offre.')
         return redirect('candidatures:mes_candidatures')
+    if offre.candidatures_closes:
+        messages.warning(request, f"Les candidatures pour « {offre.titre} » sont closes depuis le "
+                                  f"{offre.date_limite:%d/%m/%Y}.")
+        return redirect(offre.get_absolute_url())
 
     profil, _ = ProfilEtudiant.objects.get_or_create(user=request.user)
     profil_incomplet = not profil.is_complete

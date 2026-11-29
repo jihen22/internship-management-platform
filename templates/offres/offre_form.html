@@ -1,117 +1,301 @@
 {% extends "base_app.html" %}
+{% load static %}
 
 {% block title %}{% if form.instance.pk %}Modifier l'offre{% else %}Nouvelle offre{% endif %}{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-8">
-    <a href="{% url 'offres:mes_offres' %}" class="btn btn-sm btn-link px-0 mb-2">
-      <i class="bi bi-arrow-left"></i> Retour à mes offres
-    </a>
-
-    <div class="card">
-      <div class="card-body p-4">
-        <h1 class="h4 mb-3">
-          {% if form.instance.pk %}Modifier l'offre{% else %}Nouvelle offre{% endif %}
-        </h1>
-
-        {# Barre de progression : le JS met "active" sur l'étape courante #}
-        <ul class="nav nav-pills nav-fill mb-4">
-          <li class="nav-item"><span class="nav-link active" data-step-tab="1">1. Le poste</span></li>
-          <li class="nav-item"><span class="nav-link" data-step-tab="2">2. Les détails</span></li>
-          <li class="nav-item"><span class="nav-link" data-step-tab="3">3. Validation</span></li>
-        </ul>
-
-        <form method="post" novalidate>
-          {% csrf_token %}
-
-          {# ÉTAPE 1 #}
-          <div data-step="1">
-            <div class="alert alert-light border">
-              <i class="bi bi-building"></i>
-              Proposée par <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
-            </div>
-            {% include "offres/_champ.html" with field=form.titre %}
-            {% include "offres/_champ.html" with field=form.type %}
-            {% include "offres/_champ.html" with field=form.domaine %}
-          </div>
-
-          {# ÉTAPE 2 #}
-          <div data-step="2" class="d-none">
-            {% include "offres/_champ.html" with field=form.description %}
-            {% include "offres/_champ.html" with field=form.competences %}
-            {% include "offres/_champ.html" with field=form.duree %}
-          </div>
-
-          {# ÉTAPE 3 : récapitulatif rempli par le JS #}
-          <div data-step="3" class="d-none">
-            <p>Vérifiez votre offre. Une fois soumise, elle sera relue et validée par un encadrant académique du domaine choisi avant d'être visible par les étudiants.</p>
-            <dl class="row" id="recap"></dl>
-          </div>
-
-          <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-            <button type="button" id="btn-prev" class="btn btn-outline-secondary d-none">Retour</button>
-            <button type="submit" name="action" value="brouillon" class="btn btn-outline-secondary">
-              <i class="bi bi-save"></i> Enregistrer (brouillon)
-            </button>
-            <button type="button" id="btn-next" class="btn btn-primary">Suivant</button>
-            <button type="submit" id="btn-submit" name="action" value="soumettre" class="btn btn-primary d-none">
-              <i class="bi bi-send"></i> Soumettre à validation
-            </button>
-          </div>
-        </form>
-      </div>
+<div class="offre-wizard" data-wizard>
+  <a href="{% url 'offres:mes_offres' %}" class="btn btn-sm btn-link px-0 mb-2">
+    <i class="bi bi-arrow-left"></i> Retour à mes offres
+  </a>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">{% if form.instance.pk %}Modifier l'offre{% else %}Publier une nouvelle offre{% endif %}</h1>
+      <p class="text-muted mb-0">Cinq étapes, environ cinq minutes. L'aperçu montre l'offre telle que les étudiants la verront.</p>
     </div>
+    {% if form.instance.pk %}
+      <span class="badge rounded-pill text-bg-light border">{{ form.instance.get_status_display }}</span>
+    {% endif %}
   </div>
+
+  {# ================= STEPPER ================= #}
+  <ol class="wizard-steps list-unstyled mb-4" aria-label="Étapes de l'offre">
+    {% for numero, titre, aide in etapes %}
+      <li>
+        <button type="button" class="wizard-step" data-goto="{{ numero }}" {% if numero == 1 %}aria-current="step"{% endif %}>
+          <span class="wizard-step-num">{{ numero }}</span>
+          <span class="wizard-step-text"><span class="wizard-step-title">{{ titre }}</span><span class="wizard-step-help">{{ aide }}</span></span>
+        </button>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <form method="post" novalidate id="offre-form" class="card">
+        {% csrf_token %}
+        <div class="card-body p-4">
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+          {# ================= 1. COMPANY ================= #}
+          <section data-step="1" aria-labelledby="etape-1">
+            <h2 class="h5 mb-1" id="etape-1">Où se déroule le stage ?</h2>
+            <p class="text-muted small mb-3">L'entreprise d'accueil figure sur l'offre, la convention de stage et la convocation de soutenance.</p>
+
+            {% with choix=form.choix_entreprise.value %}
+            <div class="row g-3 mb-3" role="radiogroup" aria-label="Entreprise d'accueil">
+              {% if mon_entreprise %}
+                <div class="col-md-4">
+                  <label class="choice-card h-100">
+                    <input type="radio" name="choix_entreprise" value="mienne" {% if choix == 'mienne' %}checked{% endif %}>
+                    <span class="choice-card-body">
+                      <span class="company-badge">{{ mon_entreprise.initiales }}</span>
+                      <span class="fw-semibold">Mon entreprise</span>
+                      <span class="small text-muted">{{ mon_entreprise.nom }}</span>
+                    </span>
+                  </label>
+                </div>
+              {% endif %}
+              <div class="col-md-4">
+                <label class="choice-card h-100">
+                  <input type="radio" name="choix_entreprise" value="existante" {% if choix == 'existante' %}checked{% endif %}>
+                  <span class="choice-card-body">
+                    <span class="choice-card-icon"><i class="bi bi-buildings"></i></span>
+                    <span class="fw-semibold">Une entreprise inscrite</span>
+                    <span class="small text-muted">{{ entreprises|length }} entreprise{{ entreprises|length|pluralize }} sur la plateforme</span>
+                  </span>
+                </label>
+              </div>
+              <div class="col-md-4">
+                <label class="choice-card h-100">
+                  <input type="radio" name="choix_entreprise" value="nouvelle" {% if choix == 'nouvelle' %}checked{% endif %}>
+                  <span class="choice-card-body">
+                    <span class="choice-card-icon"><i class="bi bi-plus-lg"></i></span>
+                    <span class="fw-semibold">Nouvelle entreprise</span>
+                    <span class="small text-muted">Créer sa fiche maintenant</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+            {% endwith %}
+            {% for error in form.choix_entreprise.errors %}<div class="text-danger small mb-2">{{ error }}</div>{% endfor %}
+
+            {% if mon_entreprise %}
+              <div data-show-when="mienne" class="company-card">
+                <span class="company-badge company-badge-lg">{{ mon_entreprise.initiales }}</span>
+                <div class="min-w-0">
+                  <div class="fw-semibold">{{ mon_entreprise.nom }}</div>
+                  <div class="small text-muted">
+                    {{ mon_entreprise.secteur|default:"Secteur non renseigné" }}
+                    {% if mon_entreprise.ville %}· <i class="bi bi-geo-alt"></i> {{ mon_entreprise.ville }}{% endif %}
+                    {% if mon_entreprise.taille %}· {{ mon_entreprise.get_taille_display }}{% endif %}
+                  </div>
+                  <a class="small" href="{% url 'accounts:preferences' %}#entreprise">Compléter la fiche de l'entreprise</a>
+                </div>
+              </div>
+            {% endif %}
+
+            <div data-show-when="existante">
+              {% include "offres/_champ.html" with field=form.entreprise_existante %}
+              <div class="company-card d-none" data-company-card>
+                <span class="company-badge company-badge-lg" data-company="initiales"></span>
+                <div class="min-w-0">
+                  <div class="fw-semibold" data-company="nom"></div>
+                  <div class="small text-muted" data-company="details"></div>
+                </div>
+              </div>
+            </div>
+
+            <div data-show-when="nouvelle">
+              {% if entreprise_form.non_field_errors %}<div class="alert alert-danger">{{ entreprise_form.non_field_errors }}</div>{% endif %}
+              <div class="row g-3">
+                {% for field in entreprise_form %}
+                  <div class="{% if field.name == 'description' or field.name == 'adresse' %}col-12{% else %}col-md-6{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.name == 'nom' %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                  </div>
+                {% endfor %}
+              </div>
+              <p class="form-text mt-2 mb-0"><i class="bi bi-info-circle"></i> Si l'entreprise existe déjà, l'offre lui est simplement rattachée.</p>
+            </div>
+          </section>
+
+          {# ================= 2. THE POSITION ================= #}
+          <section data-step="2" class="d-none" aria-labelledby="etape-2">
+            <h2 class="h5 mb-1" id="etape-2">Le poste</h2>
+            <p class="text-muted small mb-3">Un titre précis et une description concrète attirent les bons profils.</p>
+
+            {% include "offres/_champ.html" with field=form.titre requis=True %}
+
+            <div class="mb-3">
+              <span class="form-label d-block">Type d'offre <span class="text-danger">*</span></span>
+              <div class="row g-2" role="radiogroup" aria-label="Type d'offre">
+                {% for radio in form.type %}
+                  <div class="col-sm-6">
+                    <label class="choice-card choice-card-row h-100">
+                      <input type="radio" name="{{ form.type.html_name }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %}>
+                      <span class="choice-card-body">
+                        <span class="choice-card-icon"><i class="bi {% if radio.data.value == 'PFE' %}bi-mortarboard{% else %}bi-briefcase{% endif %}"></i></span>
+                        <span>
+                          <span class="fw-semibold d-block">{{ radio.choice_label }}</span>
+                          <span class="small text-muted">{% if radio.data.value == 'PFE' %}Projet de fin d'études, 4 à 6 mois, avec soutenance{% else %}Stage d'été ou de perfectionnement, 1 à 4 mois{% endif %}</span>
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              {% for error in form.type.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+
+            {% include "offres/_champ.html" with field=form.domaine requis=True %}
+            {% include "offres/_champ.html" with field=form.description requis=True compteur=200 %}
+            {% include "offres/_champ.html" with field=form.missions %}
+          </section>
+
+          {# ================= 3. PROFILE WANTED ================= #}
+          <section data-step="3" class="d-none" aria-labelledby="etape-3">
+            <h2 class="h5 mb-1" id="etape-3">Le profil recherché</h2>
+            <p class="text-muted small mb-3">Les compétences s'affichent sous forme d'étiquettes sur l'offre.</p>
+
+            <div class="mb-3">
+              <label for="{{ form.competences.id_for_label }}" class="form-label">{{ form.competences.label }}</label>
+              {{ form.competences }}
+              <div class="form-text">Séparez-les par des virgules, ou cliquez sur une suggestion.</div>
+              <div class="chip-list mt-2" data-chips aria-live="polite"></div>
+              <div class="mt-2" data-suggestions-wrap hidden>
+                <div class="small text-muted mb-1">Suggestions pour ce domaine :</div>
+                <div class="chip-list" data-suggestions></div>
+              </div>
+              {% for error in form.competences.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% include "offres/_champ.html" with field=form.niveau_requis %}
+            {% include "offres/_champ.html" with field=form.profil_recherche %}
+          </section>
+
+          {# ================= 4. CONDITIONS ================= #}
+          <section data-step="4" class="d-none" aria-labelledby="etape-4">
+            <h2 class="h5 mb-1" id="etape-4">Les conditions</h2>
+            <p class="text-muted small mb-3">Durée, dates et modalités : ce que les étudiants regardent en premier.</p>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                {% include "offres/_champ.html" with field=form.duree %}
+                <div class="chip-list mt-n2 mb-3" aria-label="Durées courantes">
+                  <button type="button" class="chip chip-action" data-duree="1 mois">1 mois</button>
+                  <button type="button" class="chip chip-action" data-duree="2 mois">2 mois</button>
+                  <button type="button" class="chip chip-action" data-duree="3 mois">3 mois</button>
+                  <button type="button" class="chip chip-action" data-duree="4 mois">4 mois</button>
+                  <button type="button" class="chip chip-action" data-duree="6 mois">6 mois</button>
+                </div>
+              </div>
+              <div class="col-md-6">{% include "offres/_champ.html" with field=form.date_debut %}</div>
+            </div>
+
+            <div class="mb-3">
+              <span class="form-label d-block">{{ form.modalite.label }}</span>
+              <div class="row g-2" role="radiogroup" aria-label="{{ form.modalite.label }}">
+                {% for radio in form.modalite %}
+                  <div class="col-4">
+                    <label class="choice-card choice-card-compact h-100">
+                      <input type="radio" name="{{ form.modalite.html_name }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %}>
+                      <span class="choice-card-body">
+                        <i class="bi {% if radio.data.value == 'PRESENTIEL' %}bi-building{% elif radio.data.value == 'HYBRIDE' %}bi-arrow-left-right{% else %}bi-house-door{% endif %} fs-5"></i>
+                        <span class="small fw-semibold">{{ radio.choice_label }}</span>
+                      </span>
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">{% include "offres/_champ.html" with field=form.lieu %}</div>
+              <div class="col-md-6">{% include "offres/_champ.html" with field=form.nombre_postes %}</div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="{{ form.gratification.id_for_label }}" class="form-label">{{ form.gratification.label }}</label>
+                  <div class="input-group">{{ form.gratification }}<span class="input-group-text">DT / mois</span></div>
+                  <div class="form-text">{{ form.gratification.help_text }}</div>
+                  {% for error in form.gratification.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+              </div>
+              <div class="col-md-6">{% include "offres/_champ.html" with field=form.date_limite %}</div>
+            </div>
+          </section>
+
+          {# ================= 5. REVIEW ================= #}
+          <section data-step="5" class="d-none" aria-labelledby="etape-5">
+            <h2 class="h5 mb-1" id="etape-5">Vérification</h2>
+            <p class="text-muted small mb-3">
+              Relisez votre offre. Une fois soumise, elle est relue par un encadrant académique du domaine choisi,
+              puis publiée pour les étudiants. Vous pouvez aussi l'enregistrer en brouillon et y revenir plus tard.
+            </p>
+            <div data-recap></div>
+          </section>
+        </div>
+
+        <div class="card-footer bg-transparent d-flex flex-wrap align-items-center gap-2 p-3">
+          <span class="small text-muted me-auto" data-step-label>Étape 1 sur 5</span>
+          <button type="button" class="btn btn-outline-secondary d-none" data-prev><i class="bi bi-arrow-left"></i> Retour</button>
+          <button type="submit" name="action" value="brouillon" class="btn btn-outline-secondary" data-submit>
+            <i class="bi bi-save"></i> <span class="d-none d-sm-inline">Enregistrer en </span>brouillon
+          </button>
+          <button type="button" class="btn btn-primary" data-next>Suivant <i class="bi bi-arrow-right"></i></button>
+          <button type="submit" name="action" value="soumettre" class="btn btn-primary d-none" data-final data-submit>
+            <i class="bi bi-send"></i> Soumettre à validation
+          </button>
+        </div>
+      </form>
+    </div>
+
+    {# ================= LIVE PREVIEW + QUALITY ================= #}
+    <aside class="col-xl-4">
+      <div class="wizard-aside">
+        <div class="small text-uppercase text-muted fw-semibold mb-2"><i class="bi bi-eye me-1"></i> Aperçu étudiant</div>
+        <div class="card offer-preview mb-3">
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="company-badge" data-preview="initiales">?</span>
+              <div class="min-w-0">
+                <div class="small fw-semibold text-truncate" data-preview="entreprise">Entreprise d'accueil</div>
+                <div class="small text-muted text-truncate" data-preview="lieu"></div>
+              </div>
+            </div>
+            <div class="fw-semibold mb-2" data-preview="titre">Titre de l'offre</div>
+            <div class="d-flex flex-wrap gap-1 mb-2" data-preview="badges"></div>
+            <div class="chip-list" data-preview="competences"></div>
+            <hr class="my-2">
+            <div class="d-flex flex-wrap gap-3 small text-muted" data-preview="faits"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold">Qualité de l'offre</span>
+              <span class="small tabular-nums" data-quality-score>0 %</span>
+            </div>
+            <div class="progress mb-3" style="height: .4rem;" role="progressbar" aria-label="Qualité de l'offre">
+              <div class="progress-bar" data-quality-bar style="width: 0%"></div>
+            </div>
+            <ul class="list-unstyled small mb-0 quality-list" data-quality-list></ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <datalist id="entreprises-connues">
+    {% for e in entreprises %}<option value="{{ e.nom }}"></option>{% endfor %}
+  </datalist>
 </div>
+{% endblock %}
 
-<script>
-(function () {
-  const steps = document.querySelectorAll("[data-step]");
-  const tabs  = document.querySelectorAll("[data-step-tab]");
-  const prev = document.getElementById("btn-prev");
-  const next = document.getElementById("btn-next");
-  const submit = document.getElementById("btn-submit");
-  const total = steps.length;
-  let current = 1;
-
-  function show(n) {
-    current = n;
-    steps.forEach(s => s.classList.toggle("d-none", Number(s.dataset.step) !== n));
-    tabs.forEach(t => t.classList.toggle("active", Number(t.dataset.stepTab) === n));
-    prev.classList.toggle("d-none", n === 1);
-    next.classList.toggle("d-none", n === total);
-    submit.classList.toggle("d-none", n !== total);
-    if (n === total) buildRecap();
-  }
-
-  // Étape 3 : copie les libellés et les valeurs saisies aux étapes 1 et 2
-  function buildRecap() {
-    const recap = document.getElementById("recap");
-    recap.replaceChildren();
-    document.querySelectorAll("[data-step='1'] .mb-3, [data-step='2'] .mb-3").forEach(block => {
-      const label = block.querySelector("label");
-      const input = block.querySelector("input, select, textarea");
-      if (!label || !input) return;
-      const value = input.tagName === "SELECT"
-        ? (input.selectedOptions[0]?.textContent || "") : input.value;
-      const dt = document.createElement("dt");
-      const dd = document.createElement("dd");
-      dt.className = "col-sm-4";
-      dd.className = "col-sm-8";
-      dd.style.whiteSpace = "pre-line";
-      dt.textContent = label.textContent;
-      dd.textContent = value.trim() || "Non renseigné";
-      recap.append(dt, dd);
-    });
-  }
-
-  next.addEventListener("click", () => show(current + 1));
-  prev.addEventListener("click", () => show(current - 1));
-
-  // Si Django renvoie une erreur, on rouvre l'étape qui la contient
-  const err = document.querySelector("[data-step] .text-danger");
-  show(err ? Number(err.closest("[data-step]").dataset.step) : 1);
-})();
-</script>
+{% block extra_js %}
+{{ entreprises_json|json_script:"wizard-entreprises" }}
+{{ competences_suggerees|json_script:"wizard-competences" }}
+{% if mon_entreprise %}{{ mon_entreprise.pk|json_script:"wizard-mon-entreprise" }}{% endif %}
+<script src="{% static 'js/offre_wizard.js' %}"></script>
 {% endblock %}

@@ -20,7 +20,7 @@ Pas de Docker ni d'intégration continue : le projet se lance avec `python manag
 
 | App | Rôle | Modèles principaux |
 |---|---|---|
-| `accounts` | Utilisateurs, rôles, inscription/connexion, profils, tableaux de bord, tableau analytique | `User`, `Domaine`, `ProfilEtudiant`, `ProfilEncadrantPro` |
+| `accounts` | Utilisateurs, rôles, inscription/connexion, profils, entreprises, tableaux de bord, tableau analytique | `User`, `Domaine`, `ProfilEtudiant`, `Entreprise`, `ProfilEncadrantPro` |
 | `offres` | Offres de stage/PFE et leur validation | `Offre` |
 | `candidatures` | Candidatures des étudiants | `Candidature` |
 | `pfe` | Projets PFE, cycle de vie, livrables et versions, affectation, charge, espace de suivi | `ProjetPFE`, `HistoriqueStatut`, `Livrable`, `MessageSuivi`, `LectureSuivi` |
@@ -54,6 +54,8 @@ académiques, jurys et administrateurs sont créés par l'administration (admin 
 erDiagram
     User ||--o| ProfilEtudiant : "profil étudiant"
     User ||--o| ProfilEncadrantPro : "profil entreprise"
+    Entreprise ||--o{ ProfilEncadrantPro : "emploie"
+    Entreprise ||--o{ Offre : "accueille"
     User ||--o{ Offre : "publie (encadrant pro)"
     Offre ||--o{ Candidature : reçoit
     User ||--o{ Candidature : "postule (étudiant)"

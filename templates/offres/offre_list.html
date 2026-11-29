@@ -45,16 +45,23 @@
               {% if offre.domaine %}<span class="badge text-bg-light border">{{ offre.get_domaine_display }}</span>{% endif %}
               {% if offre.duree %}<span class="text-muted small"><i class="bi bi-clock"></i> {{ offre.duree }}</span>{% endif %}
             </div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="company-badge">{{ offre.entreprise.initiales|default:"?" }}</span>
+              <div class="min-w-0 small">
+                <div class="fw-semibold text-truncate">{{ offre.entreprise|default:"Entreprise non renseignée" }}</div>
+                <div class="text-muted text-truncate">{% if offre.lieu_affiche %}{{ offre.lieu_affiche }} · {% endif %}{{ offre.get_modalite_display }}</div>
+              </div>
+            </div>
             <h5 class="card-title">{{ offre.titre }}</h5>
             <p class="card-text text-muted small flex-grow-1">{{ offre.description|truncatewords:20 }}</p>
-            {% if offre.competences %}
-              <p class="mb-2 small"><i class="bi bi-tools"></i> {{ offre.competences|truncatechars:60 }}</p>
+            {% if offre.liste_competences %}
+              <div class="chip-list mb-2">{% for c in offre.liste_competences|slice:":4" %}<span class="chip chip-sm">{{ c }}</span>{% endfor %}</div>
             {% endif %}
-            <p class="text-muted small mb-3">
-              <i class="bi bi-building"></i> {{ offre.entreprise|default:"Entreprise non renseignée" }}
-              <span class="mx-1">·</span>
-              {{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}
-            </p>
+            <div class="d-flex flex-wrap gap-3 text-muted small mb-3">
+              {% if offre.gratification %}<span><i class="bi bi-cash-coin"></i> {{ offre.gratification }} DT/mois</span>{% endif %}
+              {% if offre.date_limite %}<span{% if offre.candidatures_closes %} class="text-danger"{% endif %}><i class="bi bi-hourglass-split"></i> {% if offre.candidatures_closes %}Close{% else %}Jusqu'au {{ offre.date_limite|date:"d/m" }}{% endif %}</span>{% endif %}
+              <span><i class="bi bi-person"></i> {{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}</span>
+            </div>
             <a href="{% url 'offres:offre_detail' offre.pk %}" class="btn btn-outline-primary btn-sm stretched-link">Voir l'offre</a>
           </div>
         </div>

@@ -27,7 +27,7 @@
               <td>
                 <div class="fw-semibold">{{ candidature.offre.titre }}</div>
                 <div class="text-muted small">
-                  {{ candidature.offre.encadrant_pro.get_full_name|default:candidature.offre.encadrant_pro.username }}
+                  {% if candidature.offre.entreprise %}<span class="fw-semibold">{{ candidature.offre.entreprise }}</span> · {% endif %}{{ candidature.offre.encadrant_pro.get_full_name|default:candidature.offre.encadrant_pro.username }}
                 </div>
               </td>
               <td>{{ candidature.offre.get_type_display }}</td>

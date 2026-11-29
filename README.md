@@ -86,7 +86,7 @@ Mot de passe : `demo1234`
 |---|---|
 | Étudiants | `etudiant` (Sami), `etudiant2` (Ines), `etudiant3` (Yassine), `etudiant4` (Nour), `etudiant5` (Mehdi) |
 | Encadrants académiques | `encadrant_acad` (Leila), `encadrant_acad2` (Ridha) |
-| Encadrant professionnel | `encadrant_pro` (Karim) |
+| Encadrant professionnel | `encadrant_pro` (Karim, entreprise fictive « NovaSoft Solutions ») |
 | Administration | `admin` |
 | Jury | `jury`, `jury2` |
 

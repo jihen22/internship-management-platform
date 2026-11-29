@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
-from accounts.models import Domaine, ProfilEncadrantPro, User
+from accounts.models import Domaine, Entreprise, ProfilEncadrantPro, User
 from notifications.models import Notification
 
 from .models import Offre
@@ -218,16 +221,18 @@ class OffreEntrepriseTests(TestCase):
             username='etudiant', password='demo1234', role=User.Role.ETUDIANT)
         cls.pro = User.objects.create_user(
             username='pro', password='demo1234', role=User.Role.ENCADRANT_PRO)
-        ProfilEncadrantPro.objects.create(user=cls.pro, entreprise='Vermeg', poste='Lead dev')
+        cls.vermeg = Entreprise.objects.create(nom='Vermeg', ville='Tunis', secteur='Logiciel')
+        ProfilEncadrantPro.objects.create(user=cls.pro, entreprise=cls.vermeg, poste='Lead dev')
         cls.offre = Offre.objects.create(
-            encadrant_pro=cls.pro, titre='Stage Django', description='x',
+            encadrant_pro=cls.pro, entreprise=cls.vermeg, titre='Stage Django', description='x',
             status=Offre.Status.PUBLIEE)
 
     def setUp(self):
         self.client.force_login(self.etudiant)
 
-    def test_offer_property_reads_the_supervisor_company(self):
-        self.assertEqual(self.offre.entreprise, 'Vermeg')
+    def test_offer_names_its_host_company(self):
+        self.assertEqual(self.offre.entreprise.nom, 'Vermeg')
+        self.assertEqual(self.offre.lieu_affiche, 'Tunis')
 
     def test_company_is_visible_on_detail_and_list(self):
         detail = self.client.get(reverse('offres:offre_detail', args=[self.offre.pk]))
@@ -245,6 +250,115 @@ class OffreEntrepriseTests(TestCase):
         offre = Offre.objects.create(
             encadrant_pro=sans_profil, titre='Offre sans entreprise', description='x',
             status=Offre.Status.PUBLIEE)
-        self.assertEqual(offre.entreprise, '')
+        self.assertIsNone(offre.entreprise)
         response = self.client.get(reverse('offres:offre_detail', args=[offre.pk]))
         self.assertContains(response, 'Entreprise non renseignée')
+
+
+class OffreWizardTests(TestCase):
+    """The 5-step offer wizard: host company (mine / existing / new) and the offer details."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.pro = User.objects.create_user(username='karim', password='demo1234', role=User.Role.ENCADRANT_PRO)
+        cls.nova = Entreprise.objects.create(nom='NovaSoft', ville='Tunis')
+        cls.vermeg = Entreprise.objects.create(nom='Vermeg', ville='Ariana')
+        ProfilEncadrantPro.objects.create(user=cls.pro, entreprise=cls.nova, poste='Lead dev')
+        cls.etudiant = User.objects.create_user(username='sami', password='demo1234', role=User.Role.ETUDIANT)
+
+    def setUp(self):
+        self.client.force_login(self.pro)
+
+    def donnees(self, **extra):
+        data = {
+            'choix_entreprise': 'mienne', 'titre': 'Plateforme de suivi des livraisons', 'type': Offre.Type.PFE,
+            'domaine': Domaine.GENIE_LOGICIEL, 'description': 'Contexte et objectifs.',
+            'missions': "Analyser le besoin\n- Développer l'API\n\n• Tester",
+            'competences': 'Python, Django', 'niveau_requis': '3e année cycle ingénieur',
+            'duree': '6 mois', 'nombre_postes': 2, 'modalite': Offre.Modalite.HYBRIDE,
+            'gratification': 600, 'action': 'soumettre',
+        }
+        data.update(extra)
+        return data
+
+    def creer(self, **extra):
+        return self.client.post(reverse('offres:offre_create'), self.donnees(**extra))
+
+    def test_wizard_page_shows_the_steps_and_the_companies(self):
+        page = self.client.get(reverse('offres:offre_create'))
+        for texte in ('Entreprise', 'Le poste', 'Le profil', 'Conditions', 'Vérification',
+                      'NovaSoft', 'Aperçu étudiant', "Qualité de l'offre", 'js/offre_wizard.js'):
+            self.assertContains(page, texte)
+        self.assertEqual(page.context['form']['choix_entreprise'].value(), 'mienne')
+
+    def test_offer_for_my_company(self):
+        self.assertRedirects(self.creer(), reverse('offres:mes_offres'))
+        offre = Offre.objects.get()
+        self.assertEqual((offre.entreprise, offre.status, offre.nombre_postes, offre.gratification),
+                         (self.nova, Offre.Status.EN_VALIDATION, 2, 600))
+        self.assertEqual(offre.liste_missions, ['Analyser le besoin', "Développer l'API", 'Tester'])
+
+    def test_offer_for_an_existing_company(self):
+        self.creer(choix_entreprise='existante', entreprise_existante=self.vermeg.pk)
+        self.assertEqual(Offre.objects.get().entreprise, self.vermeg)
+
+    def test_existing_company_must_be_chosen(self):
+        response = self.creer(choix_entreprise='existante')
+        self.assertIn('entreprise_existante', response.context['form'].errors)
+        self.assertFalse(Offre.objects.exists())
+
+    def test_offer_for_a_new_company_creates_it(self):
+        self.creer(choix_entreprise='nouvelle', **{'ent-nom': 'Instadeep', 'ent-ville': 'Tunis',
+                                                   'ent-taille': 'GE', 'ent-secteur': 'IA'})
+        entreprise = Entreprise.objects.get(nom='Instadeep')
+        self.assertEqual((entreprise.cree_par, entreprise.taille, entreprise.secteur), (self.pro, 'GE', 'IA'))
+        self.assertEqual(Offre.objects.get().entreprise, entreprise)
+
+    def test_a_new_company_that_already_exists_is_reused(self):
+        response = self.creer(choix_entreprise='nouvelle', **{'ent-nom': '  vermeg '})
+        self.assertRedirects(response, reverse('offres:mes_offres'))
+        self.assertEqual(Offre.objects.get().entreprise, self.vermeg)
+        self.assertEqual(Entreprise.objects.count(), 2)
+
+    def test_new_company_needs_a_name(self):
+        response = self.creer(choix_entreprise='nouvelle')
+        self.assertIn('choix_entreprise', response.context['form'].errors)
+        self.assertFalse(Offre.objects.exists())
+
+    def test_supervisor_without_company_joins_the_one_they_create(self):
+        nouveau = User.objects.create_user(username='amel', password='demo1234', role=User.Role.ENCADRANT_PRO)
+        ProfilEncadrantPro.objects.create(user=nouveau, poste='RH')
+        self.client.force_login(nouveau)
+        response = self.creer(choix_entreprise='mienne')
+        self.assertIn('choix_entreprise', response.context['form'].errors)
+        self.creer(choix_entreprise='nouvelle', **{'ent-nom': 'Sofrecom'})
+        self.assertEqual(ProfilEncadrantPro.objects.get(user=nouveau).entreprise.nom, 'Sofrecom')
+
+    def test_dates_are_checked(self):
+        aujourd_hui = timezone.localdate()
+        response = self.creer(date_debut=(aujourd_hui + timedelta(days=10)).isoformat(),
+                              date_limite=(aujourd_hui + timedelta(days=20)).isoformat())
+        self.assertIn('date_limite', response.context['form'].errors)
+        response = self.creer(date_limite=(aujourd_hui - timedelta(days=1)).isoformat())
+        self.assertIn('date_limite', response.context['form'].errors)
+        self.assertFalse(Offre.objects.exists())
+
+    def test_editing_an_offer_of_another_company_preselects_it(self):
+        offre = Offre.objects.create(encadrant_pro=self.pro, entreprise=self.vermeg, titre='T', description='x',
+                                     domaine=Domaine.DATA_IA)
+        page = self.client.get(reverse('offres:offre_update', args=[offre.pk]))
+        self.assertEqual(page.context['form']['choix_entreprise'].value(), 'existante')
+        self.assertEqual(page.context['form']['entreprise_existante'].value(), self.vermeg.pk)
+
+    def test_student_sees_the_details_and_cannot_apply_after_the_deadline(self):
+        offre = Offre.objects.create(
+            encadrant_pro=self.pro, entreprise=self.nova, titre='Stage data', description='x',
+            missions='Nettoyer les données\nConstruire le tableau de bord', gratification=450,
+            status=Offre.Status.PUBLIEE, date_limite=timezone.localdate() - timedelta(days=1))
+        self.client.force_login(self.etudiant)
+        page = self.client.get(reverse('offres:offre_detail', args=[offre.pk]))
+        for texte in ('NovaSoft', 'Construire le tableau de bord', '450 DT / mois', 'Candidatures closes'):
+            self.assertContains(page, texte)
+        self.assertNotContains(page, reverse('candidatures:postuler', args=[offre.pk]))
+        response = self.client.get(reverse('candidatures:postuler', args=[offre.pk]))
+        self.assertRedirects(response, offre.get_absolute_url())

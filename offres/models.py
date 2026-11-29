@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
-from accounts.models import Domaine
+from accounts.models import Domaine, Entreprise, ProfilEtudiant
 
 
 class Offre(models.Model):
@@ -18,16 +19,41 @@ class Offre(models.Model):
         STAGE = 'STAGE', 'Stage'
         PFE = 'PFE', 'PFE'
 
+    class Modalite(models.TextChoices):
+        PRESENTIEL = 'PRESENTIEL', 'Sur site'
+        HYBRIDE = 'HYBRIDE', 'Hybride'
+        DISTANCIEL = 'DISTANCIEL', 'À distance'
+
     encadrant_pro = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='offres',
         verbose_name='Encadrant professionnel',
     )
+    entreprise = models.ForeignKey(
+        Entreprise, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='offres', verbose_name="Entreprise d'accueil",
+    )
     titre = models.CharField('Titre', max_length=200)
-    description = models.TextField('Description')
+    description = models.TextField('Description', help_text='Le contexte du projet et ses objectifs.')
+    missions = models.TextField(
+        'Missions principales', blank=True,
+        help_text='Une mission par ligne : elles s\'affichent en liste sur l\'offre.')
     competences = models.CharField('Compétences requises', max_length=255, blank=True)
+    profil_recherche = models.TextField('Profil recherché', blank=True)
+    niveau_requis = models.CharField('Niveau requis', max_length=100, blank=True,
+                                     choices=ProfilEtudiant.Niveau.choices)
     duree = models.CharField('Durée', max_length=100, blank=True, help_text='Ex : 6 mois')
+    date_debut = models.DateField('Date de début souhaitée', null=True, blank=True)
+    nombre_postes = models.PositiveSmallIntegerField('Nombre de stagiaires', default=1)
+    modalite = models.CharField('Modalité', max_length=20, choices=Modalite.choices,
+                                default=Modalite.PRESENTIEL)
+    lieu = models.CharField('Lieu', max_length=120, blank=True,
+                            help_text="Par défaut, la ville de l'entreprise.")
+    gratification = models.PositiveIntegerField(
+        'Gratification mensuelle (DT)', null=True, blank=True,
+        help_text='Laissez vide si le stage n\'est pas rémunéré.')
+    date_limite = models.DateField('Date limite de candidature', null=True, blank=True)
     domaine = models.CharField(
         'Domaine',
         max_length=30,
@@ -58,7 +84,18 @@ class Offre(models.Model):
         return self.status in (self.Status.BROUILLON, self.Status.REFUSEE)
 
     @property
-    def entreprise(self):
-        """The company the publishing supervisor works for."""
-        profil = getattr(self.encadrant_pro, 'profil_encadrant_pro', None)
-        return profil.entreprise if profil else ''
+    def liste_missions(self):
+        return [ligne.strip(' -•*\t') for ligne in self.missions.splitlines() if ligne.strip(' -•*\t')]
+
+    @property
+    def liste_competences(self):
+        return [c.strip() for c in self.competences.split(',') if c.strip()]
+
+    @property
+    def lieu_affiche(self):
+        return self.lieu or getattr(self.entreprise, 'ville', '')
+
+    @property
+    def candidatures_closes(self):
+        """True once the application deadline has passed."""
+        return self.date_limite is not None and self.date_limite < timezone.localdate()

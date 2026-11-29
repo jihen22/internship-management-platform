@@ -129,10 +129,11 @@ def details_interactifs():
         for p in ProjetPFE.objects.select_related('etudiant', 'encadrant_acad').order_by('sujet')
     ]
     offres = [
-        {'titre': o.titre, 'sous_titre': ' · '.join(filter(None, [o.entreprise, o.get_type_display()])),
+        {'titre': o.titre, 'sous_titre': ' · '.join(filter(None, [o.entreprise.nom if o.entreprise else '',
+                                                                   o.get_type_display()])),
          'domaine': o.domaine}
         for o in Offre.objects.filter(status=Offre.Status.PUBLIEE)
-        .select_related('encadrant_pro__profil_encadrant_pro').order_by('titre')
+        .select_related('entreprise').order_by('titre')
     ]
     soutenances = []
     for s in (Soutenance.objects.annotate(m=Avg('notes__note')).filter(m__isnull=False)

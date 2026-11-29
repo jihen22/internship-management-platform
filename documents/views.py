@@ -26,7 +26,7 @@ def liste(request):
     q = request.GET.get('q', '').strip()
     projets = (
         ProjetPFE.objects.select_related(
-            'etudiant', 'encadrant_acad', 'offre', 'offre__encadrant_pro', 'soutenance',
+            'etudiant', 'encadrant_acad', 'offre', 'offre__encadrant_pro', 'offre__entreprise', 'soutenance',
         )
         .prefetch_related('documents', 'soutenance__notes')
         .order_by('etudiant__last_name', 'etudiant__username')
@@ -58,7 +58,8 @@ def liste(request):
 @require_POST
 def generer_document(request, projet_pk, type_):
     projet = get_object_or_404(
-        ProjetPFE.objects.select_related('etudiant', 'encadrant_acad', 'offre', 'offre__encadrant_pro'),
+        ProjetPFE.objects.select_related('etudiant', 'encadrant_acad', 'offre', 'offre__encadrant_pro',
+                                         'offre__entreprise', 'offre__encadrant_pro__profil_encadrant_pro'),
         pk=projet_pk,
     )
     if type_ not in Document.Type.values:

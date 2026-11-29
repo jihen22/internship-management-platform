@@ -42,14 +42,26 @@ la couleur d'accent. L'identifiant ne peut pas être modifié.
 ## 2. Encadrant professionnel (entreprise)
 
 **Créer son compte** : « Créer un compte » → inscription encadrant professionnel (entreprise et
-poste obligatoires).
+poste obligatoires). Si l'entreprise est déjà inscrite (même nom), vous la rejoignez ; sinon elle est créée.
 
-1. **Mon profil** : informations personnelles, informations de l'entreprise, mot de passe.
-2. **Publier une offre** (« Mes offres » → « Nouvelle offre ») : titre, type (stage ou PFE),
-   **domaine**, description, compétences, durée. « Enregistrer (brouillon) » ou
+1. **Mon profil** : informations personnelles, mot de passe et **fiche de l'entreprise** (secteur,
+   taille, ville, adresse, site web, présentation). La fiche est partagée par tous les encadrants
+   de la même entreprise et s'affiche sur les offres, les conventions et les convocations.
+2. **Publier une offre** (« Mes offres » → « Nouvelle offre ») : un assistant en 5 étapes.
+   1. **Entreprise** : votre entreprise, une entreprise déjà inscrite, ou une **nouvelle entreprise**
+      créée sur place (si son nom existe déjà, l'offre lui est simplement rattachée).
+   2. **Le poste** : titre, type (stage ou PFE), **domaine**, description, missions (une par ligne).
+   3. **Le profil** : compétences (étiquettes, avec des suggestions selon le domaine), niveau requis,
+      profil recherché.
+   4. **Conditions** : durée, date de début, modalité (sur site, hybride, à distance), lieu, nombre de
+      stagiaires, gratification, date limite de candidature (avant le début du stage).
+   5. **Vérification** : récapitulatif, chaque bloc avec « Modifier ».
+
+   Un aperçu montre l'offre telle que les étudiants la verront, et un indicateur de **qualité de
+   l'offre** liste ce qui manque (missions, compétences, dates…). « Enregistrer en brouillon » ou
    « Soumettre à validation » : l'offre est relue par un encadrant académique du domaine, et
    une notification indique si elle est publiée ou refusée (avec le motif). Une offre refusée
-   peut être corrigée et soumise de nouveau.
+   peut être corrigée et soumise de nouveau. Après la date limite, les étudiants ne peuvent plus postuler.
 3. **Candidatures reçues** : liste filtrable par offre, CV et lettre ; « Accepter » ou
    « Refuser » (l'étudiant est notifié).
 4. **Mes conventions** : quand l'administration génère la convention de stage d'un stagiaire,

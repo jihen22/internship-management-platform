@@ -52,7 +52,7 @@
                 {% if projet.offre %}
                   <div class="fw-semibold small">{{ projet.offre.titre }}</div>
                   <div class="text-muted small">
-                    <i class="bi bi-building me-1"></i>{{ projet.offre.encadrant_pro.get_full_name|default:projet.offre.encadrant_pro.username }}
+                    <i class="bi bi-building me-1"></i>{% if projet.offre.entreprise %}<span class="fw-semibold">{{ projet.offre.entreprise }}</span> · {% endif %}{{ projet.offre.encadrant_pro.get_full_name|default:projet.offre.encadrant_pro.username }}
                   </div>
                 {% else %}
                   <span class="text-muted small">Projet autonome</span>

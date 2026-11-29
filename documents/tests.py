@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import Domaine, ProfilEncadrantPro, User
+from accounts.models import Domaine, Entreprise, ProfilEncadrantPro, User
 from notifications.models import Notification
 from offres.models import Offre
 from pfe.models import ProjetPFE
@@ -33,9 +33,11 @@ class DocumentBaseTestCase(TestCase):
         cls.jury1 = user('hatem', User.Role.JURY, first_name='Hatem', last_name='Jaziri')
         cls.jury2 = user('sonia', User.Role.JURY)
         cls.autre_jury = user('autre_jury', User.Role.JURY)
-        ProfilEncadrantPro.objects.create(user=cls.pro, entreprise='Vermeg', poste='CTO', ville='Tunis')
+        cls.vermeg = Entreprise.objects.create(nom='Vermeg', ville='Tunis')
+        ProfilEncadrantPro.objects.create(user=cls.pro, entreprise=cls.vermeg, poste='CTO')
 
-        cls.offre = Offre.objects.create(encadrant_pro=cls.pro, titre='PFE Fraude', description='x',
+        cls.offre = Offre.objects.create(encadrant_pro=cls.pro, entreprise=cls.vermeg,
+                                         titre='PFE Fraude', description='x',
                                          type=Offre.Type.PFE, duree='6 mois', domaine=Domaine.DATA_IA,
                                          status=Offre.Status.PUBLIEE)
         cls.projet = ProjetPFE.objects.create(etudiant=cls.etudiant, encadrant_acad=cls.acad, offre=cls.offre,
@@ -64,7 +66,7 @@ class RulesTests(DocumentBaseTestCase):
             generer(self.projet_autonome, T.CONVENTION, self.admin)
 
     def test_agreement_needs_the_host_company(self):
-        ProfilEncadrantPro.objects.filter(user=self.pro).update(entreprise='')
+        Offre.objects.filter(pk=self.offre.pk).update(entreprise=None)
         projet = ProjetPFE.objects.get(pk=self.projet.pk)
         with self.assertRaises(GenerationImpossible):
             generer(projet, T.CONVENTION, self.admin)

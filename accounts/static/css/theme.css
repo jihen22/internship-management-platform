@@ -1450,9 +1450,103 @@ a.dash-row:hover { background: var(--bs-tertiary-bg); }
 [data-bs-theme="dark"] .mock-stamp { color: #4ade80; border-color: #22c55e; }
 
 /* Role badges */
-.role-badge {
+.home-role-icon {
   width: 3.4rem; height: 3.4rem; border-radius: 1rem; display: grid; place-items: center;
   font-size: 1.5rem; color: #fff; margin-bottom: 0.9rem;
   background: linear-gradient(135deg, var(--app-accent), rgba(var(--app-accent-rgb), 0.65));
   box-shadow: 0 10px 22px -12px rgba(var(--app-accent-rgb), 0.9);
 }
+
+/* ==========================================================================
+   Offer wizard (company supervisor) and company badges
+   ========================================================================== */
+.company-badge {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 2.25rem; height: 2.25rem; border-radius: .6rem;
+  background: rgba(var(--app-accent-rgb), .14); color: var(--app-accent);
+  font-weight: 700; font-size: .85rem; letter-spacing: .02em;
+}
+.company-badge-lg { width: 3rem; height: 3rem; font-size: 1.05rem; border-radius: .75rem; }
+.company-card {
+  display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem;
+  border: 1px solid var(--bs-border-color); border-radius: .75rem; background: var(--bs-tertiary-bg);
+}
+.min-w-0 { min-width: 0; }
+
+.wizard-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; counter-reset: etape; }
+.wizard-step {
+  width: 100%; display: flex; align-items: center; gap: .6rem; padding: .6rem .7rem; text-align: left;
+  border: 1px solid var(--bs-border-color); border-radius: .75rem; background: var(--bs-body-bg); color: inherit;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.wizard-step:disabled { opacity: .55; cursor: not-allowed; }
+.wizard-step:not(:disabled):hover { border-color: var(--app-accent); }
+.wizard-step-num {
+  flex-shrink: 0; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: .85rem;
+  background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); border: 1px solid var(--bs-border-color);
+}
+.wizard-step-text { display: flex; flex-direction: column; min-width: 0; }
+.wizard-step-title { font-weight: 600; font-size: .9rem; }
+.wizard-step-help { font-size: .75rem; color: var(--bs-secondary-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wizard-step.is-active { border-color: var(--app-accent); background: rgba(var(--app-accent-rgb), .06); }
+.wizard-step.is-active .wizard-step-num { background: var(--app-accent); border-color: var(--app-accent); color: #fff; }
+.wizard-step.is-done .wizard-step-num { background: rgba(var(--app-accent-rgb), .15); border-color: transparent; color: var(--app-accent); }
+.wizard-step.is-done .wizard-step-num::before { content: "\2713"; }
+.wizard-step.is-done .wizard-step-num { font-size: 0; }
+.wizard-step.is-done .wizard-step-num::before { font-size: .9rem; }
+@media (max-width: 991.98px) {
+  .wizard-step { justify-content: center; padding: .5rem; }
+  .wizard-step-text { display: none; }
+}
+
+.choice-card { display: block; position: relative; cursor: pointer; margin: 0; }
+.choice-card input { position: absolute; opacity: 0; pointer-events: none; }
+.choice-card-body {
+  height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35rem;
+  padding: 1rem .75rem; border: 1px solid var(--bs-border-color); border-radius: .75rem;
+  background: var(--bs-body-bg); transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.choice-card-row .choice-card-body { flex-direction: row; text-align: left; align-items: center; gap: .8rem; }
+.choice-card-compact .choice-card-body { padding: .7rem .5rem; gap: .2rem; }
+.choice-card:hover .choice-card-body { border-color: rgba(var(--app-accent-rgb), .6); }
+.choice-card input:focus-visible + .choice-card-body { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.choice-card input:checked + .choice-card-body {
+  border-color: var(--app-accent); background: rgba(var(--app-accent-rgb), .07);
+  box-shadow: 0 0 0 1px var(--app-accent) inset;
+}
+.choice-card input:checked + .choice-card-body .choice-card-icon,
+.choice-card input:checked + .choice-card-body > .bi { color: var(--app-accent); }
+.choice-card-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 2.25rem; height: 2.25rem; border-radius: .6rem; background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color); font-size: 1.1rem;
+}
+
+.chip-list { display: flex; flex-wrap: wrap; gap: .35rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border-radius: 999px;
+  font-size: .8rem; line-height: 1.4; border: 1px solid rgba(var(--app-accent-rgb), .25);
+  background: rgba(var(--app-accent-rgb), .08); color: var(--bs-body-color);
+}
+.chip-sm { font-size: .72rem; padding: .1rem .5rem; }
+.chip-action { cursor: pointer; background: var(--bs-body-bg); border-color: var(--bs-border-color); }
+.chip-action:hover { border-color: var(--app-accent); color: var(--app-accent); }
+.chip-remove { border: 0; background: none; padding: 0 .1rem; line-height: 1; color: var(--bs-secondary-color); font-size: 1rem; }
+.chip-remove:hover { color: var(--bs-danger); }
+
+.wizard-aside { position: sticky; top: 1rem; }
+.offer-preview { border-style: dashed; }
+.quality-list li { padding: .15rem 0; color: var(--bs-secondary-color); }
+.quality-list li.is-done { color: var(--bs-body-color); }
+.quality-list li.is-done .bi { color: var(--bs-success); }
+.recap-block { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .9rem 1rem; margin-bottom: .75rem; }
+
+/* Offer page (student) */
+.offer-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
+.offer-fact { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .6rem .75rem; }
+.offer-fact .bi { color: var(--app-accent); }
+.offer-fact-label { font-size: .75rem; color: var(--bs-secondary-color); }
+.offer-fact-value { font-weight: 600; font-size: .9rem; }
+.offer-missions li { position: relative; padding-left: 1.5rem; margin-bottom: .35rem; }
+.offer-missions li::before { content: "\2713"; position: absolute; left: 0; color: var(--app-accent); font-weight: 700; }

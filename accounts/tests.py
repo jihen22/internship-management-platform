@@ -446,12 +446,23 @@ class RegistrationTests(TestCase):
         self.assertRedirects(response, reverse('accounts:login'))
         user = User.objects.get(username='karim_pro')
         self.assertEqual(user.role, User.Role.ENCADRANT_PRO)
-        self.assertEqual(user.profil_encadrant_pro.entreprise, 'Vermeg')
+        self.assertEqual(user.profil_encadrant_pro.entreprise.nom, 'Vermeg')
 
         response = self.client.post(reverse('accounts:login'), {
             'username': 'karim_pro', 'password': self.PASSWORD,
         })
         self.assertRedirects(response, reverse('accounts:dashboard_encadrant_pro'))
+
+    def test_a_second_supervisor_joins_the_existing_company(self):
+        from .models import Entreprise
+        vermeg = Entreprise.objects.create(nom='Vermeg', ville='Tunis')
+        self.client.post(reverse('accounts:register_encadrant_pro'), {
+            'username': 'amel_pro', 'first_name': 'Amel', 'last_name': 'S',
+            'email': 'amel@entreprise.tn', 'entreprise': '  vermeg ', 'poste': 'RH',
+            'password1': self.PASSWORD, 'password2': self.PASSWORD,
+        })
+        self.assertEqual(User.objects.get(username='amel_pro').profil_encadrant_pro.entreprise, vermeg)
+        self.assertEqual(Entreprise.objects.count(), 1)
 
     def test_company_supervisor_needs_email_and_company(self):
         response = self.client.post(reverse('accounts:register_encadrant_pro'), {
@@ -565,10 +576,23 @@ class ProfileEditTests(TestCase):
         user = self.users[User.Role.ENCADRANT_PRO]
         self.client.force_login(user)
         response = self.client.post(reverse('accounts:preferences'), {
-            'section': 'entreprise', 'entreprise': 'Vermeg', 'poste': 'CTO'})
+            'section': 'entreprise', 'entreprise_nom': 'Vermeg', 'poste': 'CTO',
+            'ville': 'Tunis', 'taille': 'GE'})
         self.assertRedirects(response, reverse('accounts:preferences') + '#entreprise',
                              fetch_redirect_response=False)
-        self.assertEqual(user.profil_encadrant_pro.entreprise, 'Vermeg')
+        entreprise = user.profil_encadrant_pro.entreprise
+        self.assertEqual((entreprise.nom, entreprise.ville, entreprise.taille), ('Vermeg', 'Tunis', 'GE'))
+
+    def test_joining_a_company_keeps_its_details(self):
+        from .models import Entreprise
+        vermeg = Entreprise.objects.create(nom='Vermeg', ville='Tunis', secteur='Logiciel')
+        user = self.users[User.Role.ENCADRANT_PRO]
+        self.client.force_login(user)
+        self.client.post(reverse('accounts:preferences'), {
+            'section': 'entreprise', 'entreprise_nom': 'VERMEG', 'poste': 'CTO'})
+        vermeg.refresh_from_db()
+        self.assertEqual(user.profil_encadrant_pro.entreprise, vermeg)
+        self.assertEqual((vermeg.ville, vermeg.secteur), ('Tunis', 'Logiciel'))
 
     def test_profile_requires_login(self):
         response = self.client.post(reverse('accounts:preferences'), {'section': 'infos'})

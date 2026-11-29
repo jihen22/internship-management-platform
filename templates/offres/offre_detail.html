@@ -3,55 +3,111 @@
 {% block title %}{{ offre.titre }}{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-9">
-    <a href="{% url 'offres:offre_list' %}" class="btn btn-sm btn-link px-0 mb-2">
-      <i class="bi bi-arrow-left"></i> Retour aux offres
-    </a>
+<a href="{% url 'offres:offre_list' %}" class="btn btn-sm btn-link px-0 mb-2">
+  <i class="bi bi-arrow-left"></i> Retour aux offres
+</a>
 
+<div class="row g-4">
+  <div class="col-lg-8">
     <div class="card">
       <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-          <div>
-            <span class="badge text-bg-{% if offre.type == 'PFE' %}info{% else %}primary{% endif %} mb-2">{{ offre.get_type_display }}</span>
-            {% if offre.domaine %}<span class="badge text-bg-light border mb-2">{{ offre.get_domaine_display }}</span>{% endif %}
-            <h1 class="h3 mb-1">{{ offre.titre }}</h1>
-            <p class="text-muted mb-0">
-              <i class="bi bi-building"></i> {{ offre.entreprise|default:"Entreprise non renseignée" }}
-              <span class="mx-1">·</span>
-              {{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}
-            </p>
-          </div>
-          <div class="text-md-end text-muted small">
-            {% if offre.duree %}<div><i class="bi bi-clock"></i> Durée : {{ offre.duree }}</div>{% endif %}
-            {% if offre.date_publication %}<div><i class="bi bi-calendar"></i> Publiée le {{ offre.date_publication|date:"d/m/Y" }}</div>{% endif %}
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="company-badge company-badge-lg">{{ offre.entreprise.initiales|default:"?" }}</span>
+          <div class="min-w-0">
+            <div class="fw-semibold">{{ offre.entreprise|default:"Entreprise non renseignée" }}</div>
+            <div class="small text-muted">
+              {% if offre.lieu_affiche %}<i class="bi bi-geo-alt"></i> {{ offre.lieu_affiche }} · {% endif %}{{ offre.get_modalite_display }}
+            </div>
           </div>
         </div>
 
-        <hr>
+        <div class="d-flex flex-wrap gap-1 mb-2">
+          <span class="badge text-bg-{% if offre.type == 'PFE' %}info{% else %}primary{% endif %}">{{ offre.get_type_display }}</span>
+          {% if offre.domaine %}<span class="badge text-bg-light border">{{ offre.get_domaine_display }}</span>{% endif %}
+          {% if offre.niveau_requis %}<span class="badge text-bg-light border">{{ offre.niveau_requis }}</span>{% endif %}
+          {% if offre.candidatures_closes %}<span class="badge text-bg-secondary">Candidatures closes</span>{% endif %}
+        </div>
+        <h1 class="h3 mb-3">{{ offre.titre }}</h1>
 
-        <h6 class="text-uppercase text-muted small">Description</h6>
+        <div class="offer-facts mb-4">
+          {% if offre.duree %}<div class="offer-fact"><div class="offer-fact-label"><i class="bi bi-clock me-1"></i>Durée</div><div class="offer-fact-value">{{ offre.duree }}</div></div>{% endif %}
+          {% if offre.date_debut %}<div class="offer-fact"><div class="offer-fact-label"><i class="bi bi-calendar-check me-1"></i>Début</div><div class="offer-fact-value">{{ offre.date_debut|date:"d/m/Y" }}</div></div>{% endif %}
+          <div class="offer-fact"><div class="offer-fact-label"><i class="bi bi-cash-coin me-1"></i>Gratification</div><div class="offer-fact-value">{% if offre.gratification %}{{ offre.gratification }} DT / mois{% else %}Non rémunéré{% endif %}</div></div>
+          <div class="offer-fact"><div class="offer-fact-label"><i class="bi bi-people me-1"></i>Stagiaires</div><div class="offer-fact-value">{{ offre.nombre_postes }}</div></div>
+          {% if offre.date_limite %}<div class="offer-fact"><div class="offer-fact-label"><i class="bi bi-hourglass-split me-1"></i>Date limite</div><div class="offer-fact-value">{{ offre.date_limite|date:"d/m/Y" }}</div></div>{% endif %}
+        </div>
+
+        <h2 class="h6 text-uppercase text-muted small">Le projet</h2>
         <p style="white-space: pre-line;">{{ offre.description }}</p>
 
-        {% if offre.competences %}
-          <h6 class="text-uppercase text-muted small mt-4">Compétences requises</h6>
-          <p class="mb-0">{{ offre.competences }}</p>
+        {% if offre.liste_missions %}
+          <h2 class="h6 text-uppercase text-muted small mt-4">Vos missions</h2>
+          <ul class="list-unstyled offer-missions mb-0">
+            {% for mission in offre.liste_missions %}<li>{{ mission }}</li>{% endfor %}
+          </ul>
         {% endif %}
 
-        <hr>
+        {% if offre.liste_competences or offre.profil_recherche %}
+          <h2 class="h6 text-uppercase text-muted small mt-4">Profil recherché</h2>
+          {% if offre.liste_competences %}
+            <div class="chip-list mb-2">{% for c in offre.liste_competences %}<span class="chip">{{ c }}</span>{% endfor %}</div>
+          {% endif %}
+          {% if offre.profil_recherche %}<p class="mb-0" style="white-space: pre-line;">{{ offre.profil_recherche }}</p>{% endif %}
+        {% endif %}
+
+        <hr class="my-4">
 
         {% if deja_postule %}
           <div class="alert alert-info mb-0">
             <i class="bi bi-check-circle"></i> Vous avez déjà postulé à cette offre.
             <a href="{% url 'candidatures:mes_candidatures' %}" class="alert-link">Voir mes candidatures</a>
           </div>
+        {% elif offre.candidatures_closes %}
+          <div class="alert alert-secondary mb-0">
+            <i class="bi bi-lock"></i> Les candidatures sont closes depuis le {{ offre.date_limite|date:"d/m/Y" }}.
+          </div>
         {% else %}
           <a href="{% url 'candidatures:postuler' offre.pk %}" class="btn btn-primary">
             <i class="bi bi-send"></i> Postuler à cette offre
           </a>
+          {% if offre.date_limite %}<span class="small text-muted ms-2">Avant le {{ offre.date_limite|date:"d/m/Y" }}</span>{% endif %}
         {% endif %}
       </div>
     </div>
   </div>
+
+  <aside class="col-lg-4">
+    {% if offre.entreprise %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="h6 mb-3">À propos de l'entreprise</h2>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="company-badge">{{ offre.entreprise.initiales }}</span>
+            <span class="fw-semibold">{{ offre.entreprise.nom }}</span>
+          </div>
+          <ul class="list-unstyled small text-muted mb-2">
+            {% if offre.entreprise.secteur %}<li><i class="bi bi-briefcase me-1"></i>{{ offre.entreprise.secteur }}</li>{% endif %}
+            {% if offre.entreprise.taille %}<li><i class="bi bi-people me-1"></i>{{ offre.entreprise.get_taille_display }}</li>{% endif %}
+            {% if offre.entreprise.localisation %}<li><i class="bi bi-geo-alt me-1"></i>{{ offre.entreprise.localisation }}</li>{% endif %}
+            {% if offre.entreprise.site_web %}<li><i class="bi bi-globe me-1"></i><a href="{{ offre.entreprise.site_web }}" target="_blank" rel="noopener">{{ offre.entreprise.site_web|cut:"https://"|cut:"http://" }}</a></li>{% endif %}
+          </ul>
+          {% if offre.entreprise.description %}<p class="small mb-0" style="white-space: pre-line;">{{ offre.entreprise.description }}</p>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Votre encadrant en entreprise</h2>
+        <div class="d-flex align-items-center gap-2">
+          <span class="avatar-circle">{{ offre.encadrant_pro.first_name|default:offre.encadrant_pro.username|slice:":1"|upper }}</span>
+          <div>
+            <div class="fw-semibold">{{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}</div>
+            {% if offre.encadrant_pro.profil_encadrant_pro.poste %}<div class="small text-muted">{{ offre.encadrant_pro.profil_encadrant_pro.poste }}</div>{% endif %}
+          </div>
+        </div>
+        {% if offre.date_publication %}<div class="small text-muted mt-3"><i class="bi bi-calendar"></i> Publiée le {{ offre.date_publication|date:"d/m/Y" }}</div>{% endif %}
+      </div>
+    </div>
+  </aside>
 </div>
 {% endblock %}

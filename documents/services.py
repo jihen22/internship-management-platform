@@ -50,9 +50,9 @@ def raison_impossible(projet, type_):
     if type_ == T.CONVENTION:
         if projet.offre_id is None:
             return "Projet sans offre d'entreprise : pas de convention de stage."
-        if not projet.offre.entreprise:
-            return ("L'encadrant professionnel n'a pas encore renseigné son entreprise "
-                    "dans son profil : impossible d'établir la convention.")
+        if projet.offre.entreprise_id is None:
+            return ("L'offre n'indique pas d'entreprise d'accueil : l'encadrant professionnel "
+                    "doit la préciser dans l'offre ou dans son profil.")
         return None
     if projet.status != ProjetPFE.Status.SOUTENU:
         return "Disponible quand le projet est « Soutenu »."
@@ -84,10 +84,12 @@ def _entreprise(projet):
         return {}
     pro = offre.encadrant_pro
     profil = getattr(pro, 'profil_encadrant_pro', None)
+    entreprise = offre.entreprise
     return {
-        'entreprise': getattr(profil, 'entreprise', '') or '',
-        'entreprise_ville': getattr(profil, 'ville', '') or '',
-        'entreprise_secteur': getattr(profil, 'secteur', '') or '',
+        'entreprise': entreprise.nom if entreprise else '',
+        'entreprise_ville': entreprise.ville if entreprise else '',
+        'entreprise_secteur': entreprise.secteur if entreprise else '',
+        'entreprise_adresse': entreprise.localisation if entreprise else '',
         'encadrant_pro': nom(pro),
         'encadrant_pro_poste': getattr(profil, 'poste', '') or '',
         'encadrant_pro_email': pro.email,

@@ -42,8 +42,11 @@
                 {% if offre.competences %}
                   <div class="text-muted small"><i class="bi bi-tools"></i> {{ offre.competences|truncatechars:60 }}</div>
                 {% endif %}
+                <div class="text-muted small">
+                  {% if offre.duree %}<i class="bi bi-clock"></i> {{ offre.duree }} · {% endif %}{{ offre.get_modalite_display }}{% if offre.gratification %} · {{ offre.gratification }} DT/mois{% endif %}{% if offre.liste_missions %} · {{ offre.liste_missions|length }} mission{{ offre.liste_missions|length|pluralize }}{% endif %}
+                </div>
               </td>
-              <td>{{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}</td>
+              <td>{% if offre.entreprise %}<span class="fw-semibold">{{ offre.entreprise }}</span> · {% endif %}{{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}</td>
               <td>{{ offre.get_type_display }}</td>
               <td>{{ offre.get_domaine_display|default:"Non précisé" }}</td>
               <td class="text-muted small">{{ offre.date_creation|date:"d/m/Y" }}</td>

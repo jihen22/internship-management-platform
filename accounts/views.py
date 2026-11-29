@@ -19,7 +19,7 @@ from soutenances.conflits import detecter_conflits
 from . import analytique
 from .forms import BootstrapAuthenticationForm, BootstrapPasswordChangeForm, ProfilEtudiantForm, StudentRegistrationForm , EncadrantProRegistrationForm , ProfilEncadrantProForm, UserInfoForm
 from .mixins import role_required
-from .models import ProfilEncadrantPro, ProfilEtudiant, User
+from .models import Entreprise, ProfilEncadrantPro, ProfilEtudiant, User
 
 
 def home(request):
@@ -81,10 +81,10 @@ def dashboard(request):
 
 @role_required(User.Role.ETUDIANT)
 def dashboard_etudiant(request):
-    candidatures = request.user.candidatures.select_related('offre', 'offre__encadrant_pro')
+    candidatures = request.user.candidatures.select_related('offre', 'offre__encadrant_pro', 'offre__entreprise')
     profil, _ = ProfilEtudiant.objects.get_or_create(user=request.user)
     offres_recentes = (
-        Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related('encadrant_pro')[:3]
+        Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related('encadrant_pro', 'entreprise')[:3]
     )
     context = {
         'candidatures_total': candidatures.count(),
@@ -246,6 +246,7 @@ def profil_encadrant_pro(request):
     offres = Offre.objects.filter(encadrant_pro=user)
     return render(request, 'accounts/profil_encadrant_pro.html', {
         'profil': profil,
+        'entreprises': Entreprise.objects.only('nom'),
         'form_infos': forms_['infos'],
         'form_entreprise': forms_['entreprise'],
         'form_securite': forms_['securite'],

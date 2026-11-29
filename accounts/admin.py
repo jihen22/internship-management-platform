@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import ProfilEtudiant, ProfilEncadrantPro, User
+from .models import Entreprise, ProfilEtudiant, ProfilEncadrantPro, User
 
 
 @admin.register(User)
@@ -27,4 +27,25 @@ class ProfilEtudiantAdmin(admin.ModelAdmin):
 @admin.register(ProfilEncadrantPro)
 class ProfilEncadrantProAdmin(admin.ModelAdmin):
     list_display = ('user', 'entreprise', 'poste', 'telephone')
-    search_fields = ('user__username', 'user__first_name', 'user__last_name', 'entreprise')
+    search_fields = ('user__username', 'user__first_name', 'user__last_name', 'entreprise__nom')
+    list_select_related = ('user', 'entreprise')
+
+
+@admin.register(Entreprise)
+class EntrepriseAdmin(admin.ModelAdmin):
+    list_display = ('nom', 'secteur', 'ville', 'taille', 'nb_encadrants', 'nb_offres')
+    list_filter = ('taille', 'ville')
+    search_fields = ('nom', 'secteur', 'ville')
+
+    def get_queryset(self, request):
+        from django.db.models import Count
+        return super().get_queryset(request).annotate(
+            _encadrants=Count('encadrants', distinct=True), _offres=Count('offres', distinct=True))
+
+    @admin.display(description='Encadrants', ordering='_encadrants')
+    def nb_encadrants(self, obj):
+        return obj._encadrants
+
+    @admin.display(description='Offres', ordering='_offres')
+    def nb_offres(self, obj):
+        return obj._offres

@@ -128,7 +128,7 @@
             <span class="dash-row-title">{{ offre.titre }}</span>
             <span class="dash-row-meta">
               {{ offre.get_type_display }}
-              {% if offre.encadrant_pro %}· {{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}{% endif %}
+              {% if offre.encadrant_pro %}· {% if offre.entreprise %}<span class="fw-semibold">{{ offre.entreprise }}</span> · {% endif %}{{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}{% endif %}
             </span>
           </div>
           <div class="dash-row-side">

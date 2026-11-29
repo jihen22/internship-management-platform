@@ -18,7 +18,9 @@ from django.core.management.base import BaseCommand
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import Domaine, ProfilEtudiant, User
+from datetime import timedelta
+
+from accounts.models import Domaine, Entreprise, ProfilEncadrantPro, ProfilEtudiant, User
 from candidatures.models import Candidature
 from notifications.models import Notification
 from offres.models import Offre
@@ -38,6 +40,50 @@ OFFRES = [
     ('Stage DevOps / Cloud', Offre.Type.STAGE, Offre.Status.REFUSEE,
      'Docker, CI/CD, AWS', '3 mois', Domaine.RESEAUX),
 ]
+
+# The demo company of the ``encadrant_pro`` account (fictional).
+DEMO_COMPANY = {
+    'nom': 'NovaSoft Solutions',
+    'secteur': 'Édition de logiciels',
+    'taille': Entreprise.Taille.PME,
+    'ville': 'Tunis',
+    'adresse': 'Les Berges du Lac',
+    'description': "Éditeur de solutions web et mobiles pour les entreprises et les établissements "
+                   "d'enseignement (entreprise fictive des données de démonstration).",
+}
+
+# Details shown by the offer wizard, per offer type.
+DETAILS_OFFRE = {
+    Offre.Type.PFE: {
+        'missions': "Analyser le besoin avec l'équipe produit\nConcevoir l'architecture et le modèle de données\n"
+                    "Développer et tester les fonctionnalités\nRédiger le rapport et préparer la soutenance",
+        'profil_recherche': 'Autonome, rigoureux(se) et curieux(se), à l\'aise pour présenter son travail.',
+        'niveau_requis': '3e année cycle ingénieur',
+        'gratification': 500,
+        'modalite': Offre.Modalite.HYBRIDE,
+    },
+    Offre.Type.STAGE: {
+        'missions': "Découvrir le projet et l'équipe\nRéaliser une fonctionnalité encadrée\nPrésenter le travail en fin de stage",
+        'profil_recherche': 'Motivé(e) et à l\'aise en équipe.',
+        'niveau_requis': '2e année cycle ingénieur',
+        'gratification': None,
+        'modalite': Offre.Modalite.PRESENTIEL,
+    },
+}
+
+
+def entreprise_demo(encadrant):
+    """The demo company, created once, and the demo supervisor's link to it."""
+    entreprise = Entreprise.trouver(DEMO_COMPANY['nom'])
+    if entreprise is None:
+        entreprise = Entreprise.objects.create(cree_par=encadrant, **DEMO_COMPANY)
+    profil, _ = ProfilEncadrantPro.objects.get_or_create(user=encadrant, defaults={'poste': 'Lead Developer'})
+    if profil.entreprise_id is None or not profil.poste:
+        profil.entreprise = profil.entreprise or entreprise
+        profil.poste = profil.poste or 'Lead Developer'
+        profil.save()
+    return entreprise
+
 
 CANDIDATURE_MOTIF = (
     'Bonjour,\n\nJe suis vivement intéressé(e) par cette offre et je pense que mes '
@@ -64,6 +110,7 @@ class Command(BaseCommand):
 
     # -- Offers -------------------------------------------------------------
     def _seed_offres(self, encadrant):
+        entreprise = entreprise_demo(encadrant)
         offres = []
         for titre, type_, status, competences, duree, domaine in OFFRES:
             offre, _ = Offre.objects.update_or_create(
@@ -75,6 +122,10 @@ class Command(BaseCommand):
                     'duree': duree,
                     'type': type_,
                     'domaine': domaine,
+                    'entreprise': entreprise,
+                    'lieu': 'Tunis, Les Berges du Lac',
+                    'date_limite': timezone.localdate() + timedelta(days=30),
+                    **DETAILS_OFFRE[type_],
                     'status': status,
                     'date_publication': timezone.now() if status == Offre.Status.PUBLIEE else None,
                 },
