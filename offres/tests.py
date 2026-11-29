@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import Domaine, User
+from accounts.models import Domaine, ProfilEncadrantPro, User
 from notifications.models import Notification
 
 from .models import Offre
@@ -207,3 +207,44 @@ class OffreSearchTests(TestCase):
     def test_search_is_student_only(self):
         self.client.force_login(self.pro)
         self.assertEqual(self.client.get(reverse('offres:offre_list')).status_code, 403)
+
+
+class OffreEntrepriseTests(TestCase):
+    """Every offer details the company its supervisor works for."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.etudiant = User.objects.create_user(
+            username='etudiant', password='demo1234', role=User.Role.ETUDIANT)
+        cls.pro = User.objects.create_user(
+            username='pro', password='demo1234', role=User.Role.ENCADRANT_PRO)
+        ProfilEncadrantPro.objects.create(user=cls.pro, entreprise='Vermeg', poste='Lead dev')
+        cls.offre = Offre.objects.create(
+            encadrant_pro=cls.pro, titre='Stage Django', description='x',
+            status=Offre.Status.PUBLIEE)
+
+    def setUp(self):
+        self.client.force_login(self.etudiant)
+
+    def test_offer_property_reads_the_supervisor_company(self):
+        self.assertEqual(self.offre.entreprise, 'Vermeg')
+
+    def test_company_is_visible_on_detail_and_list(self):
+        detail = self.client.get(reverse('offres:offre_detail', args=[self.offre.pk]))
+        self.assertContains(detail, 'Vermeg')
+        liste = self.client.get(reverse('offres:offre_list'))
+        self.assertContains(liste, 'Vermeg')
+
+    def test_search_matches_the_company_name(self):
+        response = self.client.get(reverse('offres:offre_list'), {'q': 'vermeg'})
+        self.assertEqual(set(response.context['offres']), {self.offre})
+
+    def test_supervisor_without_profile_does_not_break_the_offer(self):
+        sans_profil = User.objects.create_user(
+            username='pro_sans_profil', password='demo1234', role=User.Role.ENCADRANT_PRO)
+        offre = Offre.objects.create(
+            encadrant_pro=sans_profil, titre='Offre sans entreprise', description='x',
+            status=Offre.Status.PUBLIEE)
+        self.assertEqual(offre.entreprise, '')
+        response = self.client.get(reverse('offres:offre_detail', args=[offre.pk]))
+        self.assertContains(response, 'Entreprise non renseignée')

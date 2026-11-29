@@ -29,7 +29,8 @@ class OffreListView(RoleRequiredMixin, ListView):
     allowed_roles = (User.Role.ETUDIANT,)
 
     def get_queryset(self):
-        qs = Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related('encadrant_pro')
+        qs = Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related(
+            'encadrant_pro', 'encadrant_pro__profil_encadrant_pro')
         q = self.request.GET.get('q', '').strip()
         type_ = self.request.GET.get('type', '').strip()
         if q:
@@ -37,6 +38,7 @@ class OffreListView(RoleRequiredMixin, ListView):
                 Q(titre__icontains=q)
                 | Q(description__icontains=q)
                 | Q(competences__icontains=q)
+                | Q(encadrant_pro__profil_encadrant_pro__entreprise__icontains=q)
             )
         if type_ in Offre.Type.values:
             qs = qs.filter(type=type_)

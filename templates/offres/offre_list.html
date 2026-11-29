@@ -50,7 +50,11 @@
             {% if offre.competences %}
               <p class="mb-2 small"><i class="bi bi-tools"></i> {{ offre.competences|truncatechars:60 }}</p>
             {% endif %}
-            <p class="text-muted small mb-3"><i class="bi bi-building"></i> {{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}</p>
+            <p class="text-muted small mb-3">
+              <i class="bi bi-building"></i> {{ offre.entreprise|default:"Entreprise non renseignée" }}
+              <span class="mx-1">·</span>
+              {{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}
+            </p>
             <a href="{% url 'offres:offre_detail' offre.pk %}" class="btn btn-outline-primary btn-sm stretched-link">Voir l'offre</a>
           </div>
         </div>

@@ -56,3 +56,9 @@ class Offre(models.Model):
     def is_editable(self):
         """Draft and rejected offers can still be edited by their owner."""
         return self.status in (self.Status.BROUILLON, self.Status.REFUSEE)
+
+    @property
+    def entreprise(self):
+        """The company the publishing supervisor works for."""
+        profil = getattr(self.encadrant_pro, 'profil_encadrant_pro', None)
+        return profil.entreprise if profil else ''
