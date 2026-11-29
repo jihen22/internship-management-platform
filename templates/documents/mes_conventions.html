@@ -1,0 +1,44 @@
+{% extends "base_app.html" %}
+
+{% block title %}Mes conventions{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1">Mes conventions de stage</h1>
+  <p class="text-muted mb-0">Les conventions générées pour vos stagiaires : vérifiez-les puis validez-les pour officialiser le stage.</p>
+</div>
+
+{% if conventions %}
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr><th scope="col">Stagiaire</th><th scope="col">Sujet</th><th scope="col">Référence</th><th scope="col">État</th><th scope="col" class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for c in conventions %}
+            <tr>
+              <td class="fw-semibold">{{ c.projet.etudiant.get_full_name|default:c.projet.etudiant.username }}</td>
+              <td class="small"><div class="text-truncate" style="max-width: 16rem;" title="{{ c.projet.sujet }}">{{ c.projet.sujet }}</div></td>
+              <td class="small font-monospace">{{ c.reference }}{% if c.version > 1 %} <span class="text-muted">(v{{ c.version }})</span>{% endif %}</td>
+              <td>
+                <span class="badge {% if c.validation == 'VALIDEE' %}text-bg-success{% elif c.validation == 'A_MODIFIER' %}text-bg-warning{% else %}text-bg-info{% endif %}">{{ c.get_validation_display }}</span>
+                {% if c.validation == 'VALIDEE' %}<div class="small text-muted">le {{ c.valide_le|date:"d/m/Y" }}</div>{% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'documents:voir' c.pk %}" class="btn btn-sm {% if c.validation == 'A_VALIDER' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                  {% if c.validation == 'A_VALIDER' %}<i class="bi bi-check2-square me-1"></i> Vérifier et valider{% else %}<i class="bi bi-eye me-1"></i> Consulter{% endif %}
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card"><div class="card-body">
+    {% include "partials/_empty_state.html" with icon="file-earmark-check" title="Aucune convention" text="Les conventions de vos stagiaires apparaîtront ici dès que l'administration les aura générées." %}
+  </div></div>
+{% endif %}
+{% endblock %}

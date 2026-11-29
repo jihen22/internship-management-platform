@@ -8,6 +8,14 @@
   <p class="text-muted mb-0">Espace encadrant professionnel — gérez vos offres et les candidatures reçues.</p>
 </div>
 
+{% if conventions_a_valider %}
+  <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status">
+    <i class="bi bi-file-earmark-check"></i>
+    <span><strong>{{ conventions_a_valider }}</strong> convention{{ conventions_a_valider|pluralize }} de stage à valider.</span>
+    <a href="{% url 'documents:mes_conventions' %}" class="btn btn-sm btn-primary ms-auto">Voir mes conventions</a>
+  </div>
+{% endif %}
+
 <div class="row g-3">
   <div class="col-md-6 col-lg-3">
     <div class="card h-100"><div class="card-body">

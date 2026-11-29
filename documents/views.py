@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Case, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -12,7 +12,10 @@ from notifications.services import notify
 from pfe.models import ProjetPFE
 
 from .models import Document
-from .services import GenerationImpossible, generer, peut_voir, raison_impossible
+from .services import (
+    GenerationImpossible, demander_modification, generer, peut_valider, peut_voir,
+    raison_impossible, valider,
+)
 
 TYPES = list(Document.Type)
 
@@ -89,4 +92,70 @@ def voir(request, pk):
     return render(request, f'documents/{document.type.lower()}.html', {
         'document': document,
         'd': document.donnees,
+        'peut_valider': peut_valider(request.user, document),
     })
+
+
+# ---------------------------------------------------------------------------
+# Company supervisor: approve the agreement (item 18)
+# ---------------------------------------------------------------------------
+
+@role_required(User.Role.ENCADRANT_PRO)
+def mes_conventions(request):
+    conventions = (
+        Document.objects.filter(type=Document.Type.CONVENTION, projet__offre__encadrant_pro=request.user)
+        .select_related('projet', 'projet__etudiant', 'projet__offre', 'valide_par')
+        # Waiting for a decision first, then changes requested, then approved.
+        .annotate(ordre=Case(
+            When(validation=Document.Validation.A_VALIDER, then=Value(0)),
+            When(validation=Document.Validation.A_MODIFIER, then=Value(1)),
+            default=Value(2),
+        ))
+        .order_by('ordre', '-date_generation')
+    )
+    return render(request, 'documents/mes_conventions.html', {'conventions': conventions})
+
+
+def _convention_a_decider(request, pk):
+    document = get_object_or_404(
+        Document.objects.select_related('projet', 'projet__etudiant', 'projet__encadrant_acad', 'projet__offre'),
+        pk=pk, type=Document.Type.CONVENTION, projet__offre__encadrant_pro=request.user,
+    )
+    return document
+
+
+def _prevenir(document, message):
+    projet = document.projet
+    lien = reverse('documents:voir', args=[document.pk])
+    admins = User.objects.filter(role=User.Role.ADMIN, is_active=True)
+    for user in [*admins, projet.etudiant, projet.encadrant_acad]:
+        notify(user, message, lien)
+
+
+@role_required(User.Role.ENCADRANT_PRO)
+@require_POST
+def valider_convention(request, pk):
+    document = _convention_a_decider(request, pk)
+    if not peut_valider(request.user, document) or not valider(document, request.user):
+        messages.error(request, "Cette convention n'est pas (ou plus) en attente de validation.")
+        return redirect('documents:voir', pk=document.pk)
+    entreprise = document.donnees.get('entreprise') or "L'entreprise"
+    _prevenir(document, f"{entreprise} a validé la convention {document.reference} du projet « {document.projet.sujet} ».")
+    messages.success(request, f"Convention {document.reference} validée : le stage est officialisé.")
+    return redirect('documents:voir', pk=document.pk)
+
+
+@role_required(User.Role.ENCADRANT_PRO)
+@require_POST
+def demander_modification_convention(request, pk):
+    document = _convention_a_decider(request, pk)
+    commentaire = request.POST.get('commentaire', '').strip()
+    if not commentaire:
+        messages.error(request, "Indiquez les modifications souhaitées.")
+        return redirect('documents:voir', pk=document.pk)
+    if not peut_valider(request.user, document) or not demander_modification(document, request.user, commentaire):
+        messages.error(request, "Cette convention n'est pas (ou plus) en attente de validation.")
+        return redirect('documents:voir', pk=document.pk)
+    _prevenir(document, f"Modification demandée sur la convention {document.reference} : {commentaire}")
+    messages.info(request, "Votre demande de modification a été transmise à l'administration.")
+    return redirect('documents:voir', pk=document.pk)

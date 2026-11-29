@@ -119,6 +119,7 @@ seuls les projets `TERMINE` sont proposés à la planification ; la notation est
 | Conflit de planning : créneaux qui se chevauchent **et** même salle ou même membre du jury | `soutenances/conflits.py` (`conflits_pour`, `detecter_conflits`, `alternatives`) |
 | Une soutenance ne peut être déplacée que tant que le projet est « soutenance planifiée » | `soutenances/views.py` (`_soutenance_modifiable`) |
 | Documents : convention si le projet vient d'une offre ; attestation et PV quand le projet est « Soutenu ». Les données sont figées dans `Document.donnees` à la génération ; régénérer garde la référence (`CONV-AAAA-NNNN`, `ATT-…`, `PV-…`) et incrémente la version | `documents/services.py` |
+| Convention : « À valider » à chaque génération ; seul l'encadrant pro de l'offre peut la valider ou demander une modification (mise à jour conditionnelle) ; validée = verrouillée | `documents/services.py` (`peut_valider`, `valider`, `demander_modification`) |
 
 ## 7. Notifications
 

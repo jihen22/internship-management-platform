@@ -187,3 +187,102 @@ class PagesTests(DocumentBaseTestCase):
         self.client.force_login(self.jury1)
         self.assertContains(self.client.get(reverse('soutenances:dossier', args=[s.pk])),
                             reverse('documents:voir', args=[pv.pk]))
+
+
+class AgreementApprovalTests(DocumentBaseTestCase):
+    """Item 18: the company supervisor approves the generated agreement."""
+
+    def setUp(self):
+        self.convention = generer(self.projet, T.CONVENTION, self.admin)[0]
+
+    def url(self, nom):
+        return reverse(f'documents:{nom}', args=[self.convention.pk])
+
+    def test_new_agreement_waits_for_the_company(self):
+        self.assertEqual(self.convention.validation, Document.Validation.A_VALIDER)
+        self.client.force_login(self.pro)
+        response = self.client.get(self.url('voir'))
+        self.assertTrue(response.context['peut_valider'])
+        self.assertContains(response, 'Valider la convention')
+
+    def test_company_approves_and_people_are_notified(self):
+        self.client.force_login(self.pro)
+        response = self.client.post(self.url('valider_convention'), follow=True)
+        self.assertContains(response, 'officialisé')
+        self.convention.refresh_from_db()
+        self.assertEqual(self.convention.validation, Document.Validation.VALIDEE)
+        self.assertEqual(self.convention.valide_par, self.pro)
+        self.assertIsNotNone(self.convention.valide_le)
+        for user in (self.admin, self.etudiant, self.acad):
+            with self.subTest(user=user.username):
+                self.assertTrue(Notification.objects.filter(user=user, message__contains='a validé').exists())
+        self.assertContains(response, 'Validée en ligne le')
+
+    def test_approved_agreement_is_locked(self):
+        self.client.force_login(self.pro)
+        self.client.post(self.url('valider_convention'))
+        with self.assertRaises(GenerationImpossible):
+            generer(self.projet, T.CONVENTION, self.admin)
+        self.client.force_login(self.admin)
+        liste = self.client.get(reverse('documents:liste'))
+        self.assertNotContains(liste, reverse('documents:generer', args=[self.projet.pk, 'CONVENTION']))
+        self.assertContains(liste, "Validée par l")
+
+    def test_approving_twice_does_nothing_more(self):
+        self.client.force_login(self.pro)
+        self.client.post(self.url('valider_convention'))
+        response = self.client.post(self.url('valider_convention'), follow=True)
+        self.assertContains(response, "plus) en attente")
+        self.assertEqual(Notification.objects.filter(user=self.admin, message__contains='a validé').count(), 1)
+
+    def test_company_requests_changes_then_admin_regenerates(self):
+        self.client.force_login(self.pro)
+        self.client.post(self.url('modification_convention'), {'commentaire': 'La durée est de 4 mois.'})
+        self.convention.refresh_from_db()
+        self.assertEqual(self.convention.validation, Document.Validation.A_MODIFIER)
+        self.assertEqual(self.convention.commentaire_entreprise, 'La durée est de 4 mois.')
+        self.assertTrue(Notification.objects.filter(user=self.admin, message__contains='4 mois').exists())
+
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse('documents:liste')), 'La durée est de 4 mois.')
+        doc, _ = generer(self.projet, T.CONVENTION, self.admin)
+        self.assertEqual((doc.version, doc.validation), (2, Document.Validation.A_VALIDER))
+
+    def test_change_request_needs_a_comment(self):
+        self.client.force_login(self.pro)
+        response = self.client.post(self.url('modification_convention'), {'commentaire': '  '}, follow=True)
+        self.assertContains(response, 'Indiquez les modifications')
+        self.convention.refresh_from_db()
+        self.assertEqual(self.convention.validation, Document.Validation.A_VALIDER)
+
+    def test_only_the_offers_company_supervisor_can_decide(self):
+        self.client.force_login(self.autre_pro)
+        self.assertEqual(self.client.post(self.url('valider_convention')).status_code, 404)
+        for user in (self.admin, self.acad, self.etudiant):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                self.assertEqual(self.client.post(self.url('valider_convention')).status_code, 403)
+                self.assertFalse(self.client.get(self.url('voir')).context['peut_valider'])
+        self.convention.refresh_from_db()
+        self.assertEqual(self.convention.validation, Document.Validation.A_VALIDER)
+
+    def test_decisions_require_post(self):
+        self.client.force_login(self.pro)
+        self.assertEqual(self.client.get(self.url('valider_convention')).status_code, 405)
+
+    def test_company_lists_its_agreements_waiting_first(self):
+        autre_projet = ProjetPFE.objects.create(
+            etudiant=User.objects.create_user(username='etu9', password='x', role=User.Role.ETUDIANT),
+            offre=self.offre, sujet='Deuxième stage')
+        deuxieme = generer(autre_projet, T.CONVENTION, self.admin)[0]
+        Document.objects.filter(pk=self.convention.pk).update(validation=Document.Validation.VALIDEE)
+        self.client.force_login(self.pro)
+        response = self.client.get(reverse('documents:mes_conventions'))
+        self.assertEqual(list(response.context['conventions']), [deuxieme, self.convention])
+        self.assertContains(response, 'Vérifier et valider')
+        dashboard = self.client.get(reverse('accounts:dashboard_encadrant_pro'))
+        self.assertContains(dashboard, '1</strong> convention')
+
+    def test_other_documents_have_no_approval(self):
+        self.soutenir()
+        self.assertEqual(generer(self.projet, T.PV, self.admin)[0].validation, '')

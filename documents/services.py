@@ -142,11 +142,17 @@ def generer(projet, type_, auteur):
     if erreur:
         raise GenerationImpossible(erreur)
     contenu = donnees(projet, type_)
+    # A (re)generated agreement waits for the company's approval (item 18).
+    validation = Document.Validation.A_VALIDER if type_ == T.CONVENTION else ''
     existant = Document.objects.filter(projet=projet, type=type_).first()
     if existant is not None:
+        if existant.est_verrouille:
+            raise GenerationImpossible(
+                "Convention validée par l'entreprise : elle ne peut plus être régénérée.")
         existant.donnees = contenu
         existant.version += 1
         existant.genere_par = auteur
+        existant.validation = validation
         existant.save()
         return existant, False
     for _ in range(5):
@@ -154,7 +160,7 @@ def generer(projet, type_, auteur):
             with transaction.atomic():
                 return Document.objects.create(
                     projet=projet, type=type_, reference=_nouvelle_reference(type_),
-                    donnees=contenu, genere_par=auteur,
+                    donnees=contenu, genere_par=auteur, validation=validation,
                 ), True
         except IntegrityError:
             continue  # reference taken by a simultaneous generation: take the next number
@@ -173,3 +179,39 @@ def peut_voir(user, document):
         soutenance = _soutenance(projet)
         return soutenance is not None and soutenance.jury.filter(pk=user.pk).exists()
     return False
+
+
+# ---------------------------------------------------------------------------
+# Company approval of the agreement (item 18)
+# ---------------------------------------------------------------------------
+
+def peut_valider(user, document):
+    """The company supervisor of the offer can decide while the agreement waits."""
+    projet = document.projet
+    return (
+        document.type == T.CONVENTION
+        and document.validation == Document.Validation.A_VALIDER
+        and user.is_encadrant_pro
+        and projet.offre_id is not None
+        and projet.offre.encadrant_pro_id == user.pk
+    )
+
+
+def valider(document, user):
+    """Approve the agreement: conditional update so two clicks can't both apply."""
+    maintenant = timezone.now()
+    fait = Document.objects.filter(pk=document.pk, validation=Document.Validation.A_VALIDER).update(
+        validation=Document.Validation.VALIDEE, valide_par=user, valide_le=maintenant,
+        commentaire_entreprise='',
+    )
+    document.refresh_from_db()
+    return bool(fait)
+
+
+def demander_modification(document, user, commentaire):
+    fait = Document.objects.filter(pk=document.pk, validation=Document.Validation.A_VALIDER).update(
+        validation=Document.Validation.A_MODIFIER, commentaire_entreprise=commentaire,
+        valide_par=None, valide_le=None,
+    )
+    document.refresh_from_db()
+    return bool(fait)

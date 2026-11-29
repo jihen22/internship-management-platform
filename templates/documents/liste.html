@@ -47,7 +47,15 @@
                     <a href="{% url 'documents:voir' c.document.pk %}" class="btn btn-sm btn-outline-primary text-nowrap">
                       <i class="bi bi-file-earmark-text me-1"></i>{{ c.document.reference }}
                     </a>
-                    {% if not c.raison %}
+                    {% if c.document.validation %}
+                      <div class="mt-1">
+                        <span class="badge {% if c.document.validation == 'VALIDEE' %}text-bg-success{% elif c.document.validation == 'A_MODIFIER' %}text-bg-warning{% else %}text-bg-light border{% endif %}">{{ c.document.get_validation_display }}</span>
+                      </div>
+                      {% if c.document.validation == 'A_MODIFIER' %}
+                        <div class="small text-muted text-truncate" style="max-width: 14rem;" title="{{ c.document.commentaire_entreprise }}">« {{ c.document.commentaire_entreprise }} »</div>
+                      {% endif %}
+                    {% endif %}
+                    {% if not c.raison and not c.document.est_verrouille %}
                       <form method="post" action="{% url 'documents:generer' ligne.projet.pk c.type %}" class="d-inline">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-sm btn-link p-0 ms-1" title="Régénérer avec les informations actuelles">Régénérer</button>

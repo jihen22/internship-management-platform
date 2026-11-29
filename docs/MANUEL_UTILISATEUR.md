@@ -49,6 +49,11 @@ poste obligatoires).
    peut être corrigée et soumise de nouveau.
 3. **Candidatures reçues** : liste filtrable par offre, CV et lettre ; « Accepter » ou
    « Refuser » (l'étudiant est notifié).
+4. **Mes conventions** : quand l'administration génère la convention de stage d'un stagiaire,
+   elle apparaît « À valider » (et un rappel s'affiche sur le tableau de bord). Ouvrez-la,
+   vérifiez-la puis **« Valider la convention »** : le stage est officialisé et la convention
+   ne peut plus être modifiée. Sinon, **« Demander une modification »** avec un commentaire :
+   l'administration corrige et vous envoie une nouvelle version.
 
 ## 3. Encadrant académique
 
@@ -93,7 +98,9 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
 6. **Documents** : une ligne par projet avec la **convention de stage** (projets issus d'une offre),
    l'**attestation** et le **procès-verbal** (projets « Soutenus »). « Générer » crée le document
    (référence unique) et prévient l'étudiant, l'encadrant académique et, pour la convention,
-   l'entreprise ; « Régénérer » en crée une nouvelle version. Chaque document s'imprime ou
+   l'entreprise ; « Régénérer » en crée une nouvelle version. La colonne convention indique si
+   l'entreprise l'a validée ou a demandé une modification (avec son commentaire) ; une convention
+   validée ne peut plus être régénérée. Chaque document s'imprime ou
    s'enregistre en PDF depuis le navigateur.
 7. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
    administrateurs ; fixer le domaine et la capacité des encadrants académiques.

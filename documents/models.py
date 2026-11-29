@@ -15,6 +15,13 @@ class Document(models.Model):
         ATTESTATION = 'ATTESTATION', 'Attestation de stage'
         PV = 'PV', 'Procès-verbal de soutenance'
 
+    class Validation(models.TextChoices):
+        """Company approval of an agreement (item 18); empty for other documents."""
+
+        A_VALIDER = 'A_VALIDER', "À valider par l'entreprise"
+        VALIDEE = 'VALIDEE', "Validée par l'entreprise"
+        A_MODIFIER = 'A_MODIFIER', 'Modification demandée'
+
     PREFIXES = {Type.CONVENTION: 'CONV', Type.ATTESTATION: 'ATT', Type.PV: 'PV'}
 
     type = models.CharField('Type', max_length=20, choices=Type.choices)
@@ -35,6 +42,17 @@ class Document(models.Model):
         verbose_name='Généré par',
     )
     date_generation = models.DateTimeField('Généré le', auto_now=True)
+    validation = models.CharField('Validation entreprise', max_length=20, choices=Validation.choices, blank=True)
+    commentaire_entreprise = models.TextField("Commentaire de l'entreprise", blank=True)
+    valide_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='+',
+        verbose_name='Validée par',
+    )
+    valide_le = models.DateTimeField('Validée le', null=True, blank=True)
 
     class Meta:
         ordering = ['-date_generation']
@@ -49,3 +67,8 @@ class Document(models.Model):
 
     def get_absolute_url(self):
         return reverse('documents:voir', args=[self.pk])
+
+    @property
+    def est_verrouille(self):
+        """An agreement approved by the company can no longer be regenerated."""
+        return self.validation == self.Validation.VALIDEE

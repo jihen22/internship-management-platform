@@ -52,6 +52,10 @@
           <i class="bi bi-inbox"></i> Candidatures reçues
         </a>
 
+        <a class="nav-link {% if rn == 'mes_conventions' %}active{% endif %}" href="{% url 'documents:mes_conventions' %}">
+          <i class="bi bi-file-earmark-check"></i> Mes conventions
+        </a>
+
       {% elif user.role == 'ENCADRANT_ACAD' %}
         <div class="app-sidebar-section">Encadrement</div>
         <a class="nav-link {% if rn == 'affectations' or rn == 'creer_projet_encadrant' %}active{% endif %}" href="{% url 'pfe:affectations' %}">

@@ -3,6 +3,46 @@
 {% block titre_document %}Convention de stage{% endblock %}
 
 {% block corps %}
+{% if document.validation == 'VALIDEE' %}
+  <div class="alert alert-success d-flex gap-2">
+    <i class="bi bi-patch-check-fill"></i>
+    <div>Convention <strong>validée par l'entreprise</strong> le {{ document.valide_le|date:"d/m/Y" }}
+      par {{ document.valide_par.get_full_name|default:document.valide_par.username }}.</div>
+  </div>
+{% elif document.validation == 'A_MODIFIER' %}
+  <div class="alert alert-warning d-print-none">
+    <div class="fw-semibold"><i class="bi bi-pencil-square me-1"></i> Modification demandée par l'entreprise</div>
+    <div class="small" style="white-space: pre-line;">{{ document.commentaire_entreprise }}</div>
+  </div>
+{% elif document.validation == 'A_VALIDER' %}
+  <div class="alert alert-info d-print-none mb-3"><i class="bi bi-hourglass-split me-1"></i> En attente de la validation de l'entreprise.</div>
+{% endif %}
+
+{% if peut_valider %}
+  <div class="card border-primary mb-4 d-print-none">
+    <div class="card-body">
+      <h2 class="h6 mb-2">Votre décision</h2>
+      <p class="small text-muted mb-3">Vérifiez les informations ci-dessous. Une fois validée, la convention ne peut plus être modifiée.</p>
+      <div class="d-flex flex-wrap gap-2 align-items-start">
+        <form method="post" action="{% url 'documents:valider_convention' document.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i> Valider la convention</button>
+        </form>
+        <button type="button" class="btn btn-outline-warning" data-bs-toggle="collapse" data-bs-target="#modification">
+          <i class="bi bi-pencil-square me-1"></i> Demander une modification
+        </button>
+      </div>
+      <form method="post" action="{% url 'documents:modification_convention' document.pk %}" class="collapse mt-3" id="modification">
+        {% csrf_token %}
+        <label for="commentaire" class="form-label small fw-semibold">Modifications souhaitées</label>
+        <textarea id="commentaire" name="commentaire" rows="3" class="form-control" required
+                  placeholder="Ex. : la durée est de 4 mois, pas 6 ; corriger le poste de l'encadrant…"></textarea>
+        <button type="submit" class="btn btn-warning btn-sm mt-2"><i class="bi bi-send me-1"></i> Envoyer à l'administration</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
 <p>La présente convention règle les rapports entre les parties ci-dessous, dans le cadre du stage
 de fin d'études de l'étudiant(e).</p>
 
@@ -55,7 +95,7 @@ conformes au sujet ci-dessus.</p>
 
 <div class="row text-center mt-5 small">
   <div class="col-4"><div class="fw-semibold">L'établissement</div><div class="text-muted" style="height: 4rem;">Signature et cachet</div></div>
-  <div class="col-4"><div class="fw-semibold">L'organisme d'accueil</div><div class="text-muted" style="height: 4rem;">Signature et cachet</div></div>
+  <div class="col-4"><div class="fw-semibold">L'organisme d'accueil</div><div class="text-muted" style="height: 4rem;">{% if document.validation == 'VALIDEE' %}Validée en ligne le {{ document.valide_le|date:"d/m/Y" }}{% else %}Signature et cachet{% endif %}</div></div>
   <div class="col-4"><div class="fw-semibold">L'étudiant(e)</div><div class="text-muted" style="height: 4rem;">Signature</div></div>
 </div>
 {% endblock %}

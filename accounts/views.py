@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import CreateView
 
 from candidatures.models import Candidature
+from documents.models import Document
 from offres.models import Offre
 from offres.views import offres_a_valider_pour
 from pfe.charge import charge_encadrant
@@ -108,6 +109,10 @@ def dashboard_encadrant_pro(request):
         'candidatures_count': Candidature.objects.filter(offre__encadrant_pro=request.user).count(),
         'candidatures_attente_count': Candidature.objects.filter(
             offre__encadrant_pro=request.user, status=Candidature.Status.EN_ATTENTE
+        ).count(),
+        'conventions_a_valider': Document.objects.filter(
+            type=Document.Type.CONVENTION, validation=Document.Validation.A_VALIDER,
+            projet__offre__encadrant_pro=request.user,
         ).count(),
     }
     return render(request, 'accounts/dashboards/encadrant_pro.html', context)
