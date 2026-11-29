@@ -1,4 +1,4 @@
-{% load static %}
+{% load static assets %}
 <!doctype html>
 <html lang="fr" data-bs-theme="light" data-theme="AUTO" data-accent="blue">
 <head>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/theme.css' %}">
 
   {# Apply the saved theme before first paint to avoid a flash of the wrong theme. #}
   <script>
@@ -45,9 +45,9 @@
   {% block layout %}{% endblock %}
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{% static 'js/app.js' %}"></script>
-  <script src="{% static 'js/theme.js' %}"></script>
-  <script src="{% static 'js/ui.js' %}"></script>
+  <script src="{% static_v 'js/app.js' %}"></script>
+  <script src="{% static_v 'js/theme.js' %}"></script>
+  <script src="{% static_v 'js/ui.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

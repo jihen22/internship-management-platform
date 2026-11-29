@@ -1,0 +1,46 @@
+{% load static %}
+{% comment %}
+An offer card for students: cover photo of the field, company logo, skill match, key facts.
+Expects ``offre`` annotated by offres.views.annoter_correspondance (``match``, ``match_niveau``).
+{% endcomment %}
+<article class="card offer-card h-100" style="--h: {{ offre.entreprise.teinte|default:215 }};">
+  <div class="offer-card-cover">
+    <div class="offer-card-photo" style="background-image: url('{% static offre.image_couverture %}');"></div>
+    <div class="offer-card-tags">
+      <span class="badge offer-pill offer-pill-type">{{ offre.get_type_display }}</span>
+      {% if offre.est_nouvelle %}<span class="badge offer-pill offer-pill-new"><i class="bi bi-lightning-charge-fill"></i> Nouveau</span>{% endif %}
+    </div>
+    {% if offre.match.score %}{# 0 % is not shown on cards: it only discourages #}
+      <span class="offer-match-pill text-bg-{{ offre.match_niveau }}" title="{{ offre.match.communes|length }} compétence{{ offre.match.communes|length|pluralize }} sur {{ offre.liste_competences|length }}">
+        {{ offre.match.score }} % <span class="d-none d-sm-inline">pour vous</span>
+      </span>
+    {% endif %}
+  </div>
+  <div class="card-body d-flex flex-column pt-0">
+    <div class="d-flex align-items-end gap-2 mb-2">
+      <span class="offer-logo offer-logo-sm">{{ offre.entreprise.initiales|default:"?" }}</span>
+      <div class="min-w-0 small pb-1">
+        <div class="fw-semibold text-truncate">{{ offre.entreprise|default:"Entreprise non renseignée" }}</div>
+        <div class="text-muted text-truncate"><i class="bi bi-geo-alt"></i> {% if offre.lieu_affiche %}{{ offre.lieu_affiche }} · {% endif %}{{ offre.get_modalite_display }}</div>
+      </div>
+    </div>
+    <h2 class="h5 offer-card-title mb-1"><a href="{% url 'offres:offre_detail' offre.pk %}" class="stretched-link text-reset text-decoration-none">{{ offre.titre }}</a></h2>
+    {% if offre.domaine %}<div class="small text-muted mb-2">{{ offre.get_domaine_display }}</div>{% endif %}
+    <p class="small text-muted mb-3 flex-grow-1">{{ offre.description|truncatewords:18 }}</p>
+    {% if offre.liste_competences %}
+      <div class="chip-list mb-3">
+        {% for c in offre.liste_competences|slice:":4" %}<span class="chip chip-sm{% if c in offre.match.communes %} chip-match{% endif %}">{% if c in offre.match.communes %}<i class="bi bi-check2"></i>{% endif %}{{ c }}</span>{% endfor %}
+        {% if offre.liste_competences|length > 4 %}<span class="chip chip-sm chip-more">+{{ offre.liste_competences|length|add:"-4" }}</span>{% endif %}
+      </div>
+    {% endif %}
+    <div class="offer-card-footer">
+      <span class="{% if offre.gratification %}offer-pay{% else %}text-muted{% endif %}"><i class="bi bi-cash-coin"></i> {% if offre.gratification %}{{ offre.gratification }} DT/mois{% else %}Non rémunéré{% endif %}</span>
+      {% if offre.duree %}<span><i class="bi bi-clock"></i> {{ offre.duree }}</span>{% endif %}
+      {% if offre.candidatures_closes %}
+        <span class="text-danger"><i class="bi bi-lock"></i> Close</span>
+      {% elif offre.jours_restants is not None %}
+        <span class="{% if offre.urgence %}text-{{ offre.urgence }} fw-semibold{% endif %}"><i class="bi bi-hourglass-split"></i> {% if offre.jours_restants == 0 %}Dernier jour{% else %}J-{{ offre.jours_restants }}{% endif %}</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

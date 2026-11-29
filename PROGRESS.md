@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: companies and the new offer wizard (2026-11-29).
+Audit date: 2026-11-28. Last update: offer pages for students (2026-11-29).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 344 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
+`python manage.py test` → **Ran 351 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
@@ -15,7 +15,7 @@ Method: I read the code only and changed nothing.
 | soutenances | 79 (17 in `tests.py` + 25 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
 | notifications | 10 |
 | candidatures | 3 |
-| offres | 34 |
+| offres | 41 |
 | documents | 29 |
 | crud (whole platform) | 3 in `crud/test_parcours.py` |
 
@@ -412,3 +412,14 @@ Files changed: `soutenances/models.py`, `soutenances/forms.py`, `soutenances/vie
 - Fixed a regression from the home page redesign: its `.role-badge` style also enlarged the role label in the top bar (horizontal scroll on every page); the home page now uses `.home-role-icon`.
 
 Files changed: `accounts/models.py`, `accounts/forms.py`, `accounts/views.py`, `accounts/admin.py`, `accounts/migrations/0010_entreprise.py` (new), `offres/models.py`, `offres/forms.py`, `offres/views.py`, `offres/admin.py`, `offres/migrations/0003_offre_entreprise_details.py` (new), `offres/static/js/offre_wizard.js` (new), `candidatures/views.py`, `documents/services.py`, `documents/views.py`, `pfe/views.py`, `accounts/analytique.py`, templates (offer wizard, offer page and list, profile, lists showing supervisors), `accounts/static/css/theme.css`, seed commands, tests, docs.
+
+### Offer pages for students (2026-11-29)
+
+- **Photos**: each field has a cover photo (6 free photos from Unsplash, Unsplash License, 1600×600, ~710 KB in all, downloaded with the user's approval; credits in `offres/static/img/offres/CREDITS.md`). Each company keeps its own colour (`Entreprise.teinte`) for its logo tile and the photo tint.
+- **Offer list**: banner, cards with cover photo, company logo, « Nouveau » (published this week), pay, duration, countdown (J-n, red in the last week), skills with the ones the student has ticked; filters by type and field; sort by date, best match or nearest deadline.
+- **Skill match** (`offres/correspondance.py`): share of the offer's skills found in the student's profile, case and accents ignored; `score_ia()` is the empty AI extension point. Shown as a badge on cards (hidden at 0 %) and as a ring on the offer page with the missing skills; students without skills are invited to fill their profile.
+- **Offer page**: cover hero, big company logo, apply button with « Plus que n jours », key-fact tiles (pay highlighted), numbered missions, company card, supervisor, up to 3 similar open offers of the same field.
+- **CSS/JS updates now reach browsers without Ctrl+F5**: `{% static_v %}` (`accounts/templatetags/assets.py`) adds the file's last change time to the URL.
+- Checked in the browser on a copy of the database: desktop, phone, light and dark.
+
+Files changed: `offres/views.py`, `offres/models.py`, `offres/correspondance.py` (new), `offres/static/img/offres/` (new: 6 photos + CREDITS.md), `accounts/models.py`, `accounts/templatetags/assets.py` (new), `templates/offres/offre_list.html`, `templates/offres/offre_detail.html`, `templates/offres/_carte_offre.html` (new), `templates/offres/_postuler.html` (new), `templates/base.html`, `accounts/static/css/theme.css`, `offres/tests.py`, docs.

@@ -1,0 +1,21 @@
+{# Apply button of the offer page, with the deadline countdown. #}
+<div class="offer-apply text-lg-end">
+  {% if deja_postule %}
+    <a href="{% url 'candidatures:mes_candidatures' %}" class="btn btn-outline-success btn-lg">
+      <i class="bi bi-check-circle"></i> Candidature envoyée
+    </a>
+  {% elif offre.candidatures_closes %}
+    <span class="btn btn-secondary btn-lg disabled"><i class="bi bi-lock"></i> Candidatures closes</span>
+    <div class="small text-muted mt-1">depuis le {{ offre.date_limite|date:"d/m/Y" }}</div>
+  {% else %}
+    <a href="{% url 'candidatures:postuler' offre.pk %}" class="btn btn-primary btn-lg offer-apply-btn">
+      <i class="bi bi-send"></i> Postuler à cette offre
+    </a>
+    {% if offre.jours_restants is not None %}
+      <div class="small mt-1 {% if offre.urgence %}text-{{ offre.urgence }} fw-semibold{% else %}text-muted{% endif %}">
+        <i class="bi bi-hourglass-split"></i>
+        {% if offre.jours_restants == 0 %}Dernier jour pour postuler{% else %}Plus que {{ offre.jours_restants }} jour{{ offre.jours_restants|pluralize }} · avant le {{ offre.date_limite|date:"d/m/Y" }}{% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+</div>

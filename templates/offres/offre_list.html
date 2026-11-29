@@ -1,70 +1,68 @@
 {% extends "base_app.html" %}
+{% load static %}
 
 {% block title %}Offres{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-  <div>
-    <h1 class="h3 mb-1">Offres de stage et PFE</h1>
-    <p class="text-muted mb-0">{{ paginator.count }} offre(s) publiée(s).</p>
+<section class="offers-banner mb-4" style="background-image: url('{% static 'img/offres/generique.jpg' %}');">
+  <div class="offers-banner-inner">
+    <span class="offers-banner-kicker"><i class="bi bi-stars me-1"></i>{{ paginator.count }} offre{{ paginator.count|pluralize }} ouverte{{ paginator.count|pluralize }}</span>
+    <h1 class="h2 mb-1">Trouvez le stage qui vous ressemble</h1>
+    <p class="mb-0">Stages et projets de fin d'études proposés par nos entreprises partenaires.
+      {% if a_des_competences %}Les offres indiquent à quel point elles correspondent à vos compétences.{% endif %}</p>
   </div>
-</div>
+</section>
 
-<form method="get" class="card mb-4">
+{% if not a_des_competences %}
+  <div class="alert alert-info d-flex align-items-center gap-2">
+    <i class="bi bi-lightbulb fs-5"></i>
+    <div>Renseignez vos compétences dans <a href="{% url 'accounts:profil_etudiant' %}" class="alert-link">votre profil étudiant</a> :
+      chaque offre affichera alors votre taux de correspondance.</div>
+  </div>
+{% endif %}
+
+<form method="get" class="card offers-filters mb-4">
   <div class="card-body">
     <div class="row g-2 align-items-end">
-      <div class="col-md-6">
+      <div class="col-lg-4">
         <label for="q" class="form-label small text-muted">Recherche</label>
-        <input type="text" class="form-control" id="q" name="q" value="{{ q }}"
-               placeholder="Titre, description, compétence...">
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" id="q" name="q" value="{{ q }}" placeholder="Titre, compétence, entreprise, ville…">
+        </div>
       </div>
-      <div class="col-md-4">
+      <div class="col-6 col-lg-2">
         <label for="type" class="form-label small text-muted">Type</label>
         <select class="form-select" id="type" name="type">
-          <option value="">Tous les types</option>
-          {% for value, label in types %}
-            <option value="{{ value }}" {% if value == type_selected %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
+          <option value="">Tous</option>
+          {% for value, label in types %}<option value="{{ value }}" {% if value == type_selected %}selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </div>
-      <div class="col-md-2 d-grid">
-        <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Filtrer</button>
+      <div class="col-6 col-lg-3">
+        <label for="domaine" class="form-label small text-muted">Domaine</label>
+        <select class="form-select" id="domaine" name="domaine">
+          <option value="">Tous les domaines</option>
+          {% for value, label in domaines %}<option value="{{ value }}" {% if value == domaine_selected %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-8 col-lg-2">
+        <label for="tri" class="form-label small text-muted">Trier par</label>
+        <select class="form-select" id="tri" name="tri">
+          {% for value, label in tris %}<option value="{{ value }}" {% if value == tri_selected %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-lg-1 d-grid">
+        <button type="submit" class="btn btn-primary" aria-label="Filtrer"><i class="bi bi-funnel"></i></button>
       </div>
     </div>
   </div>
 </form>
 
 {% if offres %}
-  <div class="row g-3">
+  <div class="row g-4">
     {% for offre in offres %}
-      <div class="col-md-6 col-lg-4">
-        <div class="card card-hover h-100">
-          <div class="card-body d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="badge text-bg-{% if offre.type == 'PFE' %}info{% else %}primary{% endif %}">{{ offre.get_type_display }}</span>
-              {% if offre.domaine %}<span class="badge text-bg-light border">{{ offre.get_domaine_display }}</span>{% endif %}
-              {% if offre.duree %}<span class="text-muted small"><i class="bi bi-clock"></i> {{ offre.duree }}</span>{% endif %}
-            </div>
-            <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="company-badge">{{ offre.entreprise.initiales|default:"?" }}</span>
-              <div class="min-w-0 small">
-                <div class="fw-semibold text-truncate">{{ offre.entreprise|default:"Entreprise non renseignée" }}</div>
-                <div class="text-muted text-truncate">{% if offre.lieu_affiche %}{{ offre.lieu_affiche }} · {% endif %}{{ offre.get_modalite_display }}</div>
-              </div>
-            </div>
-            <h5 class="card-title">{{ offre.titre }}</h5>
-            <p class="card-text text-muted small flex-grow-1">{{ offre.description|truncatewords:20 }}</p>
-            {% if offre.liste_competences %}
-              <div class="chip-list mb-2">{% for c in offre.liste_competences|slice:":4" %}<span class="chip chip-sm">{{ c }}</span>{% endfor %}</div>
-            {% endif %}
-            <div class="d-flex flex-wrap gap-3 text-muted small mb-3">
-              {% if offre.gratification %}<span><i class="bi bi-cash-coin"></i> {{ offre.gratification }} DT/mois</span>{% endif %}
-              {% if offre.date_limite %}<span{% if offre.candidatures_closes %} class="text-danger"{% endif %}><i class="bi bi-hourglass-split"></i> {% if offre.candidatures_closes %}Close{% else %}Jusqu'au {{ offre.date_limite|date:"d/m" }}{% endif %}</span>{% endif %}
-              <span><i class="bi bi-person"></i> {{ offre.encadrant_pro.get_full_name|default:offre.encadrant_pro.username }}</span>
-            </div>
-            <a href="{% url 'offres:offre_detail' offre.pk %}" class="btn btn-outline-primary btn-sm stretched-link">Voir l'offre</a>
-          </div>
-        </div>
+      <div class="col-md-6 col-xl-4">
+        {% include "offres/_carte_offre.html" %}
       </div>
     {% endfor %}
   </div>
@@ -73,17 +71,13 @@
     <nav class="mt-4">
       <ul class="pagination justify-content-center">
         {% if page_obj.has_previous %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if type_selected %}&type={{ type_selected }}{% endif %}">Précédent</a>
-          </li>
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if filtres_url %}&{{ filtres_url }}{% endif %}">Précédent</a></li>
         {% else %}
           <li class="page-item disabled"><span class="page-link">Précédent</span></li>
         {% endif %}
         <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
         {% if page_obj.has_next %}
-          <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if type_selected %}&type={{ type_selected }}{% endif %}">Suivant</a>
-          </li>
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if filtres_url %}&{{ filtres_url }}{% endif %}">Suivant</a></li>
         {% else %}
           <li class="page-item disabled"><span class="page-link">Suivant</span></li>
         {% endif %}

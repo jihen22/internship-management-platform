@@ -362,3 +362,83 @@ class OffreWizardTests(TestCase):
         self.assertNotContains(page, reverse('candidatures:postuler', args=[offre.pk]))
         response = self.client.get(reverse('candidatures:postuler', args=[offre.pk]))
         self.assertRedirects(response, offre.get_absolute_url())
+
+
+class OffreEtudiantTests(TestCase):
+    """What students see: cover photo, skill match, filters, sort and similar offers."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from accounts.models import ProfilEtudiant
+        cls.etudiant = User.objects.create_user(username='sami', password='demo1234', role=User.Role.ETUDIANT)
+        ProfilEtudiant.objects.filter(user=cls.etudiant).update(competences='python, Django, Réseaux')
+        cls.pro = User.objects.create_user(username='karim', password='demo1234', role=User.Role.ENCADRANT_PRO)
+        cls.nova = Entreprise.objects.create(nom='NovaSoft', ville='Tunis')
+
+        def offre(titre, domaine, competences, **extra):
+            return Offre.objects.create(
+                encadrant_pro=cls.pro, entreprise=cls.nova, titre=titre, description='x', domaine=domaine,
+                competences=competences, status=Offre.Status.PUBLIEE,
+                date_publication=extra.pop('publiee', timezone.now() - timedelta(days=30)), **extra)
+
+        cls.django = offre('Plateforme Django', Domaine.GENIE_LOGICIEL, 'Python, Django, SQL')
+        cls.java = offre('Microservices Java', Domaine.GENIE_LOGICIEL, 'Java, Spring',
+                         publiee=timezone.now() - timedelta(days=2))
+        cls.reseau = offre('Supervision', Domaine.RESEAUX, 'Linux, Zabbix')
+        cls.close = offre('Ancienne offre GL', Domaine.GENIE_LOGICIEL, 'Python',
+                          date_limite=timezone.localdate() - timedelta(days=1))
+
+    def setUp(self):
+        self.client.force_login(self.etudiant)
+
+    def test_matching_ignores_case_and_accents(self):
+        from .correspondance import correspondance
+        resultat = correspondance(['Python', 'Django', 'SQL'], ['python', 'DJANGO', 'reseaux'])
+        self.assertEqual((resultat['communes'], resultat['manquantes'], resultat['score']),
+                         (['Python', 'Django'], ['SQL'], 67))
+        self.assertEqual(correspondance(['Réseaux'], ['reseaux'])['score'], 100)
+        self.assertIsNone(correspondance([], ['python'])['score'])
+        self.assertIsNone(correspondance(['Python'], [])['score'])
+
+    def test_each_field_has_its_cover_photo(self):
+        from django.contrib.staticfiles import finders
+        for domaine in list(Domaine.values) + ['']:
+            with self.subTest(domaine=domaine):
+                chemin = Offre(domaine=domaine).image_couverture
+                self.assertIsNotNone(finders.find(chemin), chemin)
+
+    def test_list_shows_the_match_and_the_new_badge(self):
+        page = self.client.get(reverse('offres:offre_list'))
+        offres = {o.titre: o for o in page.context['offres']}
+        self.assertEqual(offres['Plateforme Django'].match['score'], 67)
+        self.assertEqual(offres['Microservices Java'].match['score'], 0)
+        self.assertContains(page, '67 %')
+        self.assertContains(page, 'Nouveau')
+        self.assertContains(page, 'img/offres/genie_logiciel.jpg')
+
+    def test_sort_by_best_match_and_filter_by_field(self):
+        page = self.client.get(reverse('offres:offre_list'), {'tri': 'correspondance'})
+        self.assertEqual(page.context['offres'][0].titre, 'Ancienne offre GL')     # 100 %
+        page = self.client.get(reverse('offres:offre_list'), {'domaine': Domaine.RESEAUX})
+        self.assertEqual([o.titre for o in page.context['offres']], ['Supervision'])
+
+    def test_student_without_skills_is_invited_to_add_them(self):
+        autre = User.objects.create_user(username='ines', password='demo1234', role=User.Role.ETUDIANT)
+        self.client.force_login(autre)
+        page = self.client.get(reverse('offres:offre_detail', args=[self.django.pk]))
+        self.assertIsNone(page.context['offre'].match['score'])
+        self.assertContains(page, 'Compléter mon profil')
+
+    def test_offer_page_shows_the_match_and_similar_offers(self):
+        page = self.client.get(reverse('offres:offre_detail', args=[self.django.pk]))
+        self.assertContains(page, 'Votre correspondance')
+        self.assertContains(page, '67 % de correspondance')
+        self.assertContains(page, 'img/offres/genie_logiciel.jpg')
+        # Same field, still open, not the offer itself.
+        self.assertEqual([o.titre for o in page.context['similaires']], ['Microservices Java'])
+
+    def test_deadline_countdown(self):
+        Offre.objects.filter(pk=self.django.pk).update(date_limite=timezone.localdate() + timedelta(days=5))
+        page = self.client.get(reverse('offres:offre_detail', args=[self.django.pk]))
+        self.assertContains(page, 'Plus que 5 jours')
+        self.assertEqual(page.context['offre'].urgence, 'danger')

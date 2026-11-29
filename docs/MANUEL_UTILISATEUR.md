@@ -18,9 +18,14 @@ la couleur d'accent. L'identifiant ne peut pas être modifié.
    CV de base, téléphone, présentation. La barre de progression du tableau de bord indique
    ce qui manque.
 2. **Chercher des offres** (« Offres ») : recherche par mot-clé (titre, description,
-   compétences) et filtre Stage / PFE. Seules les offres validées sont visibles.
-3. **Postuler** : ouvrir une offre → « Postuler », joindre un CV et une lettre de motivation.
-   Une seule candidature par offre.
+   compétences, entreprise, ville), filtres Stage / PFE et domaine, tri par date, par
+   **meilleure correspondance** ou par date limite. Seules les offres validées sont visibles.
+   Chaque carte montre la photo du domaine, l'entreprise, la gratification, le temps restant
+   pour postuler et, si vos compétences sont renseignées dans votre profil, le **pourcentage de
+   correspondance** (vos compétences en commun sont cochées). « Nouveau » signale les offres de la semaine.
+3. **Postuler** : ouvrir une offre (projet, missions, profil recherché, conditions, fiche de
+   l'entreprise, votre correspondance et des offres similaires) → « Postuler », joindre un CV et une
+   lettre de motivation. Une seule candidature par offre, et plus de candidature après la date limite.
 4. **Suivre ses candidatures** (« Mes candidatures ») : statut En attente / Acceptée /
    Refusée ; une notification arrive à chaque changement.
 5. **Mon PFE** : le projet est créé automatiquement quand une candidature PFE est acceptée ;

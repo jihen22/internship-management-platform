@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% load static %}
+{% load static assets %}
 
 {% block title %}{% if form.instance.pk %}Modifier l'offre{% else %}Nouvelle offre{% endif %}{% endblock %}
 
@@ -297,5 +297,5 @@
 {{ entreprises_json|json_script:"wizard-entreprises" }}
 {{ competences_suggerees|json_script:"wizard-competences" }}
 {% if mon_entreprise %}{{ mon_entreprise.pk|json_script:"wizard-mon-entreprise" }}{% endif %}
-<script src="{% static 'js/offre_wizard.js' %}"></script>
+<script src="{% static_v 'js/offre_wizard.js' %}"></script>
 {% endblock %}

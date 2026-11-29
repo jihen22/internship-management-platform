@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
@@ -94,6 +96,32 @@ class Offre(models.Model):
     @property
     def lieu_affiche(self):
         return self.lieu or getattr(self.entreprise, 'ville', '')
+
+    @property
+    def image_couverture(self):
+        """Static path of the cover photo: one per field (see offres/static/img/offres/CREDITS.md)."""
+        return f"img/offres/{(self.domaine or 'generique').lower()}.jpg"
+
+    @property
+    def jours_restants(self):
+        """Days left to apply (0 on the last day), or None without a deadline."""
+        if self.date_limite is None:
+            return None
+        return (self.date_limite - timezone.localdate()).days
+
+    @property
+    def urgence(self):
+        """'danger' in the last week, 'warning' in the last two weeks, else ''."""
+        jours = self.jours_restants
+        if jours is None or jours < 0:
+            return ''
+        return 'danger' if jours <= 7 else 'warning' if jours <= 14 else ''
+
+    @property
+    def est_nouvelle(self):
+        """Published during the last 7 days."""
+        return (self.date_publication is not None
+                and timezone.now() - self.date_publication <= timedelta(days=7))
 
     @property
     def candidatures_closes(self):

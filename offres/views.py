@@ -1,3 +1,5 @@
+from urllib.parse import quote, urlencode
+
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
@@ -11,6 +13,9 @@ from accounts.models import Domaine, Entreprise, User
 from candidatures.models import Candidature
 from notifications.services import notify
 
+from accounts.models import ProfilEtudiant
+
+from .correspondance import correspondance, niveau
 from .forms import OffreForm
 from .models import Offre
 
@@ -19,19 +24,37 @@ from .models import Offre
 # Student: browse published offers
 # ---------------------------------------------------------------------------
 
+def competences_de(user):
+    profil = ProfilEtudiant.objects.filter(user=user).first()
+    return profil.competences_list if profil else []
+
+
+def annoter_correspondance(offres, competences):
+    """Attach ``match`` (shared / missing skills, score) and ``match_niveau`` to each offer."""
+    for offre in offres:
+        offre.match = correspondance(offre.liste_competences, competences)
+        offre.match_niveau = niveau(offre.match['score'])
+    return offres
+
+
 class OffreListView(RoleRequiredMixin, ListView):
-    """List published offers with search + type filter (students only)."""
+    """Published offers with search, filters and sort (students only)."""
 
     model = Offre
     template_name = 'offres/offre_list.html'
     context_object_name = 'offres'
     paginate_by = 9
     allowed_roles = (User.Role.ETUDIANT,)
+    TRIS = [('recent', 'Plus récentes'), ('correspondance', 'Meilleure correspondance'),
+            ('limite', 'Date limite proche')]
 
     def get_queryset(self):
         qs = Offre.objects.filter(status=Offre.Status.PUBLIEE).select_related('encadrant_pro', 'entreprise')
         q = self.request.GET.get('q', '').strip()
         type_ = self.request.GET.get('type', '').strip()
+        domaine = self.request.GET.get('domaine', '').strip()
+        if domaine in Domaine.values:
+            qs = qs.filter(domaine=domaine)
         if q:
             qs = qs.filter(
                 Q(titre__icontains=q)
@@ -42,13 +65,30 @@ class OffreListView(RoleRequiredMixin, ListView):
             )
         if type_ in Offre.Type.values:
             qs = qs.filter(type=type_)
-        return qs
+
+        # A few dozen published offers at most: matching and sorting in Python stays cheap.
+        offres = annoter_correspondance(list(qs.order_by('-date_publication', '-date_creation')),
+                                        competences_de(self.request.user))
+        tri = self.request.GET.get('tri')
+        if tri == 'correspondance':
+            offres.sort(key=lambda o: -(o.match['score'] if o.match['score'] is not None else -1))
+        elif tri == 'limite':
+            offres.sort(key=lambda o: (o.date_limite is None or o.candidatures_closes,
+                                       o.date_limite or timezone.localdate()))
+        return offres
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['q'] = self.request.GET.get('q', '')
         context['type_selected'] = self.request.GET.get('type', '')
+        context['domaine_selected'] = self.request.GET.get('domaine', '')
+        context['tri_selected'] = self.request.GET.get('tri', 'recent')
         context['types'] = Offre.Type.choices
+        context['domaines'] = Domaine.choices
+        context['tris'] = self.TRIS
+        context['a_des_competences'] = bool(competences_de(self.request.user))
+        filtres = {k: v for k, v in self.request.GET.items() if k != 'page' and v}
+        context['filtres_url'] = urlencode(filtres, quote_via=quote)
         return context
 
 
@@ -65,9 +105,17 @@ class OffreDetailView(RoleRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        offre = self.object
+        competences = competences_de(self.request.user)
+        annoter_correspondance([offre], competences)
+        context['a_des_competences'] = bool(competences)
         context['deja_postule'] = Candidature.objects.filter(
-            etudiant=self.request.user, offre=self.object
+            etudiant=self.request.user, offre=offre
         ).exists()
+        similaires = (Offre.objects.filter(status=Offre.Status.PUBLIEE, domaine=offre.domaine)
+                      .exclude(pk=offre.pk).select_related('entreprise').order_by('-date_publication'))
+        context['similaires'] = annoter_correspondance(
+            [o for o in similaires[:6] if not o.candidatures_closes][:3], competences)
         return context
 
 

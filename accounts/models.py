@@ -224,6 +224,11 @@ class Entreprise(models.Model):
     def localisation(self):
         return ', '.join(filter(None, [self.adresse, self.ville]))
 
+    @property
+    def teinte(self):
+        """A stable hue (0-359) drawn from the name: each company keeps its own colour."""
+        return sum(ord(c) * (i + 1) for i, c in enumerate(self.nom.lower())) % 360
+
     @classmethod
     def trouver(cls, nom):
         """The company called ``nom`` (case and surrounding spaces ignored), or None."""

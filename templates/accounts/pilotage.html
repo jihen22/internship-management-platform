@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% load static %}
+{% load static assets %}
 
 {% block title %}Tableau analytique — Administration{% endblock %}
 
@@ -259,5 +259,5 @@
 {% block extra_js %}
 {{ details|json_script:"viz-details" }}
 {{ candidatures_mois|json_script:"viz-mois" }}
-<script src="{% static 'js/pilotage.js' %}"></script>
+<script src="{% static_v 'js/pilotage.js' %}"></script>
 {% endblock %}
