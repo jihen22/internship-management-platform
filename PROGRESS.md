@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 35 done (2026-11-29).
+Audit date: 2026-11-28. Last update: item 36 done (2026-11-29).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 271 tests, OK** (0 failures, 0 errors).
+`python manage.py test` → **Ran 274 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
@@ -16,6 +16,7 @@ Method: I read the code only and changed nothing.
 | notifications | 10 |
 | candidatures | 3 |
 | offres | 19 |
+| crud (whole platform) | 3 in `crud/test_parcours.py` |
 
 ## Definition of done (CLAUDE.md)
 
@@ -31,18 +32,18 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **74 j** | 168 j | **44.0 %** |
-| Non-AI items | **74 j** | 107 j | **69.2 %** |
+| All items | **80 j** | 168 j | **47.6 %** |
+| Non-AI items | **80 j** | 107 j | **74.8 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 38 (4 j) = 74 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 36 (6 j) + 38 (4 j) = 80 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 19 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 20, 21, 22, 35, 38 |
-| PARTIAL | 1 | 36 |
+| DONE | 20 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 20, 21, 22, 35, 36, 38 |
+| PARTIAL | 0 | — |
 | NOT STARTED | 19 | 9, 11, 15, 17, 18, 23, 24–34, 37, 39 |
 | **Total** | **39** | |
 
@@ -85,7 +86,7 @@ PARTIAL items count for 0 j.
 | 33 | Log model versions | 3 | AI | NOT STARTED | No code. | Everything. |
 | 34 | Data quality / privacy for models | 4 | AI | NOT STARTED | No code. | Everything. |
 | 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | **DONE** | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html`, links in the sidebar and the admin dashboard. Tests: `accounts/test_pilotage.py` (14 tests: each figure on known data, empty platform, empty months, period filter, AI predictions shown when provided, admin only) | AI predictions come with the `ia` app (items 31, 35). |
-| 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | PARTIAL | 257 passing tests (last full run after item 22), with a workflow test (`candidatures/tests.py:34-81`) and role-access tests in every app. Query audit of 28 pages for the 5 roles with ~40 extra projects: every page now runs a fixed number of queries (4–20); two pages that grew with the data were fixed: « Projets à encadrer » 39 → 7 (`pfe/views.py:293`, last deliverable via a subquery) and « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`, finish rule on prefetched deliverables). Custom error pages `templates/404.html`, `templates/500.html` (next to the existing `403.html`) | **An integration test across the whole chain** (offer → application → PFE → deliverable → defense → grade) and query-count tests that lock these numbers in (skipped on request). |
+| 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | **DONE** | Integration test of the whole chain through the real pages and the 5 roles: `crud/test_parcours.py` (`ParcoursCompletTests`: offer → approval in the right field → search and application → acceptance → PFE created with the offer's field → suggested supervisor takes it → v1 corrected, v2 approved → « Terminer » → room and day of slots → planning → notices and defense file → both grades → « Soutenu », notifications and full status history checked). Query budgets: `QueryBudgetTests` (6 lists and the planning run the same number of queries for 3 or 12 projects / 2 or 10 defenses). Fixes from the audit: « Projets à encadrer » 39 → 7 queries (`pfe/views.py:293`), « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`); error pages `templates/404.html`, `500.html`. 274 tests pass | — |
 | 37 | Stable production URL | 5 | Web | NOT STARTED | `crud/settings.py` is in development mode only (DEBUG, no `ALLOWED_HOSTS`/static config for production). No deployment files. | Everything. |
 | 38 | Technical docs + user manual | 4 | Web | **DONE** | `docs/ARCHITECTURE.md` (stack, apps, roles and access control, data model diagram, PFE lifecycle diagram, business rules with their code location, notifications, AI extension points, development and migration rules), `docs/MANUEL_UTILISATEUR.md` (step-by-step use for each of the 5 roles + FAQ), both linked from `README.md` (install, demo data, accounts) and `CONTRIBUTING.md` | — (documentation task: the user-story criteria on models and tests don't apply; the content was checked against the code and URLs). |
 | 39 | Final acceptance testing | 5 | Web | NOT STARTED | No acceptance checklist or report. | Everything (comes last). |
@@ -326,3 +327,13 @@ What's left (outside item 38): update the docs when the AI items and documents (
 Files changed: `accounts/test_pilotage.py` (new).
 
 What's left (outside item 35): the AI predictions themselves.
+
+### Item 36: integration and performance tests (done 2026-11-29)
+
+- `crud/test_parcours.py` › `ParcoursCompletTests`: one internship from the offer to the defense grade, played through the real pages with the 5 roles (14 steps), checking states, notifications and the project's full status history (`EN_ATTENTE → EN_COURS → TERMINE → PLANIFIE → SOUTENU`).
+- `QueryBudgetTests`: « Projets à encadrer », « Mes étudiants », « Ma charge », « Livrables à valider », the analytics page, the admin dashboard and the defense planning must run the same number of queries whatever the number of rows. They lock in the fixes of the 28/11 audit.
+- Full suite: 274 tests, all passing.
+
+Files changed: `crud/test_parcours.py` (new).
+
+What's left (outside item 36): nothing.
