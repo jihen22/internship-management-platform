@@ -116,6 +116,15 @@ python manage.py seed_showcase
 Si le serveur tournait déjà, arrêtez-le (Ctrl+C) puis relancez-le, et rechargez
 la page avec Ctrl+F5 pour récupérer les nouveaux styles.
 
+Des branches sont parfois supprimées sur GitHub une fois leur travail intégré à
+`main`. Pour retirer aussi leurs copies de votre dépôt local :
+
+```bash
+git fetch --prune
+```
+
+Ne poussez pas à nouveau une branche supprimée : son contenu est déjà dans `main`.
+
 > Lancez toujours les commandes depuis le dossier du projet, avec l'environnement
 > virtuel activé. L'erreur `no such table` signifie que la base n'est pas migrée :
 > lancez `python manage.py migrate`.
