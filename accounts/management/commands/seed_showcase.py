@@ -78,16 +78,18 @@ LIVRABLES = (
      "Maquettes conformes au cahier des charges.", "Maquettes des écrans principaux."),
     ("sami", "Rapport d'avancement - v1", Livrable.Status.A_CORRIGER,
      "Détailler la partie tests et corriger les diagrammes.", "Point d'avancement à mi-parcours."),
-    ("sami", "Documentation technique", Livrable.Status.DEPOSE,
-     "", "Première version de la documentation technique."),
+    ("sami", "Documentation technique", Livrable.Status.VALIDE,
+     "Documentation complète.", "Documentation technique du projet."),
     ("ines", "Rapport de cadrage", Livrable.Status.DEPOSE,
      "", "Version préliminaire en attente d'un encadrant."),
     ("yassine", "Rapport final", Livrable.Status.VALIDE,
      "Rapport complet, soutenance autorisée.", "Rapport final du projet."),
     ("yassine", "Présentation de soutenance", Livrable.Status.VALIDE,
      "Support clair et bien structuré.", "Support de présentation pour la soutenance."),
-    ("jihen", "Rapport de cadrage", Livrable.Status.DEPOSE,
-     "", "Cadrage du projet et objectifs du modèle."),
+    ("jihen", "Rapport de cadrage", Livrable.Status.VALIDE,
+     "Objectifs clairs.", "Cadrage du projet et objectifs du modèle."),
+    ("nour", "Rapport final", Livrable.Status.VALIDE,
+     "Rapport validé, prêt pour la soutenance.", "Rapport final du projet."),
 )
 
 
@@ -151,7 +153,10 @@ class Command(BaseCommand):
                                       Domaine.GENIE_LOGICIEL)
         encadrant_pro = ensure_user("encadrant_pro", User.Role.ENCADRANT_PRO, "Karim",
                                     "Trabelsi", "encadrant.pro@example.com")
-        ensure_user("admin", User.Role.ADMIN, "Nadia", "Gharbi", "admin@example.com")
+        admin = ensure_user("admin", User.Role.ADMIN, "Nadia", "Gharbi", "admin@example.com")
+        # Needs the Django admin to create accounts and set fields / capacities.
+        admin.is_staff = admin.is_superuser = True
+        admin.save(update_fields=["is_staff", "is_superuser"])
         jury = ensure_user("jury", User.Role.JURY, "Hatem", "Jaziri", "jury@example.com")
         jury2 = ensure_user("jury2", User.Role.JURY, "Sonia", "Khelifi",
                             "sonia.khelifi@example.com")
@@ -228,11 +233,12 @@ class Command(BaseCommand):
                 ProjetPFE.Status.SOUTENU,
             ),
             (
-                "nour", etudiant4, None, None,
+                "nour", etudiant4, encadrant_acad, None,
                 "Détection des doublons dans les candidatures",
                 "Nettoyage et déduplication des candidatures reçues, avec un tableau de bord "
                 "de suivi des doublons signalés.",
-                ProjetPFE.Status.EN_ATTENTE,
+                # Finished by Leila: the admin can plan its defense with the demo data.
+                ProjetPFE.Status.TERMINE,
             ),
         ):
             projets[key], _ = ProjetPFE.objects.update_or_create(
@@ -332,14 +338,16 @@ class Command(BaseCommand):
         if "sami" in projets:
             soutenances["sami"], _ = Soutenance.objects.update_or_create(
                 projet=projets["sami"],
-                defaults={"creneau": creneau(at(2026, 11, 1, 9)), "salle": salles["Amphi A"], "remarques": ""},
+                defaults={"creneau": creneau(timezone.make_aware(datetime(jour.year, jour.month, jour.day, 9))),
+                          "salle": salles["Amphi A"], "remarques": ""},
             )
             soutenances["sami"].jury.set([jury, jury2])
 
         if "jihen" in projets:
             soutenances["jihen"], _ = Soutenance.objects.update_or_create(
                 projet=projets["jihen"],
-                defaults={"creneau": creneau(at(2026, 11, 4, 14)), "salle": salles["Salle B12"], "remarques": ""},
+                defaults={"creneau": creneau(timezone.make_aware(datetime(jour.year, jour.month, jour.day, 14))),
+                          "salle": salles["Salle B12"], "remarques": ""},
             )
             soutenances["jihen"].jury.set([jury2])
 

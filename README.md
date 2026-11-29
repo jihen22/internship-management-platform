@@ -38,10 +38,13 @@ python manage.py seed_showcase      # projets PFE, livrables, soutenances, notes
 `seed_showcase` est **idempotente** : vous pouvez la relancer sans créer de
 doublons. Elle ajoute notamment :
 
-- 5 projets PFE (dont 2 en attente d'un encadrant académique)
-- 8 livrables avec un fichier PDF téléchargeable
-- 3 soutenances (une déjà notée 16,75/20) et le planning des deux autres
+- des projets PFE à chaque étape : un en attente d'encadrant (Ines), un « Terminé » prêt à être
+  planifié en soutenance (Nour), un avec soutenance planifiée (Sami), un soutenu (Yassine)
+- des livrables avec un fichier PDF téléchargeable
+- 4 salles et une session de 6 créneaux dans deux semaines, où sont planifiées les soutenances à venir
+- une soutenance déjà notée (16,75/20)
 - 1 étudiant sans projet, disponible dans le formulaire « Créer un projet »
+- le compte `admin` est superutilisateur, pour l'administration Django (`/admin/`)
 
 Les fichiers des livrables proviennent de `rapportpfe.pdf` à la racine du projet
 s'il existe (fichier personnel, non versionné), sinon du PDF neutre

@@ -363,3 +363,13 @@ What's left (outside item 17): the company's approval of the agreement (item 18)
 Files changed: `documents/models.py`, `documents/migrations/0002_validation_entreprise.py`, `documents/services.py`, `documents/views.py`, `documents/urls.py`, `documents/tests.py`, `templates/documents/convention.html`, `templates/documents/liste.html`, `templates/documents/mes_conventions.html` (new), `templates/partials/_sidebar.html`, `accounts/views.py`, `templates/accounts/dashboards/encadrant_pro.html`, `docs/`.
 
 What's left (outside item 18): nothing.
+
+### Fixes after review (2026-11-29)
+
+- **Profile**: removed the « Aperçu en direct » preview block from « Mon profil » (`templates/accounts/preferences.html`).
+- **Django admin**: the demo `admin` account (Nadia) was staff without permissions (« Vous n'avez pas la permission… »); it is now a superuser in `create_demo_users` and `seed_showcase`.
+- **Dark mode**: table header rows (`.table-light`) and light panels (`.bg-light`) stayed white with light text; they now follow the dark theme everywhere (`accounts/static/css/theme.css`), checked in the browser (header contrast 10:1 in dark, light mode unchanged).
+- **Demo data** (`seed_showcase`): Nour's project is now « Terminé » (supervised by Leila, approved final report) so the admin can plan a defense; the planned defenses moved into the upcoming session (they were dated in the past, so « Soutenances à venir » showed 0); deliverables of planned projects are approved, as the lifecycle rules require. README updated.
+
+Run `python manage.py seed_demo` then `python manage.py seed_showcase` again to apply the demo data fixes.
+

@@ -39,8 +39,10 @@ DEMO_USERS = [
         'first_name': 'Nadia',
         'last_name': 'Gharbi',
         'email': 'admin@example.com',
-        # is_staff lets this account also reach the Django admin site.
+        # The platform admin manages accounts (supervisors, jury, field, capacity)
+        # in the Django admin: staff alone shows "no permission", so superuser too.
         'is_staff': True,
+        'is_superuser': True,
     },
     {
         'username': 'jury',

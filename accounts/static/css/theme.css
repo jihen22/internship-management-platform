@@ -1305,3 +1305,23 @@ a.dash-row:hover { background: var(--bs-tertiary-bg); }
   .app-content { padding: 0 !important; }
   .card { border: 0 !important; box-shadow: none !important; }
 }
+
+/* Dark mode: Bootstrap's .table-light header rows and .bg-light panels stay white,
+   which made light text unreadable (table headers, expandable form rows). */
+[data-bs-theme="dark"] .table-light {
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-bg: var(--bs-tertiary-bg);
+  --bs-table-border-color: var(--bs-border-color);
+  --bs-table-striped-bg: var(--bs-secondary-bg);
+  --bs-table-striped-color: var(--bs-body-color);
+  --bs-table-hover-bg: var(--bs-secondary-bg);
+  --bs-table-hover-color: var(--bs-body-color);
+  --bs-table-active-bg: var(--bs-secondary-bg);
+  --bs-table-active-color: var(--bs-body-color);
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+}
+[data-bs-theme="dark"] .bg-light:not(.text-bg-light) {
+  background-color: var(--bs-tertiary-bg) !important;
+  color: var(--bs-body-color);
+}
