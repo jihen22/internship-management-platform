@@ -9,7 +9,7 @@ from accounts.models import User
 from pfe.models import ProjetPFE
 
 from .conflits import conflits_pour
-from .models import Creneau, NoteSoutenance, Salle, Soutenance
+from .models import Creneau, NoteSoutenance, Salle, Soutenance, est_un_dimanche
 
 
 class SoutenanceForm(BootstrapFormMixin, forms.ModelForm):
@@ -35,7 +35,8 @@ class SoutenanceForm(BootstrapFormMixin, forms.ModelForm):
             self._limiter_projets()
 
         # Item 19: upcoming slots and available rooms only (plus the current ones when editing).
-        creneaux = Q(debut__gte=timezone.now())
+        # Sunday slots are never offered (week_day 1 = Sunday, in the local time zone).
+        creneaux = Q(debut__gte=timezone.now()) & ~Q(debut__week_day=1)
         salles = Q(active=True)
         if self.instance.pk:
             creneaux |= Q(pk=self.instance.creneau_id)
@@ -125,6 +126,12 @@ class JourneeCreneauxForm(BootstrapFormMixin, forms.Form):
     heure_fin = forms.TimeField(label='À', initial='17:00', widget=forms.TimeInput(attrs={'type': 'time'}))
     duree = forms.IntegerField(label='Durée (min)', initial=60, min_value=15, max_value=240)
     pause = forms.IntegerField(label='Pause entre deux (min)', initial=0, min_value=0, max_value=120)
+
+    def clean_jour(self):
+        jour = self.cleaned_data['jour']
+        if est_un_dimanche(jour):
+            raise forms.ValidationError("Pas de soutenance le dimanche : choisissez un autre jour.")
+        return jour
 
     def clean(self):
         cleaned = super().clean()

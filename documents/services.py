@@ -50,6 +50,9 @@ def raison_impossible(projet, type_):
     if type_ == T.CONVENTION:
         if projet.offre_id is None:
             return "Projet sans offre d'entreprise : pas de convention de stage."
+        if not projet.offre.entreprise:
+            return ("L'encadrant professionnel n'a pas encore renseigné son entreprise "
+                    "dans son profil : impossible d'établir la convention.")
         return None
     if projet.status != ProjetPFE.Status.SOUTENU:
         return "Disponible quand le projet est « Soutenu »."

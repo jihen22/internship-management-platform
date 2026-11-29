@@ -86,6 +86,23 @@ class FiguresTests(PilotageTestCase):
         self.assertEqual([l['valeur'] for l in lignes], [0, 0, 0, 0, 0, 3])
         self.assertEqual(lignes[-1]['pourcentage'], 100)
 
+    def test_each_month_is_split_by_status(self):
+        dernier = analytique.candidatures_par_mois(3)[-1]
+        self.assertEqual({d['code']: d['valeur'] for d in dernier['details']},
+                         {'EN_ATTENTE': 1, 'ACCEPTEE': 1, 'REFUSEE': 1})
+        self.assertEqual(dernier['code'], f"{timezone.localdate():%Y-%m}")
+
+    def test_details_behind_the_charts_match_their_bars(self):
+        details = analytique.details_interactifs()
+        pipeline = {l['code']: l['valeur'] for l in analytique.pipeline_pfe()}
+        for code, valeur in pipeline.items():
+            with self.subTest(statut=code):
+                self.assertEqual(sum(1 for p in details['projets'] if p['statut'] == code), valeur)
+        par_domaine = {l['code']: l['valeur'] for l in analytique.projets_par_domaine()}
+        self.assertEqual(sum(1 for p in details['projets'] if p['domaine'] == ''), par_domaine[''])
+        self.assertEqual([(s['valeur'], s['tranche']) for s in details['soutenances']], [('15,00/20', '14')])
+        self.assertIn('sans encadrant', {p['sous_titre'].split(' · ')[-1] for p in details['projets']})
+
     def test_old_applications_fall_in_their_month(self):
         ancienne = Candidature.objects.first()
         il_y_a_deux_mois = (timezone.localdate().replace(day=15) - timedelta(days=60))
@@ -132,6 +149,11 @@ class PageTests(PilotageTestCase):
         for texte in ('Tableau analytique', 'Candidatures par mois', 'Projets PFE par étape',
                       'Charge des encadrants académiques', 'Voir les données', 'Bientôt disponibles'):
             self.assertContains(response, texte)
+        # Interactive charts: clickable bars, their data and the script.
+        self.assertContains(response, 'class="viz-barlist-row viz-cible"')
+        self.assertContains(response, 'id="viz-details"')
+        self.assertContains(response, 'id="viz-mois"')
+        self.assertContains(response, 'js/pilotage.js')
 
     def test_period_filter(self):
         response = self.client.get(reverse('accounts:pilotage'), {'mois': 12})

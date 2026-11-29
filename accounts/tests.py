@@ -243,7 +243,7 @@ class StudentProfileModelTests(TestCase):
         )
         profil = etudiant.profil_etudiant
         profil.filiere = 'Génie logiciel'
-        profil.niveau = 'Master 2'
+        profil.niveau = '3e année cycle ingénieur'
         profil.competences = 'Python, Django'
         profil.telephone = '+216 20 000 000'
         profil.bio = 'Présentation.'
@@ -278,7 +278,7 @@ class StudentProfileViewTests(TestCase):
         self.assertEqual(self.client.get(reverse('accounts:profil_etudiant')).status_code, 200)
         response = self.client.post(reverse('accounts:profil_etudiant'), {
             'filiere': 'Génie logiciel',
-            'niveau': 'Master 2',
+            'niveau': '3e année cycle ingénieur',
             'competences': 'Python, Django',
             'telephone': '+216 20 000 000',
             'bio': 'Présentation.',
@@ -288,6 +288,29 @@ class StudentProfileViewTests(TestCase):
         profil.refresh_from_db()
         self.assertEqual(profil.filiere, 'Génie logiciel')
         self.assertEqual(profil.completion, 83)  # 5 fields out of 6 (cv_base empty)
+
+    def test_level_is_a_year_of_the_engineering_cycle(self):
+        self.client.force_login(self.etudiant)
+        page = self.client.get(reverse('accounts:profil_etudiant'))
+        self.assertContains(page, '3e année cycle ingénieur')
+        self.assertNotContains(page, 'Master')
+        response = self.client.post(reverse('accounts:profil_etudiant'), {'filiere': 'GL', 'niveau': 'Master 2'})
+        self.assertIn('niveau', response.context['form'].errors)
+
+    def test_old_levels_are_converted_to_the_engineering_cycle(self):
+        from importlib import import_module
+        convertir = import_module('accounts.migrations.0009_niveau_cycle_ingenieur').vers_cycle_ingenieur
+        attendus = {
+            'Licence 3': '1re année cycle ingénieur',
+            'Master 1': '2e année cycle ingénieur',
+            'Master 2': '3e année cycle ingénieur',
+            'Ingénieur 3': '3e année cycle ingénieur',
+            '2e année cycle ingénieur': '2e année cycle ingénieur',
+            '': '',
+        }
+        for ancien, nouveau in attendus.items():
+            with self.subTest(ancien=ancien):
+                self.assertEqual(convertir(ancien), nouveau)
 
 
 class StudentDashboardTests(TestCase):

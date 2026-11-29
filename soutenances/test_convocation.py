@@ -32,7 +32,7 @@ class ConvocationBaseTestCase(TestCase):
         cls.projet = ProjetPFE.objects.create(
             etudiant=cls.etudiant, encadrant_acad=cls.acad, sujet='Plateforme de stages',
             status=ProjetPFE.Status.PLANIFIE)
-        jour = timezone.localdate() + timedelta(days=5)
+        jour = fabriques.jour_ouvre(5)
         debut = timezone.make_aware(datetime(jour.year, jour.month, jour.day, 9))
         cls.soutenance = Soutenance.objects.create(
             projet=cls.projet, creneau=fabriques.creneau(debut, minutes=45),

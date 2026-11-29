@@ -25,8 +25,15 @@ class Salle(models.Model):
         return self.nom
 
 
+def est_un_dimanche(moment):
+    """True when ``moment`` (aware datetime or date) falls on a Sunday, local time."""
+    if hasattr(moment, 'hour') and timezone.is_aware(moment):
+        moment = timezone.localtime(moment)
+    return moment.weekday() == 6
+
+
 class Creneau(models.Model):
-    """A time slot of a defense session (item 19)."""
+    """A time slot of a defense session (item 19). No defense takes place on Sunday."""
 
     debut = models.DateTimeField('Début')
     fin = models.DateTimeField('Fin')
@@ -48,6 +55,8 @@ class Creneau(models.Model):
     def clean(self):
         if self.debut and self.fin and self.fin <= self.debut:
             raise ValidationError({'fin': 'La fin du créneau doit être après son début.'})
+        if self.debut and est_un_dimanche(self.debut):
+            raise ValidationError({'debut': "Pas de soutenance le dimanche : choisissez un autre jour."})
 
     @property
     def duree_minutes(self):

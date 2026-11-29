@@ -75,7 +75,8 @@ def _soutenance_detaillee(pk):
     return get_object_or_404(
         Soutenance.objects.select_related(
             'projet', 'projet__etudiant', 'projet__encadrant_acad', 'projet__offre',
-            'projet__offre__encadrant_pro', 'creneau', 'salle',
+            'projet__offre__encadrant_pro', 'projet__offre__encadrant_pro__profil_encadrant_pro',
+            'creneau', 'salle',
         ).prefetch_related('jury'),
         pk=pk,
     )

@@ -1,22 +1,22 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: `generate_data` fixes (2026-11-29).
+Audit date: 2026-11-28. Last update: fixes after the 2026-11-29 review (Sunday, levels, host company, interactive charts).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 320 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
+`python manage.py test` → **Ran 331 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
-| accounts | 67 (47 in `tests.py` + 14 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
+| accounts | 71 (49 in `tests.py` + 16 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
 | pfe | 113 (30 in `tests.py` + 27 in `test_workflow.py` + 11 in `test_charge.py` + 19 in `test_suggestion.py` + 16 in `test_versions.py` + 10 in `test_suivi.py`) |
-| soutenances | 75 (17 in `tests.py` + 21 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
+| soutenances | 79 (17 in `tests.py` + 25 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
 | notifications | 10 |
 | candidatures | 3 |
 | offres | 23 |
-| documents | 26 |
+| documents | 29 |
 | crud (whole platform) | 3 in `crud/test_parcours.py` |
 
 ## Definition of done (CLAUDE.md)
@@ -392,3 +392,12 @@ Cyrine's `generate_data` command (merged from `feat/generate-fake-data`) created
 - Checked by running it twice on a copy of the real database: no duplicates and no conflicts. 320 tests pass.
 
 Files changed: `accounts/management/commands/generate_data.py`, `accounts/test_generate_data.py`.
+
+### Fixes after review: Sunday, levels, host company, charts (2026-11-29)
+
+- **No defense on Sunday**: a Sunday slot or day is refused (model, « Salles et créneaux » forms), Sunday slots are never offered when planning, and migration `soutenances/0003_sans_dimanche` deletes the empty Sunday slots (slots that already hold a defense are kept). The demo seed and the test helpers skip Sundays.
+- **Student level = year of the engineering cycle**: « 1re / 2e / 3e année cycle ingénieur », chosen from a list (no more Licence / Master). Migration `accounts/0009_niveau_cycle_ingenieur` converts existing levels (Licence → 1re, Master 1 → 2e, others → 3e; a student with a PFE project → 3e). Seeds and `generate_data` use the new levels.
+- **Host company**: the demo company supervisor (Karim) now has a company profile (« NovaSoft Solutions », fictional), so agreements show the host organisation; an agreement can no longer be issued while the company is unknown. The defense notice and the jury's defense file show « Organisme d'accueil / encadrant pro » with the company name. Agreements issued before keep their frozen content: click « Régénérer » to refresh them.
+- **Interactive analytics** (item 35): every bar shows a tooltip (value, share of the total, a month's split by status); clicking a bar fades the others and lists what it counts (projects of a stage or field, published offers of a field, defenses of a grade band, a month's accepted / pending / refused); Escape or a second click closes it. Keyboard accessible, bars grow in on load (not with reduced motion). Checked in the browser on desktop and mobile.
+
+Files changed: `soutenances/models.py`, `soutenances/forms.py`, `soutenances/views.py`, `soutenances/fabriques.py`, `soutenances/migrations/0003_sans_dimanche.py` (new), `accounts/models.py`, `accounts/migrations/0009_niveau_cycle_ingenieur.py` (new), `accounts/analytique.py`, `accounts/views.py`, `accounts/static/js/pilotage.js` (new), `documents/services.py`, `templates/accounts/pilotage.html`, `templates/partials/_bar_list.html`, `templates/partials/_viz_detail.html` (new), `templates/soutenances/convocation.html`, `templates/soutenances/dossier.html`, seed commands, tests, `docs/MANUEL_UTILISATEUR.md`.

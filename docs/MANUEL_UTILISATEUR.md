@@ -14,7 +14,7 @@ la couleur d'accent. L'identifiant ne peut pas être modifié.
 
 **Créer son compte** : page d'accueil → « Créer un compte », puis se connecter.
 
-1. **Compléter son profil étudiant** (« Mon profil étudiant ») : filière, niveau, compétences,
+1. **Compléter son profil étudiant** (« Mon profil étudiant ») : filière, niveau (année du cycle ingénieur), compétences,
    CV de base, téléphone, présentation. La barre de progression du tableau de bord indique
    ce qui manque.
 2. **Chercher des offres** (« Offres ») : recherche par mot-clé (titre, description,
@@ -85,7 +85,8 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
 
 1. **Salles et créneaux** : ajouter les salles (nom, bâtiment, places), les désactiver ;
    ajouter un créneau ou **générer les créneaux d'une journée** (de… à…, durée, pause).
-   Un créneau inutilisé peut être supprimé.
+   Un créneau inutilisé peut être supprimé. Aucune soutenance n'a lieu le **dimanche** :
+   un créneau ou une journée un dimanche est refusé.
 2. **Planifier une soutenance** : choisir un projet **terminé**, un créneau à venir, une salle
    disponible et les membres du jury. L'étudiant et le jury sont notifiés.
 3. **Conflits** : si une salle ou un membre du jury est déjà occupé sur un créneau qui se
@@ -97,8 +98,11 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
    complète avec les moyennes, les convocations et le bouton « Modifier ».
 5. **Tableau analytique** : chiffres clés, candidatures par mois (3, 6 ou 12 mois), projets
    par étape et par domaine, offres par domaine, répartition des moyennes, charge des
-   encadrants. Chaque graphique a un tableau « Voir les données ». Les indicateurs prédictifs
-   arriveront avec le module d'IA.
+   encadrants. Les graphiques sont **interactifs** : survolez une barre pour voir sa valeur et sa
+   part du total ; cliquez dessus pour voir le détail (les projets, offres ou soutenances qu'elle
+   compte, ou la répartition acceptées / en attente / refusées d'un mois) ; recliquez ou appuyez
+   sur Échap pour revenir. Chaque graphique a aussi un tableau « Voir les données ». Les
+   indicateurs prédictifs arriveront avec le module d'IA.
 6. **Documents** : une ligne par projet avec la **convention de stage** (projets issus d'une offre),
    l'**attestation** et le **procès-verbal** (projets « Soutenus »). « Générer » crée le document
    (référence unique) et prévient l'étudiant, l'encadrant académique et, pour la convention,

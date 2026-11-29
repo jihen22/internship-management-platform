@@ -63,6 +63,28 @@ class RulesTests(DocumentBaseTestCase):
         with self.assertRaises(GenerationImpossible):
             generer(self.projet_autonome, T.CONVENTION, self.admin)
 
+    def test_agreement_needs_the_host_company(self):
+        ProfilEncadrantPro.objects.filter(user=self.pro).update(entreprise='')
+        projet = ProjetPFE.objects.get(pk=self.projet.pk)
+        with self.assertRaises(GenerationImpossible):
+            generer(projet, T.CONVENTION, self.admin)
+
+    def test_agreement_shows_the_host_company(self):
+        doc, _ = generer(self.projet, T.CONVENTION, self.admin)
+        self.assertEqual((doc.donnees['entreprise'], doc.donnees['encadrant_pro']), ('Vermeg', 'Karim Trabelsi'))
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse('documents:voir', args=[doc.pk])), 'Vermeg')
+
+    def test_defense_notice_and_file_name_the_host_company(self):
+        soutenance = self.soutenir()
+        self.client.force_login(self.admin)
+        for nom in ('soutenances:convocation', 'soutenances:dossier'):
+            with self.subTest(page=nom):
+                page = self.client.get(reverse(nom, args=[soutenance.pk]))
+                self.assertContains(page, "Organisme d'accueil")
+                self.assertContains(page, 'Vermeg')
+                self.assertContains(page, 'Karim Trabelsi')
+
     def test_certificate_and_minutes_need_a_defended_project(self):
         for type_ in (T.ATTESTATION, T.PV):
             with self.subTest(type=type_), self.assertRaises(GenerationImpossible):

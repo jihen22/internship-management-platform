@@ -29,7 +29,7 @@ class ConflitBaseTestCase(TestCase):
             User.objects.create_user(username=f'etu{i}', password='demo1234', role=User.Role.ETUDIANT)
             for i in range(4)
         ]
-        cls.jour = timezone.localdate() + timedelta(days=10)
+        cls.jour = fabriques.jour_ouvre(10)
         cls.amphi = fabriques.salle('Amphi A')
         cls.b12 = fabriques.salle('Salle B12')
 

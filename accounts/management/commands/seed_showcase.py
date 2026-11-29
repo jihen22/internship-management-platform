@@ -20,12 +20,22 @@ from django.core.files.base import File
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from accounts.models import Domaine, ProfilEtudiant, User
+from accounts.models import Domaine, ProfilEncadrantPro, ProfilEtudiant, User
 from offres.models import Offre
 from pfe.models import Livrable, ProjetPFE
 from soutenances.models import Creneau, NoteSoutenance, Salle, Soutenance
 
 PASSWORD = "demo1234"
+DEMO_COMPANY = {
+    "entreprise": "NovaSoft Solutions",
+    "poste": "Lead Developer",
+    "secteur": "Édition de logiciels",
+    "ville": "Tunis",
+    "telephone": "+216 71 000 000",
+    "presentation": "Éditeur de solutions web et mobiles pour les entreprises et les établissements "
+                    "d'enseignement (entreprise fictive des données de démonstration).",
+}
+
 PFE_OFFER_TITLE = "PFE — Plateforme de gestion des stages et PFE (Django)"
 LOCAL_REPORT = Path(settings.BASE_DIR) / "rapportpfe.pdf"
 FALLBACK_REPORT = Path(settings.BASE_DIR) / "fixtures" / "demo_report.pdf"
@@ -153,6 +163,13 @@ class Command(BaseCommand):
                                       Domaine.GENIE_LOGICIEL)
         encadrant_pro = ensure_user("encadrant_pro", User.Role.ENCADRANT_PRO, "Karim",
                                     "Trabelsi", "encadrant.pro@example.com")
+        # The host company: printed on the agreement, the defense notice and the offers.
+        profil_pro, _ = ProfilEncadrantPro.objects.get_or_create(
+            user=encadrant_pro, defaults={"entreprise": DEMO_COMPANY["entreprise"], "poste": DEMO_COMPANY["poste"]})
+        for champ, valeur in DEMO_COMPANY.items():
+            if not getattr(profil_pro, champ):
+                setattr(profil_pro, champ, valeur)
+        profil_pro.save()
         admin = ensure_user("admin", User.Role.ADMIN, "Nadia", "Gharbi", "admin@example.com")
         # Needs the Django admin to create accounts and set fields / capacities.
         admin.is_staff = admin.is_superuser = True
@@ -162,10 +179,10 @@ class Command(BaseCommand):
                             "sonia.khelifi@example.com")
 
         for user, filiere, niveau, competences in (
-            (etudiant2, "Développement mobile", "Master 2", "Dart, Flutter, Firebase"),
-            (etudiant3, "Sécurité informatique", "Master 2", "Linux, Réseaux, Python"),
-            (etudiant4, "Génie logiciel", "Master 2", "Python, Django, SQL"),
-            (etudiant5, "Data science", "Master 2", "Python, pandas, scikit-learn"),
+            (etudiant2, "Développement mobile", "3e année cycle ingénieur", "Dart, Flutter, Firebase"),
+            (etudiant3, "Sécurité informatique", "3e année cycle ingénieur", "Linux, Réseaux, Python"),
+            (etudiant4, "Génie logiciel", "3e année cycle ingénieur", "Python, Django, SQL"),
+            (etudiant5, "Data science", "3e année cycle ingénieur", "Python, pandas, scikit-learn"),
         ):
             ProfilEtudiant.objects.update_or_create(
                 user=user,
@@ -312,11 +329,14 @@ class Command(BaseCommand):
         # next day that already has slots; only create a new day (in two weeks) when there
         # is none, so running the command on different days doesn't add a session each time.
         demain = timezone.make_aware(datetime.combine(timezone.localdate() + timedelta(days=1), datetime.min.time()))
-        prochain = Creneau.objects.filter(debut__gte=demain).order_by("debut").first()
+        prochain = (Creneau.objects.filter(debut__gte=demain).exclude(debut__week_day=1)
+                    .order_by("debut").first())
         if prochain is not None:
             jour = timezone.localtime(prochain.debut).date()
         else:
             jour = timezone.localdate() + timedelta(days=14)
+            if jour.weekday() == 6:  # no defense on Sunday
+                jour += timedelta(days=1)
         for heure in (9, 10, 11, 14, 15, 16):
             creneau(timezone.make_aware(datetime(jour.year, jour.month, jour.day, heure)))
 

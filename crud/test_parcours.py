@@ -122,7 +122,7 @@ class ParcoursCompletTests(TestCase):
         self.en_tant_que(self.admin)
         url = reverse('soutenances:ressources')
         self.client.post(url, {'action': 'salle', 'salle-nom': 'Amphi A', 'salle-capacite': 80})
-        jour = timezone.localdate() + timedelta(days=7)
+        jour = fabriques.jour_ouvre(7)
         self.client.post(url, {'action': 'journee', 'journee-jour': jour.isoformat(),
                                'journee-heure_debut': '09:00', 'journee-heure_fin': '11:00',
                                'journee-duree': 60, 'journee-pause': 0})

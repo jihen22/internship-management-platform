@@ -71,7 +71,8 @@ FILIERES = {
                             'Python', 'Docker'],
     'Systèmes Embarqués': ['C', 'C++', 'Arduino', 'STM32', 'IoT', 'MQTT', 'Python'],
 }
-NIVEAUX = ['Licence 3', 'Master 1', 'Master 2', 'Ingénieur 3']
+# Tek-Up engineering cycle: mostly final-year students (PFE), some 2nd year (internships).
+NIVEAUX = ['2e année cycle ingénieur', '3e année cycle ingénieur', '3e année cycle ingénieur']
 
 ENTREPRISES = [
     ('Vermeg', 'Édition de logiciels', 'Tunis'),

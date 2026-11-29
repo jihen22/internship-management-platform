@@ -30,7 +30,7 @@ class PlanningBaseTestCase(TestCase):
         cls.acad = User.objects.create_user(username='acad', password='demo1234', role=User.Role.ENCADRANT_ACAD)
         cls.projet = ProjetPFE.objects.create(
             etudiant=cls.etudiant, encadrant_acad=cls.acad, sujet='Plateforme', status=ProjetPFE.Status.TERMINE)
-        cls.jour = timezone.localdate() + timedelta(days=10)
+        cls.jour = fabriques.jour_ouvre(10)
 
     def setUp(self):
         self.client.force_login(self.admin)
@@ -61,6 +61,51 @@ class ModelTests(PlanningBaseTestCase):
         for obj in (s.creneau, s.salle):
             with self.subTest(obj=obj), self.assertRaises(Exception), transaction.atomic():
                 obj.delete()
+
+
+class SundayTests(PlanningBaseTestCase):
+    """No defense takes place on Sunday."""
+
+    def setUp(self):
+        super().setUp()
+        self.dimanche = self.jour + timedelta(days=(6 - self.jour.weekday()) % 7)
+        self.assertEqual(self.dimanche.weekday(), 6)
+
+    def test_a_sunday_slot_is_refused(self):
+        debut = local(self.dimanche, 10)
+        with self.assertRaises(ValidationError):
+            Creneau(debut=debut, fin=debut + timedelta(hours=1)).full_clean()
+        response = self.client.post(reverse('soutenances:ressources'), {
+            'action': 'creneau',
+            'creneau-debut': f'{self.dimanche.isoformat()}T10:00', 'creneau-fin': f'{self.dimanche.isoformat()}T11:00'})
+        self.assertIn('debut', response.context['creneau_form'].errors)
+        self.assertFalse(Creneau.objects.exists())
+
+    def test_a_sunday_cannot_be_generated(self):
+        form = JourneeCreneauxForm({'jour': self.dimanche.isoformat(), 'heure_debut': '09:00',
+                                    'heure_fin': '12:00', 'duree': 60, 'pause': 0})
+        self.assertIn('jour', form.errors)
+
+    def test_planning_form_does_not_offer_sunday_slots(self):
+        dimanche = Creneau.objects.create(debut=local(self.dimanche, 10), fin=local(self.dimanche, 11))
+        lundi = fabriques.creneau(local(self.dimanche + timedelta(days=1), 10))
+        from .forms import SoutenanceForm
+        creneaux = list(SoutenanceForm().fields['creneau'].queryset)
+        self.assertIn(lundi, creneaux)
+        self.assertNotIn(dimanche, creneaux)
+
+    def test_migration_removes_empty_sunday_slots_only(self):
+        from importlib import import_module
+
+        from django.apps import apps
+        migration = import_module('soutenances.migrations.0003_sans_dimanche')
+        vide = Creneau.objects.create(debut=local(self.dimanche, 10), fin=local(self.dimanche, 11))
+        occupe = Creneau.objects.create(debut=local(self.dimanche, 14), fin=local(self.dimanche, 15))
+        Soutenance.objects.create(projet=self.projet, creneau=occupe, salle=fabriques.salle())
+        lundi = fabriques.creneau(local(self.dimanche + timedelta(days=1), 10))
+        migration.supprimer_creneaux_du_dimanche(apps, None)
+        self.assertEqual(set(Creneau.objects.all()), {occupe, lundi})
+        self.assertNotIn(vide.pk, Creneau.objects.values_list('pk', flat=True))
 
 
 class DayGenerationTests(PlanningBaseTestCase):

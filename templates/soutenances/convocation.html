@@ -65,8 +65,8 @@
         {% if soutenance.projet.encadrant_acad %}{{ soutenance.projet.encadrant_acad.get_full_name|default:soutenance.projet.encadrant_acad.username }}{% else %}—{% endif %}
       </dd>
       {% if soutenance.projet.offre %}
-        <dt class="col-sm-4">Entreprise / encadrant pro</dt>
-        <dd class="col-sm-8">{{ soutenance.projet.offre.encadrant_pro.get_full_name|default:soutenance.projet.offre.encadrant_pro.username }}</dd>
+        <dt class="col-sm-4">Organisme d'accueil / encadrant pro</dt>
+        <dd class="col-sm-8">{% if soutenance.projet.offre.entreprise %}<span class="fw-semibold">{{ soutenance.projet.offre.entreprise }}</span> · {% endif %}{{ soutenance.projet.offre.encadrant_pro.get_full_name|default:soutenance.projet.offre.encadrant_pro.username }}</dd>
       {% endif %}
     </dl>
 

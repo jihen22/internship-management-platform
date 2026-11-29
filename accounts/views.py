@@ -161,6 +161,7 @@ def pilotage(request):
         'distribution': distribution,
         'charges': analytique.charge_encadrants(),
         'predictifs': analytique.indicateurs_predictifs(),
+        'details': analytique.details_interactifs(),
     })
 
 

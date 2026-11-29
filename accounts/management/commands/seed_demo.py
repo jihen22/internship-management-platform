@@ -87,7 +87,7 @@ class Command(BaseCommand):
     def _seed_profil(self, etudiant):
         profil, _ = ProfilEtudiant.objects.get_or_create(user=etudiant)
         profil.filiere = 'Génie logiciel'
-        profil.niveau = 'Master 2'
+        profil.niveau = '3e année cycle ingénieur'
         profil.competences = 'Python, Django, SQL, Git, Docker'
         profil.telephone = '+216 20 123 456'
         profil.bio = (

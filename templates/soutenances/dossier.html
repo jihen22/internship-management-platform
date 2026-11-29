@@ -43,8 +43,8 @@
             <dt class="text-muted">Domaine</dt><dd>{{ soutenance.projet.get_domaine_display }}</dd>
           {% endif %}
           {% if soutenance.projet.offre %}
-            <dt class="text-muted">Entreprise / encadrant pro</dt>
-            <dd>{{ soutenance.projet.offre.encadrant_pro.get_full_name|default:soutenance.projet.offre.encadrant_pro.username }}</dd>
+            <dt class="text-muted">Organisme d'accueil / encadrant pro</dt>
+            <dd>{% if soutenance.projet.offre.entreprise %}<span class="fw-semibold">{{ soutenance.projet.offre.entreprise }}</span> · {% endif %}{{ soutenance.projet.offre.encadrant_pro.get_full_name|default:soutenance.projet.offre.encadrant_pro.username }}</dd>
           {% endif %}
           <dt class="text-muted">Soutenance</dt>
           <dd>{{ soutenance.creneau }} · {{ soutenance.salle }}</dd>

@@ -44,18 +44,26 @@ def _mois_precedents(nombre, aujourd_hui=None):
 
 
 def candidatures_par_mois(nombre=6):
+    """Applications per month, with the split by status (shown when a month is selected)."""
     mois = _mois_precedents(nombre)
     debut = timezone.make_aware(datetime.combine(mois[0], time.min))
-    comptes = {
-        timezone.localtime(ligne['mois']).date(): ligne['n']
-        for ligne in Candidature.objects.filter(date_candidature__gte=debut)
-        .annotate(mois=TruncMonth('date_candidature'))
-        .values('mois').annotate(n=Count('pk')).order_by()
-    }
-    return _barres([
-        {'libelle': f"{MOIS_FR[m.month - 1]} {m:%Y}", 'valeur': comptes.get(m, 0)}
-        for m in mois
-    ])
+    comptes = {}
+    for ligne in (Candidature.objects.filter(date_candidature__gte=debut)
+                  .annotate(mois=TruncMonth('date_candidature'))
+                  .values('mois', 'status').annotate(n=Count('pk')).order_by()):
+        par_statut = comptes.setdefault(timezone.localtime(ligne['mois']).date(), {})
+        par_statut[ligne['status']] = ligne['n']
+    lignes = []
+    for m in mois:
+        par_statut = comptes.get(m, {})
+        lignes.append({
+            'libelle': f"{MOIS_FR[m.month - 1]} {m:%Y}",
+            'code': f"{m:%Y-%m}",
+            'valeur': sum(par_statut.values()),
+            'details': [{'libelle': s.label, 'code': s.value, 'valeur': par_statut.get(s.value, 0)}
+                        for s in Candidature.Status],
+        })
+    return _barres(lignes)
 
 
 def pipeline_pfe():
@@ -68,9 +76,9 @@ def pipeline_pfe():
 
 def _par_domaine(queryset):
     comptes = dict(queryset.order_by().values('domaine').annotate(n=Count('pk')).values_list('domaine', 'n'))
-    lignes = [{'libelle': d.label, 'valeur': comptes.get(d.value, 0)} for d in Domaine]
+    lignes = [{'libelle': d.label, 'code': d.value, 'valeur': comptes.get(d.value, 0)} for d in Domaine]
     if comptes.get(''):
-        lignes.append({'libelle': 'Non précisé', 'valeur': comptes['']})
+        lignes.append({'libelle': 'Non précisé', 'code': '', 'valeur': comptes['']})
     return _barres(lignes)
 
 
@@ -92,9 +100,47 @@ def distribution_moyennes():
         borne = 20 if haut > 20 else haut
         lignes.append({
             'libelle': f"{bas:g}–{borne:g}",
+            'code': tranche(bas),
             'valeur': sum(1 for m in moyennes if bas <= m < haut),
         })
     return _barres(lignes), moyennes
+
+
+def tranche(moyenne):
+    """Code of the grade band that contains ``moyenne`` (e.g. '14' for 14–16)."""
+    for bas, haut in TRANCHES_NOTES:
+        if bas <= moyenne < haut:
+            return f"{bas:g}"
+    return ''
+
+
+def details_interactifs():
+    """Rows behind the charts, so clicking a bar can list what it counts (one query each).
+
+    Display-ready strings only: the page turns them into a list, never into HTML.
+    """
+    def nom(user):
+        return (user.get_full_name() or user.username) if user else ''
+
+    projets = [
+        {'titre': p.sujet, 'sous_titre': ' · '.join(filter(None, [
+            nom(p.etudiant), f"encadré par {nom(p.encadrant_acad)}" if p.encadrant_acad else 'sans encadrant'])),
+         'statut': p.status, 'domaine': p.domaine}
+        for p in ProjetPFE.objects.select_related('etudiant', 'encadrant_acad').order_by('sujet')
+    ]
+    offres = [
+        {'titre': o.titre, 'sous_titre': ' · '.join(filter(None, [o.entreprise, o.get_type_display()])),
+         'domaine': o.domaine}
+        for o in Offre.objects.filter(status=Offre.Status.PUBLIEE)
+        .select_related('encadrant_pro__profil_encadrant_pro').order_by('titre')
+    ]
+    soutenances = []
+    for s in (Soutenance.objects.annotate(m=Avg('notes__note')).filter(m__isnull=False)
+              .select_related('projet__etudiant').order_by('-m')):
+        moyenne = float(s.m)
+        soutenances.append({'titre': nom(s.projet.etudiant), 'sous_titre': s.projet.sujet,
+                            'valeur': f"{moyenne:.2f}/20".replace('.', ','), 'tranche': tranche(moyenne)})
+    return {'projets': projets, 'offres': offres, 'soutenances': soutenances}
 
 
 def charge_encadrants():

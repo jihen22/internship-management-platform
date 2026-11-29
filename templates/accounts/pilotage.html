@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load static %}
 
 {% block title %}Tableau analytique — Administration{% endblock %}
 
@@ -11,8 +12,10 @@
   /* Label and value on one line, the bar underneath at full width: works in narrow cards too. */
   .viz-barlist-row { display: grid; grid-template-columns: minmax(0, 1fr) auto;
                      grid-template-areas: "label value" "track track";
-                     column-gap: .5rem; row-gap: 2px; padding: 4px; border-radius: 4px; }
-  .viz-barlist-row:hover { background: var(--viz-track); }
+                     column-gap: .5rem; row-gap: 2px; padding: 4px; border-radius: 4px;
+                     width: 100%; border: 0; background: none; text-align: left; color: inherit; cursor: pointer; }
+  .viz-barlist-row:hover, .viz-barlist-row:focus-visible, .viz-barlist-row[aria-pressed="true"] { background: var(--viz-track); }
+  .viz-barlist-row:focus-visible, .viz-col:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
   .viz-barlist-label { grid-area: label; font-size: .875rem; color: var(--bs-secondary-color); }
   .viz-barlist-track { grid-area: track; display: block; height: .6rem; }
   .viz-bar { display: block; height: 100%; min-width: 2px; background: var(--series-1);
@@ -22,12 +25,40 @@
   .viz-columns { display: flex; align-items: flex-end; gap: 2px; height: 11rem;
                  border-bottom: 1px solid var(--bs-border-color); }
   .viz-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%;
-             position: relative; }
-  .viz-col:hover { background: var(--viz-track); }
+             position: relative; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 4px 4px 0 0; }
+  .viz-col:hover, .viz-col[aria-pressed="true"] { background: var(--viz-track); }
   .viz-col-bar { background: var(--series-1); border-radius: 4px 4px 0 0; min-height: 2px; margin: 0 18%; }
   .viz-col-value { text-align: center; font-size: .75rem; color: var(--bs-secondary-color); margin-bottom: 2px; }
   .viz-col-labels { display: flex; gap: 2px; }
   .viz-col-labels span { flex: 1; text-align: center; font-size: .75rem; color: var(--bs-secondary-color); }
+
+  /* Interaction: the selected bar stays strong, the others fade; bars grow in on load. */
+  .viz-bar, .viz-col-bar { transition: opacity .2s ease; }
+  .viz-chart.has-selection .viz-cible:not([aria-pressed="true"]) .viz-bar,
+  .viz-chart.has-selection .viz-cible:not([aria-pressed="true"]) .viz-col-bar { opacity: .3; }
+  .viz-bar { transform-origin: left center; animation: viz-grow-x .6s cubic-bezier(.2, .7, .3, 1) both;
+             animation-delay: calc(var(--i, 0) * 60ms); }
+  .viz-col-bar { transform-origin: center bottom; animation: viz-grow-y .6s cubic-bezier(.2, .7, .3, 1) both;
+                 animation-delay: calc(var(--i, 0) * 50ms); }
+  @keyframes viz-grow-x { from { transform: scaleX(0); } }
+  @keyframes viz-grow-y { from { transform: scaleY(0); } }
+  @media (prefers-reduced-motion: reduce) { .viz-bar, .viz-col-bar { animation: none; } }
+
+  .viz-hint { font-size: .75rem; color: var(--bs-secondary-color); }
+  .viz-detail { border-top: 1px solid var(--bs-border-color); padding-top: .75rem; }
+  .viz-detail li { display: flex; justify-content: space-between; gap: .75rem; padding: .35rem 0;
+                   border-bottom: 1px dashed var(--bs-border-color); }
+  .viz-detail li:last-child { border-bottom: 0; }
+  .viz-detail .viz-detail-meta { color: var(--bs-secondary-color); }
+
+  .viz-tip { position: fixed; z-index: 1080; pointer-events: none; max-width: 16rem;
+             padding: .4rem .6rem; border-radius: .4rem; font-size: .8rem; line-height: 1.3;
+             background: var(--bs-body-bg); color: var(--bs-body-color);
+             border: 1px solid var(--bs-border-color); box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .15);
+             opacity: 0; transform: translateY(4px); transition: opacity .12s ease, transform .12s ease; }
+  .viz-tip.is-visible { opacity: 1; transform: none; }
+  .viz-tip strong { display: block; }
+  .viz-tip .viz-tip-meta { color: var(--bs-secondary-color); }
 </style>
 
 <div class="viz-root">
@@ -35,6 +66,7 @@
     <div>
       <h1 class="h3 mb-1">Tableau analytique</h1>
       <p class="text-muted mb-0">Pilotage de la plateforme : candidatures, projets, soutenances et encadrement.</p>
+      <p class="viz-hint mb-0 mt-1"><i class="bi bi-hand-index me-1"></i>Survolez une barre pour voir sa part du total, cliquez dessus pour voir le détail.</p>
     </div>
     <a href="{% url 'accounts:dashboard_admin' %}" class="btn btn-outline-secondary btn-sm">
       <i class="bi bi-arrow-left me-1"></i> Tableau de bord
@@ -95,18 +127,22 @@
             <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Afficher</button></noscript>
           </form>
         </div>
-        <div class="card-body">
-          <div class="viz-columns" role="img" aria-label="Candidatures par mois sur {{ periode }} mois">
+        <div class="card-body viz-chart" data-viz-source="mois" data-viz-unite="candidature"
+             data-viz-titre="Candidatures par mois">
+          <div class="viz-columns" role="group" aria-label="Candidatures par mois sur {{ periode }} mois">
             {% for m in candidatures_mois %}
-              <div class="viz-col" title="{{ m.libelle }} : {{ m.valeur }} candidature{{ m.valeur|pluralize }}">
-                <div class="viz-col-value tabular-nums">{% if m.valeur %}{{ m.valeur }}{% endif %}</div>
-                <div class="viz-col-bar" style="height: {{ m.pourcentage }}%"></div>
-              </div>
+              <button type="button" class="viz-col viz-cible" aria-pressed="false" style="--i: {{ forloop.counter0 }}"
+                      data-code="{{ m.code }}" data-libelle="{{ m.libelle }}" data-valeur="{{ m.valeur }}"
+                      aria-label="{{ m.libelle }} : {{ m.valeur }} candidature{{ m.valeur|pluralize }}">
+                <span class="viz-col-value tabular-nums d-block">{% if m.valeur %}{{ m.valeur }}{% endif %}</span>
+                <span class="viz-col-bar d-block" style="height: {{ m.pourcentage }}%"></span>
+              </button>
             {% endfor %}
           </div>
-          <div class="viz-col-labels mt-1">
+          <div class="viz-col-labels mt-1" aria-hidden="true">
             {% for m in candidatures_mois %}<span>{{ m.libelle }}</span>{% endfor %}
           </div>
+          {% include "partials/_viz_detail.html" %}
           <details class="mt-2 small">
             <summary class="text-muted">Voir les données</summary>
             <table class="table table-sm mt-2 mb-0">
@@ -123,7 +159,7 @@
       <div class="card h-100">
         <div class="card-header"><h2 class="h6 mb-0">Projets PFE par étape</h2></div>
         <div class="card-body">
-          {% include "partials/_bar_list.html" with lignes=pipeline titre="Projets PFE par étape" unite="projet" %}
+          {% include "partials/_bar_list.html" with lignes=pipeline titre="Projets PFE par étape" unite="projet" source="projets" filtre="statut" %}
         </div>
       </div>
     </div>
@@ -134,7 +170,7 @@
       <div class="card h-100">
         <div class="card-header"><h2 class="h6 mb-0">Projets PFE par domaine</h2></div>
         <div class="card-body">
-          {% include "partials/_bar_list.html" with lignes=projets_domaine titre="Projets PFE par domaine" unite="projet" %}
+          {% include "partials/_bar_list.html" with lignes=projets_domaine titre="Projets PFE par domaine" unite="projet" source="projets" filtre="domaine" %}
         </div>
       </div>
     </div>
@@ -142,7 +178,7 @@
       <div class="card h-100">
         <div class="card-header"><h2 class="h6 mb-0">Offres publiées par domaine</h2></div>
         <div class="card-body">
-          {% include "partials/_bar_list.html" with lignes=offres_domaine titre="Offres publiées par domaine" unite="offre" %}
+          {% include "partials/_bar_list.html" with lignes=offres_domaine titre="Offres publiées par domaine" unite="offre" source="offres" filtre="domaine" %}
         </div>
       </div>
     </div>
@@ -150,7 +186,7 @@
       <div class="card h-100">
         <div class="card-header"><h2 class="h6 mb-0">Répartition des moyennes (/20)</h2></div>
         <div class="card-body">
-          {% include "partials/_bar_list.html" with lignes=distribution titre="Répartition des moyennes de soutenance" unite="soutenance" %}
+          {% include "partials/_bar_list.html" with lignes=distribution titre="Répartition des moyennes de soutenance" unite="soutenance" source="soutenances" filtre="tranche" %}
         </div>
       </div>
     </div>
@@ -218,4 +254,10 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{{ details|json_script:"viz-details" }}
+{{ candidatures_mois|json_script:"viz-mois" }}
+<script src="{% static 'js/pilotage.js' %}"></script>
 {% endblock %}

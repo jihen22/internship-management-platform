@@ -122,6 +122,13 @@ class ProfilEtudiant(models.Model):
 
     COMPLETION_FIELDS = ('filiere', 'niveau', 'competences', 'cv_base', 'telephone', 'bio')
 
+    class Niveau(models.TextChoices):
+        """Tek-Up engineering cycle (the stored value is the label, as shown in documents)."""
+
+        ING1 = '1re année cycle ingénieur', '1re année cycle ingénieur'
+        ING2 = '2e année cycle ingénieur', '2e année cycle ingénieur'
+        ING3 = '3e année cycle ingénieur', '3e année cycle ingénieur'
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -129,7 +136,7 @@ class ProfilEtudiant(models.Model):
         verbose_name='Étudiant',
     )
     filiere = models.CharField('Filière', max_length=150, blank=True)
-    niveau = models.CharField('Niveau', max_length=100, blank=True, help_text='Ex. : Master 2')
+    niveau = models.CharField('Niveau', max_length=100, blank=True, choices=Niveau.choices)
     competences = models.TextField(
         'Compétences',
         blank=True,
