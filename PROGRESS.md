@@ -1,21 +1,21 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 11 done (2026-11-29).
+Audit date: 2026-11-28. Last update: `generate_data` fixes (2026-11-29).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 310 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
+`python manage.py test` → **Ran 320 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
-| accounts | 61 (47 in `tests.py` + 14 in `test_pilotage.py`) |
+| accounts | 67 (47 in `tests.py` + 14 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
 | pfe | 113 (30 in `tests.py` + 27 in `test_workflow.py` + 11 in `test_charge.py` + 19 in `test_suggestion.py` + 16 in `test_versions.py` + 10 in `test_suivi.py`) |
 | soutenances | 75 (17 in `tests.py` + 21 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
 | notifications | 10 |
 | candidatures | 3 |
-| offres | 19 |
+| offres | 23 |
 | documents | 26 |
 | crud (whole platform) | 3 in `crud/test_parcours.py` |
 
@@ -381,3 +381,14 @@ Run `python manage.py seed_demo` then `python manage.py seed_showcase` again to 
 Files changed: `pfe/models.py`, `pfe/migrations/0007_espace_de_suivi.py`, `pfe/suivi.py` (new), `pfe/forms.py`, `pfe/views.py`, `pfe/urls.py`, `templates/pfe/suivi.html` (new), `templates/pfe/mon_pfe.html`, `templates/pfe/mes_etudiants.html`, `pfe/test_suivi.py` (new), `docs/`.
 
 What's left (outside item 11): include the company supervisor (item 15).
+
+### Bulk data generator `generate_data` (fixed 2026-11-29)
+
+Cyrine's `generate_data` command (merged from `feat/generate-fake-data`) created data that did not follow the platform's rules. Fixed:
+
+- **Fields**: every generated offer has a field (a security offer was added so all 5 fields exist), and every generated academic supervisor gets one. Projects take their offer's field and only get a supervisor of that field who still has room. Offers left without a field by an older run are repaired on the next run.
+- **Lifecycle**: projects go through the real state machine (`pfe.workflow`), so they can no longer be « Soutenu » without a supervisor. A project with a future defense is « Planifié », a defended one has every jury grade, finished projects have all deliverables approved, and the status history is filled in.
+- **Defenses**: on weekdays at 09:00, 10:00, 11:00, 14:00 or 15:00 Tunis time (they were one hour late because of UTC), one per slot, so there are no room or jury conflicts.
+- Checked by running it twice on a copy of the real database: no duplicates and no conflicts. 320 tests pass.
+
+Files changed: `accounts/management/commands/generate_data.py`, `accounts/test_generate_data.py`.

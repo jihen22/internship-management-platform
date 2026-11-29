@@ -10,8 +10,9 @@ Crée (dans cet ordre) :
     2. des offres (stage / PFE) avec des statuts variés ;
     3. des candidatures ;
     4. des projets PFE (issus des candidatures acceptées sur des offres PFE),
-       avec livrables ;
-    5. des soutenances avec jury et notes.
+       avec livrables, qui passent par le vrai cycle de vie (pfe.workflow) :
+       statut, encadrant du même domaine, soutenance et historique cohérents ;
+    5. des soutenances (jours ouvrés, un créneau libre chacune) avec jury et notes.
 
 Les comptes générés sont préfixés (etu001, acad001, pro001, jury001...).
 Chaque compte reçoit un mot de passe ALÉATOIRE UNIQUE, écrit dans un fichier CSV
@@ -28,7 +29,7 @@ import csv
 import random
 import secrets
 import string
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -37,10 +38,12 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from accounts.models import ProfilEncadrantPro, ProfilEtudiant, User
+from accounts.models import Domaine, ProfilEncadrantPro, ProfilEtudiant, User
 from candidatures.models import Candidature
 from offres.models import Offre
+from pfe import workflow
 from pfe.models import Livrable, ProjetPFE
+from pfe.suggestion import raison_refus
 from soutenances.models import Creneau, NoteSoutenance, Salle, Soutenance
 
 # ---------------------------------------------------------------------------
@@ -89,23 +92,25 @@ POSTES = ['Responsable IT', 'Lead Developer', 'Chef de projet', 'Directeur techn
 
 SALLES = ['Salle A1', 'Salle A2', 'Salle B1', 'Salle B2', 'Amphi 1', 'Amphi 2']
 
-# (titre, compétences, durée, type)
+# (titre, compétences, durée, type, domaine)
 MODELES_OFFRES = [
-    ('Application web de gestion de stocks', 'Python, Django, SQL', '6 mois', Offre.Type.PFE),
-    ('Plateforme e-learning', 'React, Node.js, MongoDB', '6 mois', Offre.Type.PFE),
-    ('Détection de fraude par machine learning', 'Python, scikit-learn, pandas', '6 mois', Offre.Type.PFE),
-    ('Application mobile de suivi de livraison', 'Flutter, Dart, REST', '6 mois', Offre.Type.PFE),
-    ('Tableau de bord décisionnel Power BI', 'SQL, Power BI, Excel', '6 mois', Offre.Type.PFE),
-    ('Supervision réseau et sécurité', 'Linux, Zabbix, Firewall', '6 mois', Offre.Type.PFE),
-    ('Chatbot pour le support client', 'Python, NLP, Rasa', '6 mois', Offre.Type.PFE),
-    ('Système IoT de monitoring industriel', 'C++, MQTT, Raspberry Pi', '6 mois', Offre.Type.PFE),
-    ('Migration vers une architecture microservices', 'Java, Spring Boot, Docker', '6 mois', Offre.Type.PFE),
-    ('Automatisation CI/CD', 'Docker, GitLab CI, Linux', '6 mois', Offre.Type.PFE),
-    ('Stage développement web', 'HTML, CSS, JavaScript, PHP', '2 mois', Offre.Type.STAGE),
-    ('Stage assistant data analyst', 'SQL, Excel, Python', '2 mois', Offre.Type.STAGE),
-    ('Stage administration systèmes', 'Linux, Bash, Réseaux', '1 mois', Offre.Type.STAGE),
-    ('Stage test et assurance qualité', 'Selenium, Postman, Jira', '2 mois', Offre.Type.STAGE),
-    ('Stage développement mobile', 'Flutter, Firebase', '3 mois', Offre.Type.STAGE),
+    ('Application web de gestion de stocks', 'Python, Django, SQL', '6 mois', Offre.Type.PFE, Domaine.GENIE_LOGICIEL),
+    ('Plateforme e-learning', 'React, Node.js, MongoDB', '6 mois', Offre.Type.PFE, Domaine.GENIE_LOGICIEL),
+    ('Détection de fraude par machine learning', 'Python, scikit-learn, pandas', '6 mois', Offre.Type.PFE, Domaine.DATA_IA),
+    ('Application mobile de suivi de livraison', 'Flutter, Dart, REST', '6 mois', Offre.Type.PFE, Domaine.GENIE_LOGICIEL),
+    ('Tableau de bord décisionnel Power BI', 'SQL, Power BI, Excel', '6 mois', Offre.Type.PFE, Domaine.DATA_IA),
+    ('Supervision réseau et sécurité', 'Linux, Zabbix, Firewall', '6 mois', Offre.Type.PFE, Domaine.RESEAUX),
+    ('Chatbot pour le support client', 'Python, NLP, Rasa', '6 mois', Offre.Type.PFE, Domaine.DATA_IA),
+    ('Système IoT de monitoring industriel', 'C++, MQTT, Raspberry Pi', '6 mois', Offre.Type.PFE, Domaine.SYSTEMES_EMBARQUES),
+    ('Migration vers une architecture microservices', 'Java, Spring Boot, Docker', '6 mois', Offre.Type.PFE, Domaine.GENIE_LOGICIEL),
+    ("Audit de sécurité et tests d'intrusion", 'Pentest, Kali Linux, OWASP', '6 mois', Offre.Type.PFE,
+     Domaine.CYBERSECURITE),
+    ('Automatisation CI/CD', 'Docker, GitLab CI, Linux', '6 mois', Offre.Type.PFE, Domaine.GENIE_LOGICIEL),
+    ('Stage développement web', 'HTML, CSS, JavaScript, PHP', '2 mois', Offre.Type.STAGE, Domaine.GENIE_LOGICIEL),
+    ('Stage assistant data analyst', 'SQL, Excel, Python', '2 mois', Offre.Type.STAGE, Domaine.DATA_IA),
+    ('Stage administration systèmes', 'Linux, Bash, Réseaux', '1 mois', Offre.Type.STAGE, Domaine.RESEAUX),
+    ('Stage test et assurance qualité', 'Selenium, Postman, Jira', '2 mois', Offre.Type.STAGE, Domaine.GENIE_LOGICIEL),
+    ('Stage développement mobile', 'Flutter, Firebase', '3 mois', Offre.Type.STAGE, Domaine.GENIE_LOGICIEL),
 ]
 
 LETTRE = (
@@ -115,11 +120,12 @@ LETTRE = (
     "d'un entretien.\n\nCordialement,\n{nom}"
 )
 
-LIVRABLES = [
-    ('Cahier des charges', Livrable.Status.VALIDE, 'Bien structuré, merci.'),
-    ('Rapport intermédiaire', Livrable.Status.VALIDE, 'Bon travail, continuez.'),
-    ('Rapport final', Livrable.Status.DEPOSE, ''),
-]
+LIVRABLES = ['Cahier des charges', 'Rapport intermédiaire', 'Rapport final']
+COMMENTAIRES_VALIDATION = ['Bien structuré, merci.', 'Bon travail, continuez.',
+                           'Validé, quelques coquilles à corriger.']
+
+HEURES_SOUTENANCE = [9, 10, 11, 14, 15]   # heure locale (Africa/Tunis)
+DUREE_SOUTENANCE = timedelta(hours=1)
 
 REMARQUES_NOTE = ['Très bonne présentation.', 'Bon travail, démonstration claire.',
                   'Quelques points techniques à approfondir.', 'Excellent projet.',
@@ -157,6 +163,11 @@ class Command(BaseCommand):
             self._profil_etudiant(etu)
         for i, pro in enumerate(pros):
             self._profil_pro(pro, i)
+        domaines = list(Domaine.values)
+        for i, acad in enumerate(acads):
+            if not acad.domaine:  # every field gets at least one supervisor
+                acad.domaine = domaines[i % len(domaines)]
+                acad.save(update_fields=['domaine'])
 
         offres = self._offres(pros)
         n_cand = self._candidatures(etudiants, offres)
@@ -243,20 +254,24 @@ class Command(BaseCommand):
                   + [Offre.Status.BROUILLON] * 1 + [Offre.Status.REFUSEE] * 1
         offres = []
         for pro in pros:
-            for titre, competences, duree, type_ in rng.sample(MODELES_OFFRES, k=min(4, len(MODELES_OFFRES))):
+            for titre, competences, duree, type_, domaine in rng.sample(MODELES_OFFRES, k=min(4, len(MODELES_OFFRES))):
                 status = rng.choice(statuts)
                 offre, created = Offre.objects.get_or_create(
                     encadrant_pro=pro, titre=titre,
                     defaults={
                         'description': f'{titre} au sein de {pro.profil_encadrant_pro.entreprise}. '
                                        f'Vous participerez à la conception, au développement et aux tests.',
-                        'competences': competences, 'duree': duree, 'type': type_, 'status': status,
+                        'competences': competences, 'duree': duree, 'type': type_, 'domaine': domaine,
+                        'status': status,
                         'motif_refus': 'Description trop vague, merci de préciser les missions.'
                                        if status == Offre.Status.REFUSEE else '',
                         'date_publication': self.now - timedelta(days=rng.randint(1, 60))
                                             if status == Offre.Status.PUBLIEE else None,
                     },
                 )
+                if not offre.domaine:  # offer created by an older version of this command
+                    offre.domaine = domaine
+                    offre.save(update_fields=['domaine'])
                 offres.append(offre)
         return offres
 
@@ -293,9 +308,12 @@ class Command(BaseCommand):
         return total
 
     # -- 4 & 5. Projets PFE, livrables, soutenances -------------------------
+    # Projects go through the real state machine (pfe.workflow), so their status,
+    # supervisor, deliverables, defense and status history always agree.
     def _projets(self, acads, jurys):
         pdf_path = settings.BASE_DIR / 'fixtures' / 'demo_report.pdf'
-        pdf_bytes = pdf_path.read_bytes() if pdf_path.exists() else b'%PDF-1.4\n%demo\n'
+        self.pdf_bytes = pdf_path.read_bytes() if pdf_path.exists() else b'%PDF-1.4\n%demo\n'
+        S = ProjetPFE.Status
 
         acceptees = Candidature.objects.filter(
             status=Candidature.Status.ACCEPTEE, offre__type=Offre.Type.PFE,
@@ -306,45 +324,80 @@ class Command(BaseCommand):
             etu = cand.etudiant
             if ProjetPFE.objects.filter(etudiant=etu).exists():
                 continue
-            status = self.rng.choices(
-                [ProjetPFE.Status.EN_COURS, ProjetPFE.Status.TERMINE, ProjetPFE.Status.SOUTENU],
-                weights=[45, 25, 30])[0]
-            # ~20 % des projets attendent encore un encadrant académique
-            encadrant = self.rng.choice(acads) if acads and self.rng.random() > 0.2 else None
             projet = ProjetPFE.objects.create(
-                etudiant=etu, encadrant_acad=encadrant, offre=cand.offre,
-                sujet=cand.offre.titre, domaine=cand.offre.domaine,
-                description=cand.offre.description, status=status,
+                etudiant=etu, offre=cand.offre, sujet=cand.offre.titre,
+                domaine=cand.offre.domaine, description=cand.offre.description,
             )
             n_proj += 1
 
-            nb_livrables = {ProjetPFE.Status.EN_COURS: 1, ProjetPFE.Status.TERMINE: 3,
-                            ProjetPFE.Status.SOUTENU: 3}[status]
-            for titre, l_status, commentaire in LIVRABLES[:nb_livrables]:
-                liv = Livrable(projet=projet, titre=titre, status=l_status,
-                               commentaire_encadrant=commentaire,
-                               commentaire='Version à relire.')
-                liv.fichier.save(f'{etu.username}_{titre.lower().replace(" ", "_")}.pdf',
-                                 ContentFile(pdf_bytes), save=False)
-                liv.save()
+            # ~20 % des projets attendent encore un encadrant académique
+            encadrant = self._encadrant_pour(projet, acads) if self.rng.random() > 0.2 else None
+            if encadrant is None:
+                self._livrable(projet, 'Cahier des charges', Livrable.Status.DEPOSE)
+                continue
+            workflow.appliquer(projet, 'affecter', auteur=encadrant, encadrant_acad=encadrant)
 
-            if status in (ProjetPFE.Status.TERMINE, ProjetPFE.Status.SOUTENU) and len(jurys) >= 2:
-                passee = status == ProjetPFE.Status.SOUTENU
-                delta = timedelta(days=self.rng.randint(-30, -1) if passee else self.rng.randint(3, 40))
-                date = (self.now + delta).replace(hour=self.rng.choice([9, 10, 11, 14, 15]),
-                                                  minute=0, second=0, microsecond=0)
-                salle, _ = Salle.objects.get_or_create(nom=self.rng.choice(SALLES))
-                creneau, _ = Creneau.objects.get_or_create(
-                    debut=date, fin=date + timedelta(hours=1))
-                sout = Soutenance.objects.create(projet=projet, creneau=creneau, salle=salle)
-                membres = self.rng.sample(jurys, k=min(3, len(jurys)))
-                sout.jury.set(membres)
-                n_sout += 1
-                if passee:
-                    for membre in membres:
-                        NoteSoutenance.objects.create(
-                            soutenance=sout, jury_member=membre,
-                            note=Decimal(str(round(self.rng.uniform(11, 19.5) * 4) / 4)),
-                            remarque=self.rng.choice(REMARQUES_NOTE),
-                        )
+            cible = self.rng.choices([S.EN_COURS, S.TERMINE, S.PLANIFIE, S.SOUTENU],
+                                     weights=[40, 15, 20, 25])[0]
+            if cible == S.EN_COURS:
+                self._livrable(projet, 'Cahier des charges', Livrable.Status.VALIDE)
+                self._livrable(projet, 'Rapport intermédiaire', Livrable.Status.DEPOSE)
+                continue
+
+            for titre in LIVRABLES:
+                self._livrable(projet, titre, Livrable.Status.VALIDE)
+            workflow.appliquer(projet, 'terminer', auteur=encadrant)
+            if cible == S.TERMINE or len(jurys) < 2:
+                continue
+
+            passee = cible == S.SOUTENU
+            debut = self._debut_soutenance(passee)
+            salle, _ = Salle.objects.get_or_create(nom=self.rng.choice(SALLES))
+            creneau, _ = Creneau.objects.get_or_create(debut=debut, fin=debut + DUREE_SOUTENANCE)
+            sout = Soutenance.objects.create(projet=projet, creneau=creneau, salle=salle)
+            membres = self.rng.sample(jurys, k=min(3, len(jurys)))
+            sout.jury.set(membres)
+            workflow.appliquer(projet, 'planifier')
+            n_sout += 1
+            if passee:
+                for membre in membres:
+                    NoteSoutenance.objects.create(
+                        soutenance=sout, jury_member=membre,
+                        note=Decimal(str(round(self.rng.uniform(11, 19.5) * 4) / 4)),
+                        remarque=self.rng.choice(REMARQUES_NOTE),
+                    )
+                workflow.appliquer(projet, 'soutenir')
         return n_proj, n_sout
+
+    def _encadrant_pour(self, projet, acads):
+        """A random supervisor of the project's field who still has room, or None."""
+        candidats = [a for a in acads if raison_refus(projet, a) is None]
+        return self.rng.choice(candidats) if candidats else None
+
+    def _livrable(self, projet, titre, status):
+        liv = Livrable(
+            projet=projet, titre=titre, status=status, commentaire='Version à relire.',
+            commentaire_encadrant=self.rng.choice(COMMENTAIRES_VALIDATION)
+            if status == Livrable.Status.VALIDE else '',
+        )
+        nom = f'{projet.etudiant.username}_{titre.lower().replace(" ", "_")}.pdf'
+        liv.fichier.save(nom, ContentFile(self.pdf_bytes), save=False)
+        liv.save()
+
+    def _debut_soutenance(self, passee):
+        """A weekday slot (local time) that no other defense uses yet.
+
+        One defense per slot: the generated jury pool is small, so two defenses
+        at the same time would almost always share a jury member.
+        """
+        jour = timezone.localdate() + timedelta(
+            days=self.rng.randint(-30, -1) if passee else self.rng.randint(3, 40))
+        heure = time(self.rng.choice(HEURES_SOUTENANCE))
+        pas = timedelta(days=-1 if passee else 1)
+        while True:
+            debut = timezone.make_aware(datetime.combine(jour, heure))
+            occupe = Soutenance.objects.filter(
+                creneau__debut__lt=debut + DUREE_SOUTENANCE, creneau__fin__gt=debut).exists()
+            if jour.weekday() < 5 and not occupe:
+                return debut
+            jour += pas
