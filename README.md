@@ -54,6 +54,30 @@ s'il existe (fichier personnel, non versionné), sinon du PDF neutre
 python manage.py seed_showcase --report chemin/vers/mon-rapport.pdf
 ```
 
+### Grand jeu de données (optionnel)
+
+Pour tester avec beaucoup de données (listes longues, filtres, pilotage, planning) :
+
+```bash
+python manage.py generate_data --password demo1234
+```
+
+Par défaut : 40 étudiants, 6 encadrants académiques, 8 encadrants professionnels,
+5 membres du jury, environ 30 offres, des candidatures, des projets PFE et des soutenances.
+Les effectifs se règlent avec `--students`, `--acad`, `--pro`, `--jury`, et `--seed`
+change le tirage aléatoire (même graine = mêmes données).
+
+- Les comptes créés sont `etu001…`, `acad001…`, `pro001…`, `jury001…`, avec le mot
+  de passe `demo1234` grâce à `--password`.
+- Sans `--password`, chaque compte reçoit un mot de passe aléatoire, écrit dans
+  `generated_credentials.csv`. Ce fichier est ignoré par Git : ne le partagez pas.
+- Les données respectent les règles de la plateforme :
+  - chaque offre a un domaine ;
+  - un projet n'est encadré que par un encadrant académique de son domaine ;
+  - les projets suivent le cycle de vie (en attente, en cours, terminé, planifié, soutenu) et l'historique des statuts est rempli ;
+  - les soutenances ont lieu en semaine, entre 9 h et 15 h (heure de Tunis), sans conflit de salle ni de jury.
+- La commande est **idempotente** : la relancer ne crée pas de doublons.
+
 ## Comptes de démonstration
 
 Mot de passe : `demo1234`
@@ -77,11 +101,32 @@ python manage.py runserver
 
 Puis ouvrir http://127.0.0.1:8000/ — ou double-cliquer `start.bat` sous Windows.
 
+## Mettre à jour votre copie
+
+Après chaque récupération du code, appliquez les nouvelles migrations, puis
+relancez les données de démo (sans risque, les commandes sont idempotentes) :
+
+```bash
+git pull origin main
+python manage.py migrate
+python manage.py seed_demo
+python manage.py seed_showcase
+```
+
+Si le serveur tournait déjà, arrêtez-le (Ctrl+C) puis relancez-le, et rechargez
+la page avec Ctrl+F5 pour récupérer les nouveaux styles.
+
+> Lancez toujours les commandes depuis le dossier du projet, avec l'environnement
+> virtuel activé. L'erreur `no such table` signifie que la base n'est pas migrée :
+> lancez `python manage.py migrate`.
+
 ## Tests
 
 ```bash
 python manage.py test
 ```
+
+Environ 320 tests ; la suite complète prend quelques minutes.
 
 ## Données locales
 
