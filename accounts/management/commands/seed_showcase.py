@@ -308,8 +308,15 @@ class Command(BaseCommand):
         def creneau(debut, minutes=60):
             return Creneau.objects.get_or_create(debut=debut, fin=debut + timedelta(minutes=minutes))[0]
 
-        # An upcoming session two weeks ahead, so defenses can be planned with the demo data.
-        jour = timezone.localdate() + timedelta(days=14)
+        # An upcoming session, so defenses can be planned with the demo data. Reuse the
+        # next day that already has slots; only create a new day (in two weeks) when there
+        # is none, so running the command on different days doesn't add a session each time.
+        demain = timezone.make_aware(datetime.combine(timezone.localdate() + timedelta(days=1), datetime.min.time()))
+        prochain = Creneau.objects.filter(debut__gte=demain).order_by("debut").first()
+        if prochain is not None:
+            jour = timezone.localtime(prochain.debut).date()
+        else:
+            jour = timezone.localdate() + timedelta(days=14)
         for heure in (9, 10, 11, 14, 15, 16):
             creneau(timezone.make_aware(datetime(jour.year, jour.month, jour.day, heure)))
 
