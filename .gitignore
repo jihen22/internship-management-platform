@@ -50,3 +50,4 @@ Thumbs.db
 .coverage
 htmlcov/
 .pytest_cache/
+generated_credentials.csv

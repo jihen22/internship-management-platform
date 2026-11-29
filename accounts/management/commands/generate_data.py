@@ -41,7 +41,7 @@ from accounts.models import ProfilEncadrantPro, ProfilEtudiant, User
 from candidatures.models import Candidature
 from offres.models import Offre
 from pfe.models import Livrable, ProjetPFE
-from soutenances.models import NoteSoutenance, Soutenance
+from soutenances.models import Creneau, NoteSoutenance, Salle, Soutenance
 
 # ---------------------------------------------------------------------------
 # Banques de données (noms tunisiens, filières, entreprises, sujets...)
@@ -142,7 +142,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **opts):
-        self.rng = random.Random(opts['seed'])
+        self.seed = opts['seed']
+        self.rng = random.Random(self.seed)
         self.password = opts['password']
         self.credentials = []  # (username, nom, role, mot de passe) des comptes créés
         self.now = timezone.now()
@@ -235,12 +236,15 @@ class Command(BaseCommand):
 
     # -- 2. Offres ----------------------------------------------------------
     def _offres(self, pros):
+        # Dedicated RNG: later runs skip existing accounts, which would otherwise
+        # shift the shared sequence and create a different set of offers.
+        rng = random.Random(self.seed)
         statuts = [Offre.Status.PUBLIEE] * 7 + [Offre.Status.EN_VALIDATION] * 1 \
                   + [Offre.Status.BROUILLON] * 1 + [Offre.Status.REFUSEE] * 1
         offres = []
         for pro in pros:
-            for titre, competences, duree, type_ in self.rng.sample(MODELES_OFFRES, k=min(4, len(MODELES_OFFRES))):
-                status = self.rng.choice(statuts)
+            for titre, competences, duree, type_ in rng.sample(MODELES_OFFRES, k=min(4, len(MODELES_OFFRES))):
+                status = rng.choice(statuts)
                 offre, created = Offre.objects.get_or_create(
                     encadrant_pro=pro, titre=titre,
                     defaults={
@@ -249,7 +253,7 @@ class Command(BaseCommand):
                         'competences': competences, 'duree': duree, 'type': type_, 'status': status,
                         'motif_refus': 'Description trop vague, merci de préciser les missions.'
                                        if status == Offre.Status.REFUSEE else '',
-                        'date_publication': self.now - timedelta(days=self.rng.randint(1, 60))
+                        'date_publication': self.now - timedelta(days=rng.randint(1, 60))
                                             if status == Offre.Status.PUBLIEE else None,
                     },
                 )
@@ -309,7 +313,8 @@ class Command(BaseCommand):
             encadrant = self.rng.choice(acads) if acads and self.rng.random() > 0.2 else None
             projet = ProjetPFE.objects.create(
                 etudiant=etu, encadrant_acad=encadrant, offre=cand.offre,
-                sujet=cand.offre.titre, description=cand.offre.description, status=status,
+                sujet=cand.offre.titre, domaine=cand.offre.domaine,
+                description=cand.offre.description, status=status,
             )
             n_proj += 1
 
@@ -328,7 +333,10 @@ class Command(BaseCommand):
                 delta = timedelta(days=self.rng.randint(-30, -1) if passee else self.rng.randint(3, 40))
                 date = (self.now + delta).replace(hour=self.rng.choice([9, 10, 11, 14, 15]),
                                                   minute=0, second=0, microsecond=0)
-                sout = Soutenance.objects.create(projet=projet, date=date, salle=self.rng.choice(SALLES))
+                salle, _ = Salle.objects.get_or_create(nom=self.rng.choice(SALLES))
+                creneau, _ = Creneau.objects.get_or_create(
+                    debut=date, fin=date + timedelta(hours=1))
+                sout = Soutenance.objects.create(projet=projet, creneau=creneau, salle=salle)
                 membres = self.rng.sample(jurys, k=min(3, len(jurys)))
                 sout.jury.set(membres)
                 n_sout += 1
