@@ -23,7 +23,7 @@
             <th class="text-center">Livrables</th>
             <th>Statut</th>
             <th>Date début</th>
-            <th class="text-end">Cycle de vie</th>
+            <th class="text-end">Suivi et cycle de vie</th>
           </tr>
         </thead>
         <tbody>
@@ -67,7 +67,11 @@
                 {% include "partials/_status_badge.html" with status=projet.status label=projet.get_status_display %}
               </td>
               <td class="text-muted small">{{ projet.date_creation|date:"d/m/Y" }}</td>
-              <td class="text-end">
+              <td class="text-end text-nowrap">
+                <a href="{% url 'pfe:suivi' projet.pk %}" class="btn btn-sm btn-outline-primary" title="Espace de suivi">
+                  <i class="bi bi-chat-dots"></i> Suivi
+                  {% if projet.non_lus %}<span class="badge text-bg-danger ms-1">{{ projet.non_lus }}<span class="visually-hidden"> non lu{{ projet.non_lus|pluralize }}</span></span>{% endif %}
+                </a>
                 {% if projet.peut_terminer %}
                   <form method="post" action="{% url 'pfe:terminer_projet' projet.pk %}" class="d-inline"
                         onsubmit="return confirm('Marquer ce projet comme terminé ? Le dépôt de livrables sera fermé.');">

@@ -4,7 +4,7 @@ from accounts.forms import BootstrapFormMixin
 from accounts.models import User
 from offres.models import Offre
 
-from .models import Livrable, ProjetPFE
+from .models import Livrable, MessageSuivi, ProjetPFE
 from .suggestion import raison_refus
 
 
@@ -100,3 +100,22 @@ class ProjetEncadrantForm(BootstrapFormMixin, forms.ModelForm):
             if erreur:
                 raise forms.ValidationError(erreur)
         return cleaned
+
+
+class MessageSuiviForm(BootstrapFormMixin, forms.ModelForm):
+    """A message in the follow-up space (item 11)."""
+
+    class Meta:
+        model = MessageSuivi
+        fields = ('contenu', 'piece_jointe')
+        labels = {'contenu': 'Votre message', 'piece_jointe': 'Pièce jointe (facultatif, 10 Mo max.)'}
+        widgets = {
+            'contenu': forms.Textarea(attrs={'rows': 3, 'placeholder': "Question, point d'avancement, compte rendu de réunion…"}),
+        }
+
+    def clean_contenu(self):
+        contenu = self.cleaned_data['contenu'].strip()
+        if not contenu:
+            raise forms.ValidationError('Le message est vide.')
+        return contenu
+

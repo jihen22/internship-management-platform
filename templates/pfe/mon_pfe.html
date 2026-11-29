@@ -19,8 +19,12 @@
         <span class="text-muted small text-uppercase fw-semibold">Sujet du PFE</span>
         <h2 class="h5 mb-0 mt-1">{{ projet.sujet }}</h2>
       </div>
-      <div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
         {% include "partials/_status_badge.html" with status=projet.status label=projet.get_status_display %}
+        <a href="{% url 'pfe:suivi' projet.pk %}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-chat-dots me-1"></i> Espace de suivi
+          {% if messages_non_lus %}<span class="badge text-bg-danger ms-1">{{ messages_non_lus }}<span class="visually-hidden"> non lu{{ messages_non_lus|pluralize }}</span></span>{% endif %}
+        </a>
       </div>
     </div>
     <div class="card-body">

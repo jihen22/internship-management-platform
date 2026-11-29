@@ -18,5 +18,6 @@ urlpatterns = [
     path('affectations/<int:pk>/prendre/', views.prendre_en_charge, name='prendre_en_charge'),
     path('affectations/<int:pk>/liberer/', views.liberer_projet, name='liberer_projet'),
     path('<int:pk>/terminer/', views.terminer_projet, name='terminer_projet'),
+    path('<int:projet_pk>/suivi/', views.espace_suivi, name='suivi'),
     path('<int:pk>/rouvrir/', views.rouvrir_projet, name='rouvrir_projet'),
 ]

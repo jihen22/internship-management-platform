@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,8 +13,9 @@ from candidatures.models import Candidature
 from notifications.services import notify
 
 from .charge import charge_encadrant
+from . import suivi
 from .suggestion import encadrants_avec_charge, raison_refus, suggerer_encadrants
-from .forms import LivrableForm, NouvelleVersionForm, ProjetEncadrantForm, ProjetPFEForm
+from .forms import LivrableForm, MessageSuiviForm, NouvelleVersionForm, ProjetEncadrantForm, ProjetPFEForm
 from .models import Livrable, ProjetPFE, regrouper_versions
 from .workflow import ETATS_DEPOT_OUVERT, TransitionInterdite, appliquer, peut
 
@@ -79,6 +82,7 @@ def _contexte_mon_pfe(projet):
         'historique': projet.historique.select_related('auteur'),
         'depot_ouvert': projet.status in ETATS_DEPOT_OUVERT,
         'documents': projet.documents.all(),
+        'messages_non_lus': suivi.non_lus(projet.etudiant, projet),
     }
 
 
@@ -227,11 +231,12 @@ def _a_une_suivante(livrable, projet):
 @role_required(User.Role.ENCADRANT_ACAD)
 def mes_etudiants(request):
     """List all PFE projects supervised by the current academic supervisor."""
-    projets = (
+    projets = suivi.annoter_non_lus(
         ProjetPFE.objects.filter(encadrant_acad=request.user)
         .select_related('etudiant', 'etudiant__profil_etudiant', 'offre')
         .prefetch_related('livrables')
-        .order_by('-date_creation')
+        .order_by('-date_creation'),
+        request.user,
     )
     for projet in projets:
         projet.nb_livrables = sum(1 for lv in projet.livrables.all() if not _a_une_suivante(lv, projet))
@@ -451,3 +456,46 @@ def rouvrir_projet(request, pk):
         "Votre projet « {sujet} » a été rouvert : vous pouvez de nouveau déposer des livrables.",
         "Le projet « {sujet} » est de nouveau en cours.",
     )
+
+
+# ---------------------------------------------------------------------------
+# Follow-up space between the student and the academic supervisor (item 11)
+# ---------------------------------------------------------------------------
+
+@login_required
+def espace_suivi(request, projet_pk):
+    projet = get_object_or_404(
+        ProjetPFE.objects.select_related('etudiant', 'encadrant_acad'), pk=projet_pk,
+    )
+    if not suivi.peut_acceder(request.user, projet):
+        raise PermissionDenied
+
+    if request.method == 'POST':
+        form = MessageSuiviForm(request.POST, request.FILES)
+        if projet.encadrant_acad is None:
+            messages.error(request, "Le projet n'a pas encore d'encadrant académique.")
+            return redirect('pfe:suivi', projet_pk=projet.pk)
+        if form.is_valid():
+            message = form.save(commit=False)
+            message.projet = projet
+            message.auteur = request.user
+            message.save()
+            suivi.marquer_lu(request.user, projet)
+            auteur = request.user.get_full_name() or request.user.username
+            for destinataire in suivi.participants(projet):
+                if destinataire.pk != request.user.pk:
+                    notify(destinataire, f"Nouveau message de {auteur} dans l'espace de suivi « {projet.sujet} ».",
+                           reverse('pfe:suivi', args=[projet.pk]))
+            return redirect(f"{reverse('pfe:suivi', args=[projet.pk])}#message-{message.pk}")
+    else:
+        form = MessageSuiviForm()
+
+    fil = list(projet.messages_suivi.select_related('auteur'))
+    suivi.marquer_lu(request.user, projet)
+    return render(request, 'pfe/suivi.html', {
+        'projet': projet,
+        'fil': fil,
+        'form': form,
+        'interlocuteur': projet.encadrant_acad if request.user.pk == projet.etudiant_id else projet.etudiant,
+    })
+

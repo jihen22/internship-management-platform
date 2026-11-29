@@ -1,0 +1,72 @@
+{% extends "base_app.html" %}
+
+{% block title %}Espace de suivi — {{ projet.sujet }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% if user.pk == projet.etudiant_id %}{% url 'pfe:mon_pfe' %}{% else %}{% url 'pfe:mes_etudiants' %}{% endif %}"
+     class="btn btn-sm btn-link px-0 mb-2">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+  <h1 class="h3 mb-1">Espace de suivi</h1>
+  <p class="text-muted mb-0">
+    {{ projet.sujet }} —
+    {% if interlocuteur %}échanges avec {{ interlocuteur.get_full_name|default:interlocuteur.username }}{% else %}encadrant académique à désigner{% endif %}
+  </p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-xl-9">
+    <div class="card mb-3">
+      <div class="card-body">
+        {% if fil %}
+          <ol class="list-unstyled mb-0" aria-label="Messages">
+            {% for m in fil %}
+              <li id="message-{{ m.pk }}" class="d-flex mb-3 {% if m.auteur_id == user.pk %}justify-content-end{% endif %}">
+                <div class="p-3 rounded-3 border {% if m.auteur_id == user.pk %}bg-primary-subtle border-primary-subtle{% else %}bg-body-tertiary{% endif %}"
+                     style="max-width: 85%;">
+                  <div class="small d-flex flex-wrap gap-2 mb-1">
+                    <span class="fw-semibold">{% if m.auteur_id == user.pk %}Vous{% else %}{{ m.auteur.get_full_name|default:m.auteur.username }}{% endif %}</span>
+                    <span class="text-muted">{{ m.date|date:"d/m/Y à H:i" }}</span>
+                  </div>
+                  <div style="white-space: pre-line;">{{ m.contenu }}</div>
+                  {% if m.piece_jointe %}
+                    <a href="{{ m.piece_jointe.url }}" target="_blank" class="small d-inline-block mt-2">
+                      <i class="bi bi-paperclip me-1"></i>{{ m.nom_piece_jointe }}
+                    </a>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          {% include "partials/_empty_state.html" with icon="chat-dots" title="Aucun message" text="Posez une question, partagez un point d'avancement ou un compte rendu de réunion." %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if projet.encadrant_acad %}
+      <div class="card">
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+              <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label small fw-semibold">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Envoyer</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-info">
+        <i class="bi bi-hourglass-split me-1"></i>
+        L'espace de suivi s'ouvrira dès qu'un encadrant académique aura pris en charge le projet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

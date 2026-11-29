@@ -23,7 +23,7 @@ Pas de Docker ni d'intégration continue : le projet se lance avec `python manag
 | `accounts` | Utilisateurs, rôles, inscription/connexion, profils, tableaux de bord, tableau analytique | `User`, `Domaine`, `ProfilEtudiant`, `ProfilEncadrantPro` |
 | `offres` | Offres de stage/PFE et leur validation | `Offre` |
 | `candidatures` | Candidatures des étudiants | `Candidature` |
-| `pfe` | Projets PFE, cycle de vie, livrables et versions, affectation, charge | `ProjetPFE`, `HistoriqueStatut`, `Livrable` |
+| `pfe` | Projets PFE, cycle de vie, livrables et versions, affectation, charge, espace de suivi | `ProjetPFE`, `HistoriqueStatut`, `Livrable`, `MessageSuivi`, `LectureSuivi` |
 | `soutenances` | Salles, créneaux, planning, conflits, convocations, notes | `Salle`, `Creneau`, `Soutenance`, `NoteSoutenance` |
 | `notifications` | Notifications internes | `Notification` |
 | `documents` | Convention de stage, attestation, procès-verbal de soutenance | `Document` |
@@ -119,6 +119,7 @@ seuls les projets `TERMINE` sont proposés à la planification ; la notation est
 | Conflit de planning : créneaux qui se chevauchent **et** même salle ou même membre du jury | `soutenances/conflits.py` (`conflits_pour`, `detecter_conflits`, `alternatives`) |
 | Une soutenance ne peut être déplacée que tant que le projet est « soutenance planifiée » | `soutenances/views.py` (`_soutenance_modifiable`) |
 | Documents : convention si le projet vient d'une offre ; attestation et PV quand le projet est « Soutenu ». Les données sont figées dans `Document.donnees` à la génération ; régénérer garde la référence (`CONV-AAAA-NNNN`, `ATT-…`, `PV-…`) et incrémente la version | `documents/services.py` |
+| Espace de suivi : conversation réservée à l'étudiant et à son encadrant académique ; non-lus calculés depuis la dernière lecture (`LectureSuivi`) | `pfe/suivi.py`, `pfe/views.py` (`espace_suivi`) |
 | Convention : « À valider » à chaque génération ; seul l'encadrant pro de l'offre peut la valider ou demander une modification (mise à jour conditionnelle) ; validée = verrouillée | `documents/services.py` (`peut_valider`, `valider`, `demander_modification`) |
 
 ## 7. Notifications

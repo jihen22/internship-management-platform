@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from accounts.models import Domaine
@@ -208,3 +209,63 @@ def regrouper_versions(livrables):
     # Newest first; the id breaks ties between uploads in the same instant.
     groupes.sort(key=lambda g: (g[0].date_depot, g[0].pk), reverse=True)
     return groupes
+
+
+def valider_taille_piece_jointe(fichier):
+    if fichier.size > MessageSuivi.TAILLE_MAX:
+        raise ValidationError('La pièce jointe ne doit pas dépasser 10 Mo.')
+
+
+class MessageSuivi(models.Model):
+    """A message in the follow-up space of a PFE project (item 11).
+
+    The conversation is between the student and their academic supervisor.
+    """
+
+    TAILLE_MAX = 10 * 1024 * 1024
+
+    projet = models.ForeignKey(
+        ProjetPFE,
+        on_delete=models.CASCADE,
+        related_name='messages_suivi',
+        verbose_name='Projet PFE',
+    )
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='messages_suivi',
+        verbose_name='Auteur',
+    )
+    contenu = models.TextField('Message')
+    piece_jointe = models.FileField(
+        'Pièce jointe', upload_to='suivi/%Y/%m/', blank=True,
+        validators=[valider_taille_piece_jointe],
+    )
+    date = models.DateTimeField('Envoyé le', auto_now_add=True)
+
+    class Meta:
+        ordering = ['date', 'pk']
+        verbose_name = 'message de suivi'
+        verbose_name_plural = 'messages de suivi'
+
+    def __str__(self):
+        return f'{self.auteur} → {self.projet} : {self.contenu[:40]}'
+
+    @property
+    def nom_piece_jointe(self):
+        return self.piece_jointe.name.rsplit('/', 1)[-1] if self.piece_jointe else ''
+
+
+class LectureSuivi(models.Model):
+    """When a participant last read a project's follow-up space (for unread counts)."""
+
+    projet = models.ForeignKey(ProjetPFE, on_delete=models.CASCADE, related_name='lectures_suivi')
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+')
+    derniere_lecture = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['projet', 'utilisateur'], name='lecture_suivi_unique'),
+        ]
+        verbose_name = 'lecture du suivi'
+        verbose_name_plural = 'lectures du suivi'

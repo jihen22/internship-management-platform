@@ -33,7 +33,10 @@ la couleur d'accent. L'identifiant ne peut pas être modifié.
    l'encadrant marque le projet comme terminé.
 7. **Ma soutenance** : date, horaire, salle, jury, puis la moyenne une fois notée.
    **« Ma convocation »** ouvre la convocation imprimable (« Imprimer / Enregistrer en PDF »).
-8. **Mes documents** (« Mon PFE ») : convention de stage, attestation et procès-verbal une fois
+8. **Espace de suivi** (« Mon PFE » → « Espace de suivi ») : échanger avec votre encadrant
+   académique (questions, points d'avancement, comptes rendus), avec une pièce jointe si besoin
+   (10 Mo max.). Le nombre de messages non lus s'affiche sur le bouton ; chaque message est notifié.
+9. **Mes documents** (« Mon PFE ») : convention de stage, attestation et procès-verbal une fois
    générés par l'administration.
 
 ## 2. Encadrant professionnel (entreprise)
@@ -71,7 +74,8 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
 3. **Livrables à valider** : chaque dépôt (version la plus récente) avec, s'il s'agit d'une
    nouvelle version, la version précédente et votre remarque. « Valider » ou « À corriger »
    avec des instructions ; l'étudiant est notifié.
-4. **Mes étudiants** : suivi des projets ; **« Terminer »** quand au moins un livrable est
+4. **Mes étudiants** : suivi des projets ; le bouton **« Suivi »** ouvre l'espace d'échange avec
+   l'étudiant (avec le nombre de messages non lus) ; **« Terminer »** quand au moins un livrable est
    validé et qu'aucun n'attend de relecture (le projet devient planifiable en soutenance),
    **« Rouvrir »** pour revenir en arrière tant que la soutenance n'est pas planifiée.
 5. **Ma charge** : projets actifs par rapport à la capacité (jauge verte / orange / rouge),
