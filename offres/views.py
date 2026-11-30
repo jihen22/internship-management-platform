@@ -12,6 +12,8 @@ from accounts.mixins import RoleRequiredMixin, role_required
 from accounts.models import Domaine, Entreprise, User
 from candidatures.models import Candidature
 from notifications.services import notify
+from journal.models import Action
+from journal.services import enregistrer
 
 from accounts.models import ProfilEtudiant
 
@@ -266,6 +268,7 @@ def valider_offre(request, pk):
     offre.date_publication = timezone.now()
     offre.motif_refus = ''
     offre.save(update_fields=['status', 'date_publication', 'motif_refus'])
+    enregistrer(Action.OFFRE_VALIDEE, f"Offre « {offre.titre} » validée et publiée.", objet=offre)
     notify(
         offre.encadrant_pro,
         f'Votre offre « {offre.titre} » a été validée et publiée.',
@@ -282,6 +285,7 @@ def refuser_offre(request, pk):
     offre.status = Offre.Status.REFUSEE
     offre.motif_refus = request.POST.get('motif', '').strip()
     offre.save(update_fields=['status', 'motif_refus'])
+    enregistrer(Action.OFFRE_REFUSEE, f"Offre « {offre.titre} » refusée.", objet=offre, motif=offre.motif_refus)
     suffix = f' Motif : {offre.motif_refus}' if offre.motif_refus else ''
     notify(
         offre.encadrant_pro,

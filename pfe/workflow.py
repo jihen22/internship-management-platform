@@ -20,6 +20,9 @@ from typing import Callable, Optional
 
 from django.db import transaction
 
+from journal.models import Action
+from journal.services import enregistrer
+
 from .models import HistoriqueStatut, Livrable, ProjetPFE
 from .suggestion import raison_refus
 
@@ -141,6 +144,11 @@ def appliquer(projet, nom, auteur=None, **params):
             raise TransitionInterdite("Le projet a été modifié entre-temps, rechargez la page.")
         HistoriqueStatut.objects.create(
             projet=projet, ancien=transition.source, nouveau=transition.cible, auteur=auteur,
+        )
+        enregistrer(
+            Action.STATUT_PROJET,
+            f"Projet « {projet.sujet} » : {S(transition.source).label} → {S(transition.cible).label}.",
+            objet=projet, acteur=auteur, transition=nom,
         )
 
     for champ, valeur in changes.items():

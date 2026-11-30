@@ -17,6 +17,7 @@ urlpatterns = [
     path('soutenances/', include('soutenances.urls')),
     path('notifications/', include('notifications.urls')),
     path('documents/', include('documents.urls')),
+    path('journal/', include('journal.urls')),
 ]
 
 # Serve uploaded media (CVs) in development.

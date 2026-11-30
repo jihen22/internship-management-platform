@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 15 done (2026-11-30).
+Audit date: 2026-11-28. Last update: item 23 done (2026-11-30).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 362 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
+`python manage.py test` → **Ran 371 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
@@ -17,6 +17,7 @@ Method: I read the code only and changed nothing.
 | candidatures | 3 |
 | offres | 41 |
 | documents | 29 |
+| journal | 9 |
 | crud (whole platform) | 3 in `crud/test_parcours.py` |
 
 ## Definition of done (CLAUDE.md)
@@ -33,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **94 j** | 168 j | **56.0 %** |
-| Non-AI items | **94 j** | 107 j | **87.9 %** |
+| All items | **97 j** | 168 j | **57.7 %** |
+| Non-AI items | **97 j** | 107 j | **90.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 36 (6 j) + 38 (4 j) = 94 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 35 (6 j) + 36 (6 j) + 38 (4 j) = 97 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 24 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 35, 36, 38 |
+| DONE | 25 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 35, 36, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 15 | 9, 23, 24–34, 37, 39 |
+| NOT STARTED | 14 | 9, 24–34, 37, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -74,7 +75,7 @@ PARTIAL items count for 0 j.
 | 20 | Detect / fix scheduling conflicts | 5 | Web | **DONE** | Detection: `soutenances/conflits.py` (`conflits_pour`: same room or same jury member in overlapping slots; `detecter_conflits`: whole upcoming planning; `alternatives`: free slot + room for the whole jury, closest first). Prevention: `SoutenanceForm.clean` refuses a conflicting plan or change and the page proposes alternatives (`soutenances/forms.py:54`, `soutenances/views.py:281`). Resolution: `modifier_soutenance` (move / change jury, participants notified, only « soutenance planifiée »), `deplacer_soutenance` (one-click move to a suggestion, re-checked), `conflits` page (`soutenances/views.py:300-370`, `templates/soutenances/conflits.html`). Visibility: conflict cells and badges in `templates/soutenances/planning.html`, alert with count on the planning page and the admin dashboard. Tests: `soutenances/test_conflits.py` (21 tests) | — |
 | 21 | Jury: notice, schedule, reports, grades | 5 | Web | **DONE** | Notice: `soutenances/views.py:95` (`convocation`: printable notice with reference, date and time range, room, project, supervisor, jury, instructions; open to that defense's jury, student and the admin), `templates/soutenances/convocation.html`, print styles in `accounts/static/css/theme.css`. Reports: `soutenances/views.py:111` (`dossier`: project + latest version of each deliverable with status and download, jury of that defense and admin only), `templates/soutenances/dossier.html`. Schedule: `mes_soutenances` (links to notice and file). Grades: `saisir_notes` (items 14, 19). Tests: `soutenances/test_convocation.py` (12 tests) | — |
 | 22 | Student: defense schedule + notice | 2 | Web | **DONE** | Schedule: `soutenances/views.py` (`ma_soutenance`), `templates/soutenances/ma_soutenance.html` (date and time range, room, jury, average) with a « Ma convocation » button. Notice: same printable `convocation` as item 21 with student instructions; a student can only open their own. The planning notification says the notice is available. Tests: `soutenances/test_convocation.py` (`StudentDefenseTests` + student notice test) | — |
-| 23 | Log of critical actions | 3 | Web | NOT STARTED | No log/audit model. Django admin's `LogEntry` does not track the app's views. | Everything. |
+| 23 | Log of critical actions | 3 | Web | **DONE** | App `journal`: `EntreeJournal` (date, person and their role at that time, action, object, description, IP address, details) + migration `journal/migrations/0001_initial.py`; `journal/services.py` (`enregistrer`, never blocks the action), `journal/middleware.py` (current request for the IP), `journal/signaux.py` (logins, failed logins without the password, logouts, changes of role / staff / superuser / active from any page including the Django admin). Recorded actions: password changes, offer approval and refusal, application decisions, every project status change (`pfe/workflow.py:appliquer`), deliverable reviews, internship evaluations, defense planning / changes / moves, grades, document generation, agreement approval and change requests. Page: `journal/views.py` (admin only, filters by category, action, role, dates and text, 50 per page, CSV export, figures for 24 h), URL `journal:journal`, `templates/journal/journal.html`, sidebar link; read-only in the Django admin (no add, change or delete). Tests: `journal/tests.py` (9 tests) | — |
 | 24 | Standalone async AI service | 5 | AI | NOT STARTED | No `ia` app, no async worker. | Everything. |
 | 25 | Extract skills from CVs + embeddings | 5 | AI | NOT STARTED | No code. | Everything. |
 | 26 | CV–offer match score shown to the student | 8 | Mixed | NOT STARTED | No score field or score display. | Everything (web part + AI part). |
@@ -94,11 +95,9 @@ PARTIAL items count for 0 j.
 
 ## Next non-AI items to build (dependency order)
 
-1. **Item 23: log of critical actions** (3 j).
-   - Can reuse the status history (item 14), document generations (item 17) and approvals (item 18).
-2. **Item 37: stable production URL** (5 j).
+1. **Item 37: stable production URL** (5 j).
    - Deployment with SQLite, after the features.
-3. **Item 39: final acceptance testing** (5 j).
+2. **Item 39: final acceptance testing** (5 j).
    - Last, once everything is online.
 
 After these: AI items (9, 24–34) → 39 (final acceptance).
@@ -431,3 +430,13 @@ Files changed: `offres/views.py`, `offres/models.py`, `offres/correspondance.py`
 - Checked in the browser on a copy of the database. 362 tests pass.
 
 Files changed: `pfe/models.py`, `pfe/migrations/0008_evaluation_stage.py` (new), `pfe/stage.py` (new), `pfe/suivi.py`, `pfe/forms.py`, `pfe/views.py`, `pfe/urls.py`, `soutenances/views.py`, `accounts/views.py`, templates (`pfe/mes_stagiaires.html`, `pfe/evaluer_stage.html`, `pfe/_evaluation_stage.html` new; `mon_pfe.html`, `mes_etudiants.html`, `suivi.html`, `soutenances/dossier.html`, `_sidebar.html`, pro dashboard), `accounts/static/css/theme.css`, `seed_showcase`, `pfe/test_stage_pro.py` (new), docs.
+
+### Item 23: log of critical actions (done 2026-11-30)
+
+- New app `journal`: one read-only line per critical action, with the person, their role at that time, the object, the date and the IP address.
+- Recorded: logins, failed logins (the typed username only, never the password), logouts, password changes, changes of role or admin rights (also from the Django admin), offer approval and refusal, application decisions, every project status change, deliverable reviews, internship evaluations, defense planning and changes, grades, documents generated, agreement approval and change requests.
+- « Journal des actions » (admin): figures for the last 24 hours (actions, failed logins), filters by category, action, role, dates and text, CSV export (opens in Excel). Failed logins and rights changes are flagged in red. Nobody can edit or delete the log, not even in the Django admin.
+- Writing the log can never block the action itself (errors are only reported in the server log).
+- Checked in the browser on a copy of the database. 371 tests pass.
+
+Files changed: `journal/` (new app: models, services, middleware, signals, views, urls, admin, tests, migration), `crud/settings.py`, `crud/urls.py`, `pfe/workflow.py`, `pfe/views.py`, `offres/views.py`, `candidatures/views.py`, `soutenances/views.py`, `documents/views.py`, `accounts/views.py`, `templates/journal/journal.html` (new), `templates/partials/_sidebar.html`, `accounts/static/css/theme.css`, docs.

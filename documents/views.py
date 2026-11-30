@@ -9,6 +9,8 @@ from django.views.decorators.http import require_POST
 from accounts.mixins import role_required
 from accounts.models import User
 from notifications.services import notify
+from journal.models import Action
+from journal.services import enregistrer
 from pfe.models import ProjetPFE
 
 from .models import Document
@@ -79,6 +81,8 @@ def generer_document(request, projet_pk, type_):
     for user in destinataires:
         notify(user, f"Le document « {libelle} » ({document.reference}) du projet « {projet.sujet} » {verbe}.", lien)
     etat = 'généré' if cree else f'régénéré (version {document.version})'
+    enregistrer(Action.DOCUMENT_GENERE, f"Document {document.reference} ({libelle}) {etat} — projet « {projet.sujet} ».",
+                objet=document, version=document.version)
     messages.success(request, f"Document {document.reference} ({libelle}) {etat}.")
     return redirect('documents:liste')
 
@@ -141,6 +145,7 @@ def valider_convention(request, pk):
         messages.error(request, "Cette convention n'est pas (ou plus) en attente de validation.")
         return redirect('documents:voir', pk=document.pk)
     entreprise = document.donnees.get('entreprise') or "L'entreprise"
+    enregistrer(Action.CONVENTION_VALIDEE, f"Convention {document.reference} validée par l'entreprise.", objet=document)
     _prevenir(document, f"{entreprise} a validé la convention {document.reference} du projet « {document.projet.sujet} ».")
     messages.success(request, f"Convention {document.reference} validée : le stage est officialisé.")
     return redirect('documents:voir', pk=document.pk)
@@ -157,6 +162,8 @@ def demander_modification_convention(request, pk):
     if not peut_valider(request.user, document) or not demander_modification(document, request.user, commentaire):
         messages.error(request, "Cette convention n'est pas (ou plus) en attente de validation.")
         return redirect('documents:voir', pk=document.pk)
+    enregistrer(Action.CONVENTION_A_MODIFIER, f"Modification demandée sur la convention {document.reference}.",
+                objet=document, commentaire=commentaire)
     _prevenir(document, f"Modification demandée sur la convention {document.reference} : {commentaire}")
     messages.info(request, "Votre demande de modification a été transmise à l'administration.")
     return redirect('documents:voir', pk=document.pk)

@@ -7,6 +7,8 @@ from django.views.generic import ListView
 from accounts.mixins import RoleRequiredMixin, role_required
 from accounts.models import ProfilEtudiant, User
 from notifications.services import notify
+from journal.models import Action
+from journal.services import enregistrer
 from offres.models import Offre
 
 from .forms import CandidatureForm
@@ -105,6 +107,9 @@ def accepter_candidature(request, pk):
     candidature = get_object_or_404(Candidature, pk=pk, offre__encadrant_pro=request.user)
     candidature.status = Candidature.Status.ACCEPTEE
     candidature.save(update_fields=['status'])
+    enregistrer(Action.CANDIDATURE_ACCEPTEE,
+                f"Candidature de {candidature.etudiant.username} à « {candidature.offre.titre} » acceptée.",
+                objet=candidature)
     notify(
         candidature.etudiant,
         f'Votre candidature à « {candidature.offre.titre} » a été acceptée.',
@@ -120,6 +125,9 @@ def refuser_candidature(request, pk):
     candidature = get_object_or_404(Candidature, pk=pk, offre__encadrant_pro=request.user)
     candidature.status = Candidature.Status.REFUSEE
     candidature.save(update_fields=['status'])
+    enregistrer(Action.CANDIDATURE_REFUSEE,
+                f"Candidature de {candidature.etudiant.username} à « {candidature.offre.titre} » refusée.",
+                objet=candidature)
     notify(
         candidature.etudiant,
         f'Votre candidature à « {candidature.offre.titre} » a été refusée.',

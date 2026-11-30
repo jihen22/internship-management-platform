@@ -13,6 +13,8 @@ from documents.models import Document
 from offres.models import Offre
 from offres.views import offres_a_valider_pour
 from pfe.charge import charge_encadrant
+from journal.models import Action
+from journal.services import enregistrer
 from pfe import stage as pfe_stage
 from pfe.models import ProjetPFE
 from soutenances.conflits import detecter_conflits
@@ -213,6 +215,7 @@ def _gerer_sections(request, sections, profil=None):
             if section == 'securite':
                 # Without this, changing the password would log the user out.
                 update_session_auth_hash(request, saved)
+                enregistrer(Action.MOT_DE_PASSE, f'Mot de passe modifié par {saved.username}.', objet=saved)
             messages.success(request, SECTION_MESSAGES[section])
             return forms_, section, redirect(f"{reverse('accounts:preferences')}#{section}")
         forms_[section] = form  # show the form again with its errors

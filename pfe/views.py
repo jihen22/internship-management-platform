@@ -11,6 +11,8 @@ from accounts.mixins import role_required
 from accounts.models import User
 from candidatures.models import Candidature
 from notifications.services import notify
+from journal.models import Action
+from journal.services import enregistrer
 
 from .charge import charge_encadrant
 from . import stage, suivi
@@ -44,6 +46,9 @@ def _valider_livrable(request, livrable):
         livrable.commentaire_encadrant = commentaire
         fields.append('commentaire_encadrant')
     livrable.save(update_fields=fields)
+    enregistrer(Action.LIVRABLE_VALIDE,
+                f"Livrable « {livrable.titre} » (v{livrable.version}) validé — projet « {livrable.projet.sujet} ».",
+                objet=livrable)
 
     notify(
         livrable.projet.etudiant,
@@ -62,6 +67,9 @@ def _demander_corrections(request, livrable):
         livrable.commentaire_encadrant = commentaire
         fields.append('commentaire_encadrant')
     livrable.save(update_fields=fields)
+    enregistrer(Action.LIVRABLE_A_CORRIGER,
+                f"Corrections demandées sur « {livrable.titre} » (v{livrable.version}) — projet « {livrable.projet.sujet} ».",
+                objet=livrable)
 
     suffix = f" Remarque : {commentaire}" if commentaire else ""
     notify(
@@ -555,6 +563,9 @@ def evaluer_stage(request, pk):
             evaluation.projet = projet
             evaluation.evaluateur = request.user
             evaluation.save()
+            enregistrer(Action.EVALUATION_STAGE,
+                        f"Évaluation du stage « {projet.sujet} » {'créée' if nouvelle else 'modifiée'} : {evaluation.note}/20.",
+                        objet=evaluation)
             auteur = request.user.get_full_name() or request.user.username
             verbe = 'a évalué' if nouvelle else 'a mis à jour l\'évaluation de'
             for destinataire in (projet.etudiant, projet.encadrant_acad):

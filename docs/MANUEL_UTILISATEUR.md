@@ -134,7 +134,14 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
    l'entreprise l'a validée ou a demandé une modification (avec son commentaire) ; une convention
    validée ne peut plus être régénérée. Chaque document s'imprime ou
    s'enregistre en PDF depuis le navigateur.
-7. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
+7. **Journal des actions** : la trace des actions critiques (connexions et échecs de connexion,
+   changements de mot de passe, de rôle ou de droits, validation des offres, décisions sur les
+   candidatures, changements de statut des projets, relecture des livrables, soutenances et notes,
+   documents, conventions, évaluations de stage), avec la personne, son rôle, la date et l'adresse IP.
+   Filtres par catégorie, action, rôle, période et texte ; export CSV. Le journal ne peut être ni
+   modifié ni effacé, même depuis l'administration Django. Les connexions échouées et les changements
+   de droits sont signalés en rouge.
+8. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
    administrateurs ; fixer le domaine et la capacité des encadrants académiques.
 
 ## 5. Membre du jury

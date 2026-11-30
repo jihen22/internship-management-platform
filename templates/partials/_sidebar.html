@@ -92,6 +92,9 @@
         <a class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}" href="{% url 'documents:liste' %}">
           <i class="bi bi-file-earmark-text"></i> Documents
         </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'journal' %}active{% endif %}" href="{% url 'journal:journal' %}">
+          <i class="bi bi-journal-text"></i> Journal des actions
+        </a>
         <a class="nav-link" href="{% url 'admin:index' %}">
           <i class="bi bi-shield-lock"></i> Administration Django
         </a>

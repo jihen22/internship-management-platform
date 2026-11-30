@@ -27,6 +27,7 @@ Pas de Docker ni d'intégration continue : le projet se lance avec `python manag
 | `soutenances` | Salles, créneaux, planning, conflits, convocations, notes | `Salle`, `Creneau`, `Soutenance`, `NoteSoutenance` |
 | `notifications` | Notifications internes | `Notification` |
 | `documents` | Convention de stage, attestation, procès-verbal de soutenance | `Document` |
+| `journal` | Journal des actions critiques (traçabilité) : `enregistrer()` appelé après chaque action sensible, signaux pour les connexions et les changements de droits, middleware qui mémorise la requête (adresse IP) | `EntreeJournal` |
 
 Le projet Django s'appelle `crud` (`crud/settings.py`, `crud/urls.py`).
 L'app `ia` prévue par le cahier des charges n'existe pas encore (voir §8).

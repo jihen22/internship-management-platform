@@ -11,6 +11,8 @@ from django.urls import reverse
 from accounts.mixins import role_required
 from accounts.models import User
 from notifications.services import notify
+from journal.models import Action
+from journal.services import enregistrer
 from pfe.models import EvaluationStage, Livrable, ProjetPFE, regrouper_versions
 from pfe.workflow import ETATS_NOTATION_OUVERTE, TransitionInterdite, appliquer, peut
 
@@ -235,7 +237,10 @@ def saisir_notes(request, pk):
         )
         form = NoteSoutenanceForm(request.POST, instance=instance)
         if form.is_valid():
-            form.save()
+            note = form.save()
+            enregistrer(Action.NOTE_SAISIE,
+                        f"Note {note.note}/20 {'modifiée' if note_obj else 'saisie'} pour la soutenance de « {soutenance.projet.sujet} ».",
+                        objet=soutenance, note=note.note)
             messages.success(
                 request,
                 f"La note pour le projet « {soutenance.projet.sujet} » a bien été enregistrée.",
@@ -329,6 +334,9 @@ def planifier_soutenance(request):
                 except TransitionInterdite as exc:
                     form.add_error('projet', str(exc))
                 else:
+                    enregistrer(Action.SOUTENANCE_PLANIFIEE,
+                                f"Soutenance de « {projet.sujet} » planifiée : {soutenance.creneau}, {soutenance.salle}.",
+                                objet=soutenance)
                     _notify_soutenance(soutenance)
                     messages.success(
                         request,
@@ -383,6 +391,9 @@ def modifier_soutenance(request, pk):
         form = ModifierSoutenanceForm(request.POST, instance=soutenance)
         if form.is_valid():
             soutenance = form.save()
+            enregistrer(Action.SOUTENANCE_MODIFIEE,
+                        f"Soutenance de « {soutenance.projet.sujet} » modifiée : {soutenance.creneau}, {soutenance.salle}.",
+                        objet=soutenance)
             _notify_soutenance(soutenance, deplacee=True, anciens_membres=anciens_membres)
             messages.success(request, f"La soutenance de « {soutenance.projet.sujet} » a été modifiée.")
             return redirect(_page_suivante(request, 'soutenances:planning'))
@@ -406,6 +417,9 @@ def deplacer_soutenance(request, pk):
         soutenance.creneau = creneau
         soutenance.salle = salle
         soutenance.save(update_fields=['creneau', 'salle'])
+        enregistrer(Action.SOUTENANCE_MODIFIEE,
+                    f"Soutenance de « {soutenance.projet.sujet} » déplacée : {creneau}, {salle}.",
+                    objet=soutenance)
         _notify_soutenance(soutenance, deplacee=True)
         messages.success(
             request, f"Soutenance de « {soutenance.projet.sujet} » déplacée : {creneau}, {salle}.")
