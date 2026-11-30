@@ -1,0 +1,73 @@
+{% extends "base_app.html" %}
+
+{% block title %}Évaluation du stage — {{ projet.etudiant.get_full_name|default:projet.etudiant.username }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'pfe:mes_stagiaires' %}" class="btn btn-sm btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Mes stagiaires</a>
+<h1 class="h3 mb-1">Évaluation du stage</h1>
+<p class="text-muted mb-4">
+  {{ projet.etudiant.get_full_name|default:projet.etudiant.username }} — {{ projet.sujet }}.
+  L'évaluation est transmise à l'étudiant(e), à son encadrant académique et au jury de soutenance.
+</p>
+
+<div class="row justify-content-center">
+  <div class="col-xl-9">
+    {% if raison %}<div class="alert alert-info"><i class="bi bi-info-circle me-1"></i>{{ raison }}</div>{% endif %}
+
+    {% if raison and evaluation %}
+      {% include "pfe/_evaluation_stage.html" %}
+    {% elif not raison %}
+      <form method="post" novalidate class="card">
+        {% csrf_token %}
+        <div class="card-body p-4">
+          <h2 class="h6 text-uppercase text-muted mb-3">Critères (1 = insuffisant, 5 = excellent)</h2>
+          {% for field in form %}
+            {% if field.name in "competences_techniques autonomie communication integration qualite_travail" %}
+              <div class="eval-row">
+                <span class="eval-label">{{ field.label }}</span>
+                <div class="eval-scale" role="radiogroup" aria-label="{{ field.label }}">
+                  {% for radio in field %}
+                    <label class="eval-choice">
+                      <input type="radio" name="{{ field.html_name }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %}>
+                      <span>{{ radio.choice_label }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+                {% for error in field.errors %}<div class="text-danger small w-100">{{ error }}</div>{% endfor %}
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          <hr class="my-4">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="{{ form.note.id_for_label }}" class="form-label fw-semibold">{{ form.note.label }}</label>
+              <div class="input-group">{{ form.note }}<span class="input-group-text">/20</span></div>
+              <div class="form-text">{{ form.note.help_text }}</div>
+              {% for error in form.note.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-8 d-flex align-items-center">
+              <div class="form-check form-switch mt-md-3">
+                {{ form.recommande }}
+                <label class="form-check-label" for="{{ form.recommande.id_for_label }}">{{ form.recommande.label }}</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.points_forts.id_for_label }}" class="form-label">{{ form.points_forts.label }}</label>
+              {{ form.points_forts }}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.axes_amelioration.id_for_label }}" class="form-label">{{ form.axes_amelioration.label }}</label>
+              {{ form.axes_amelioration }}
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent d-flex justify-content-end gap-2 p-3">
+          <a href="{% url 'pfe:mes_stagiaires' %}" class="btn btn-outline-secondary">Annuler</a>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> {% if evaluation %}Mettre à jour{% else %}Envoyer l'évaluation{% endif %}</button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

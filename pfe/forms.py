@@ -4,7 +4,7 @@ from accounts.forms import BootstrapFormMixin
 from accounts.models import User
 from offres.models import Offre
 
-from .models import Livrable, MessageSuivi, ProjetPFE
+from .models import EvaluationStage, Livrable, MessageSuivi, ProjetPFE
 from .suggestion import raison_refus
 
 
@@ -100,6 +100,28 @@ class ProjetEncadrantForm(BootstrapFormMixin, forms.ModelForm):
             if erreur:
                 raise forms.ValidationError(erreur)
         return cleaned
+
+
+class EvaluationStageForm(BootstrapFormMixin, forms.ModelForm):
+    """The company supervisor's evaluation (item 15): 5 criteria out of 5, a grade, comments."""
+
+    NOTES = [(i, str(i)) for i in range(1, 6)]
+
+    class Meta:
+        model = EvaluationStage
+        fields = ('competences_techniques', 'autonomie', 'communication', 'integration', 'qualite_travail',
+                  'note', 'points_forts', 'axes_amelioration', 'recommande')
+        widgets = {
+            'note': forms.NumberInput(attrs={'step': '0.25', 'min': 0, 'max': 20}),
+            'points_forts': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Ce que le stagiaire a particulièrement réussi…'}),
+            'axes_amelioration': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Ce qui pourrait progresser…'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for champ, _ in EvaluationStage.CRITERES:
+            self.fields[champ] = forms.TypedChoiceField(
+                label=self.fields[champ].label, choices=self.NOTES, coerce=int, widget=forms.RadioSelect)
 
 
 class MessageSuiviForm(BootstrapFormMixin, forms.ModelForm):

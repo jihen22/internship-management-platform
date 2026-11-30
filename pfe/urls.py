@@ -19,5 +19,7 @@ urlpatterns = [
     path('affectations/<int:pk>/liberer/', views.liberer_projet, name='liberer_projet'),
     path('<int:pk>/terminer/', views.terminer_projet, name='terminer_projet'),
     path('<int:projet_pk>/suivi/', views.espace_suivi, name='suivi'),
+    path('stagiaires/', views.mes_stagiaires, name='mes_stagiaires'),
+    path('<int:pk>/evaluation/', views.evaluer_stage, name='evaluer_stage'),
     path('<int:pk>/rouvrir/', views.rouvrir_projet, name='rouvrir_projet'),
 ]

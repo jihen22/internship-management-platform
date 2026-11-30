@@ -4,14 +4,14 @@
 
 {% block content %}
 <div class="mb-3">
-  <a href="{% if user.pk == projet.etudiant_id %}{% url 'pfe:mon_pfe' %}{% else %}{% url 'pfe:mes_etudiants' %}{% endif %}"
+  <a href="{{ retour }}"
      class="btn btn-sm btn-link px-0 mb-2">
     <i class="bi bi-arrow-left"></i> Retour
   </a>
   <h1 class="h3 mb-1">Espace de suivi</h1>
   <p class="text-muted mb-0">
     {{ projet.sujet }} —
-    {% if interlocuteur %}échanges avec {{ interlocuteur.get_full_name|default:interlocuteur.username }}{% else %}encadrant académique à désigner{% endif %}
+    {% if autres %}échanges avec {% for u in autres %}{{ u.get_full_name|default:u.username }}{% if u.pk == projet.encadrant_acad_id %} (encadrant académique){% elif u.pk == projet.etudiant_id %} (étudiant){% else %} (entreprise){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% if not projet.encadrant_acad %} — encadrant académique à désigner{% endif %}
   </p>
 </div>
 

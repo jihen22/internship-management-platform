@@ -13,6 +13,7 @@ from documents.models import Document
 from offres.models import Offre
 from offres.views import offres_a_valider_pour
 from pfe.charge import charge_encadrant
+from pfe import stage as pfe_stage
 from pfe.models import ProjetPFE
 from soutenances.conflits import detecter_conflits
 
@@ -113,6 +114,10 @@ def dashboard_encadrant_pro(request):
         'conventions_a_valider': Document.objects.filter(
             type=Document.Type.CONVENTION, validation=Document.Validation.A_VALIDER,
             projet__offre__encadrant_pro=request.user,
+        ).count(),
+        'stagiaires_count': ProjetPFE.objects.filter(offre__encadrant_pro=request.user).count(),
+        'evaluations_a_faire': ProjetPFE.objects.filter(
+            offre__encadrant_pro=request.user, status__in=pfe_stage.ETATS_EVALUATION, evaluation_stage__isnull=True,
         ).count(),
     }
     return render(request, 'accounts/dashboards/encadrant_pro.html', context)

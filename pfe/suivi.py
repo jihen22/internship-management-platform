@@ -1,4 +1,8 @@
-"""Follow-up space between a student and their academic supervisor (backlog item 11)."""
+"""Follow-up space of a PFE project (backlog item 11).
+
+Participants: the student, the academic supervisor and, when the project comes from a
+company offer, the company supervisor of that offer (item 15).
+"""
 
 from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.utils import timezone
@@ -6,13 +10,17 @@ from django.utils import timezone
 from .models import LectureSuivi, MessageSuivi
 
 
+def encadrant_pro(projet):
+    return projet.offre.encadrant_pro if projet.offre_id else None
+
+
 def participants(projet):
-    """The people in the conversation: the student and the academic supervisor."""
-    return [u for u in (projet.etudiant, projet.encadrant_acad) if u is not None]
+    """The people in the conversation: student, academic supervisor, company supervisor."""
+    return [u for u in (projet.etudiant, projet.encadrant_acad, encadrant_pro(projet)) if u is not None]
 
 
 def peut_acceder(user, projet):
-    return user.pk in (projet.etudiant_id, projet.encadrant_acad_id)
+    return user.pk in {u.pk for u in participants(projet)}
 
 
 def marquer_lu(user, projet):

@@ -11,7 +11,7 @@ from django.urls import reverse
 from accounts.mixins import role_required
 from accounts.models import User
 from notifications.services import notify
-from pfe.models import Livrable, ProjetPFE, regrouper_versions
+from pfe.models import EvaluationStage, Livrable, ProjetPFE, regrouper_versions
 from pfe.workflow import ETATS_NOTATION_OUVERTE, TransitionInterdite, appliquer, peut
 
 from .conflits import alternatives, conflits_pour, detecter_conflits, ids_en_conflit
@@ -122,6 +122,7 @@ def dossier(request, pk):
     groupes = regrouper_versions(livrables)
     return render(request, 'soutenances/dossier.html', {
         'pv': soutenance.projet.documents.filter(type='PV').first(),
+        'evaluation_stage': EvaluationStage.objects.filter(projet=soutenance.projet).first(),
         'soutenance': soutenance,
         'livrables': groupes,
         'nb_valides': sum(1 for lv, _ in groupes if lv.status == Livrable.Status.VALIDE),

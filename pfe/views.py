@@ -13,10 +13,11 @@ from candidatures.models import Candidature
 from notifications.services import notify
 
 from .charge import charge_encadrant
-from . import suivi
+from . import stage, suivi
 from .suggestion import encadrants_avec_charge, raison_refus, suggerer_encadrants
-from .forms import LivrableForm, MessageSuiviForm, NouvelleVersionForm, ProjetEncadrantForm, ProjetPFEForm
-from .models import Livrable, ProjetPFE, regrouper_versions
+from .forms import (EvaluationStageForm, LivrableForm, MessageSuiviForm, NouvelleVersionForm,
+                    ProjetEncadrantForm, ProjetPFEForm)
+from .models import EvaluationStage, Livrable, ProjetPFE, regrouper_versions
 from .workflow import ETATS_DEPOT_OUVERT, TransitionInterdite, appliquer, peut
 
 
@@ -83,6 +84,7 @@ def _contexte_mon_pfe(projet):
         'depot_ouvert': projet.status in ETATS_DEPOT_OUVERT,
         'documents': projet.documents.all(),
         'messages_non_lus': suivi.non_lus(projet.etudiant, projet),
+        'evaluation_stage': EvaluationStage.objects.filter(projet=projet).first(),
     }
 
 
@@ -233,7 +235,8 @@ def mes_etudiants(request):
     """List all PFE projects supervised by the current academic supervisor."""
     projets = suivi.annoter_non_lus(
         ProjetPFE.objects.filter(encadrant_acad=request.user)
-        .select_related('etudiant', 'etudiant__profil_etudiant', 'offre', 'offre__encadrant_pro', 'offre__entreprise')
+        .select_related('etudiant', 'etudiant__profil_etudiant', 'offre', 'offre__encadrant_pro', 'offre__entreprise',
+                        'evaluation_stage')
         .prefetch_related('livrables')
         .order_by('-date_creation'),
         request.user,
@@ -465,7 +468,7 @@ def rouvrir_projet(request, pk):
 @login_required
 def espace_suivi(request, projet_pk):
     projet = get_object_or_404(
-        ProjetPFE.objects.select_related('etudiant', 'encadrant_acad'), pk=projet_pk,
+        ProjetPFE.objects.select_related('etudiant', 'encadrant_acad', 'offre', 'offre__encadrant_pro'), pk=projet_pk,
     )
     if not suivi.peut_acceder(request.user, projet):
         raise PermissionDenied
@@ -492,10 +495,77 @@ def espace_suivi(request, projet_pk):
 
     fil = list(projet.messages_suivi.select_related('auteur'))
     suivi.marquer_lu(request.user, projet)
+    autres = [u for u in suivi.participants(projet) if u.pk != request.user.pk]
     return render(request, 'pfe/suivi.html', {
         'projet': projet,
         'fil': fil,
         'form': form,
         'interlocuteur': projet.encadrant_acad if request.user.pk == projet.etudiant_id else projet.etudiant,
+        'autres': autres,
+        'retour': (reverse('pfe:mon_pfe') if request.user.pk == projet.etudiant_id
+                   else reverse('pfe:mes_stagiaires') if request.user.is_encadrant_pro
+                   else reverse('pfe:mes_etudiants')),
     })
 
+
+
+# ---------------------------------------------------------------------------
+# Company supervisor: their interns and the internship evaluation (item 15)
+# ---------------------------------------------------------------------------
+
+@role_required(User.Role.ENCADRANT_PRO)
+def mes_stagiaires(request):
+    """The projects that came from the company supervisor's offers, with their progress."""
+    projets = list(suivi.annoter_non_lus(
+        stage.projets_du_pro(request.user)
+        .select_related('etudiant', 'etudiant__profil_etudiant', 'encadrant_acad', 'offre', 'offre__entreprise',
+                        'soutenance', 'soutenance__creneau', 'soutenance__salle', 'evaluation_stage')
+        .prefetch_related('livrables', 'documents')
+        .order_by('-date_creation'),
+        request.user,
+    ))
+    etapes = list(ProjetPFE.Status)
+    for projet in projets:
+        projet.livrables_recents = regrouper_versions(projet.livrables.all())
+        projet.etape = etapes.index(projet.status) + 1
+        projet.convention = next((d for d in projet.documents.all() if d.type == 'CONVENTION'), None)
+        projet.raison_evaluation = stage.raison_pas_d_evaluation(request.user, projet)
+    a_evaluer = sum(1 for p in projets if p.raison_evaluation is None and not hasattr(p, 'evaluation_stage'))
+    return render(request, 'pfe/mes_stagiaires.html', {
+        'projets': projets, 'etapes': etapes, 'a_evaluer': a_evaluer,
+    })
+
+
+@role_required(User.Role.ENCADRANT_PRO)
+def evaluer_stage(request, pk):
+    """Write or correct the internship evaluation (company supervisor of the project's offer)."""
+    projet = get_object_or_404(
+        stage.projets_du_pro(request.user).select_related('etudiant', 'encadrant_acad', 'offre'), pk=pk)
+    evaluation = EvaluationStage.objects.filter(projet=projet).first()
+    raison = stage.raison_pas_d_evaluation(request.user, projet)
+
+    if request.method == 'POST':
+        if raison:
+            messages.error(request, raison)
+            return redirect('pfe:mes_stagiaires')
+        form = EvaluationStageForm(request.POST, instance=evaluation)
+        if form.is_valid():
+            nouvelle = evaluation is None
+            evaluation = form.save(commit=False)
+            evaluation.projet = projet
+            evaluation.evaluateur = request.user
+            evaluation.save()
+            auteur = request.user.get_full_name() or request.user.username
+            verbe = 'a évalué' if nouvelle else 'a mis à jour l\'évaluation de'
+            for destinataire in (projet.etudiant, projet.encadrant_acad):
+                if destinataire is not None:
+                    lien = reverse('pfe:mon_pfe') if destinataire == projet.etudiant else reverse('pfe:mes_etudiants')
+                    notify(destinataire, f"{auteur} (entreprise) {verbe} le stage « {projet.sujet} ».", lien)
+            messages.success(request, f"Évaluation du stage de {projet.etudiant.get_full_name() or projet.etudiant.username} enregistrée.")
+            return redirect('pfe:mes_stagiaires')
+    else:
+        form = EvaluationStageForm(instance=evaluation)
+
+    return render(request, 'pfe/evaluer_stage.html', {
+        'projet': projet, 'form': form, 'evaluation': evaluation, 'raison': raison,
+    })

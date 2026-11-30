@@ -52,6 +52,10 @@
           <i class="bi bi-inbox"></i> Candidatures reçues
         </a>
 
+        <div class="app-sidebar-section">Mes stagiaires</div>
+        <a class="nav-link {% if rn == 'mes_stagiaires' or rn == 'evaluer_stage' %}active{% endif %}" href="{% url 'pfe:mes_stagiaires' %}">
+          <i class="bi bi-people"></i> Mes stagiaires
+        </a>
         <a class="nav-link {% if rn == 'mes_conventions' %}active{% endif %}" href="{% url 'documents:mes_conventions' %}">
           <i class="bi bi-file-earmark-check"></i> Mes conventions
         </a>

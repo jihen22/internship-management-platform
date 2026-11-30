@@ -31,7 +31,7 @@
 
 <div class="row g-4">
   <div class="col-lg-4">
-    <div class="card h-100">
+    <div class="card">
       <div class="card-header fw-semibold"><i class="bi bi-info-circle me-1"></i> Projet</div>
       <div class="card-body">
         <dl class="mb-0 small">
@@ -55,6 +55,9 @@
         {% endif %}
       </div>
     </div>
+    {% if evaluation_stage %}
+      <div class="mt-4">{% include "pfe/_evaluation_stage.html" with evaluation=evaluation_stage %}</div>
+    {% endif %}
   </div>
 
   <div class="col-lg-8">

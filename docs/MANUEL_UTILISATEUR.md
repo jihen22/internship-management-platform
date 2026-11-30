@@ -69,7 +69,14 @@ poste obligatoires). Si l'entreprise est déjà inscrite (même nom), vous la re
    peut être corrigée et soumise de nouveau. Après la date limite, les étudiants ne peuvent plus postuler.
 3. **Candidatures reçues** : liste filtrable par offre, CV et lettre ; « Accepter » ou
    « Refuser » (l'étudiant est notifié).
-4. **Mes conventions** : quand l'administration génère la convention de stage d'un stagiaire,
+4. **Mes stagiaires** : les étudiants recrutés sur vos offres, avec l'étape du projet, les derniers
+   livrables (téléchargeables), l'encadrant académique, la soutenance et la convention.
+   « Espace de suivi » : vous échangez avec l'étudiant et son encadrant académique.
+   **« Évaluer le stage »** (dès que l'encadrant académique a marqué le projet « Terminé ») :
+   5 critères notés de 1 à 5, une note proposée sur 20, points forts, axes d'amélioration et
+   recommandation. L'évaluation est transmise à l'étudiant, à l'encadrant académique et au jury ;
+   elle reste modifiable jusqu'à la soutenance.
+5. **Mes conventions** : quand l'administration génère la convention de stage d'un stagiaire,
    elle apparaît « À valider » (et un rappel s'affiche sur le tableau de bord). Ouvrez-la,
    vérifiez-la puis **« Valider la convention »** : le stage est officialisé et la convention
    ne peut plus être modifiée. Sinon, **« Demander une modification »** avec un commentaire :

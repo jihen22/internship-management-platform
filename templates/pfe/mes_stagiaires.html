@@ -1,0 +1,104 @@
+{% extends "base_app.html" %}
+
+{% block title %}Mes stagiaires{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Mes stagiaires</h1>
+    <p class="text-muted mb-0">Les étudiants recrutés sur vos offres : avancement, livrables, soutenance et évaluation du stage.</p>
+  </div>
+  {% if a_evaluer %}
+    <span class="badge rounded-pill text-bg-warning fs-6"><i class="bi bi-star-half me-1"></i>{{ a_evaluer }} évaluation{{ a_evaluer|pluralize }} à faire</span>
+  {% endif %}
+</div>
+
+{% for projet in projets %}
+  <article class="card mb-4 intern-card">
+    <div class="card-body p-4">
+      <div class="row g-4">
+        {# ---------- who and what ---------- #}
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="avatar-circle" style="width:3rem;height:3rem;font-size:1.2rem;">{{ projet.etudiant.first_name|default:projet.etudiant.username|slice:":1"|upper }}</span>
+            <div class="min-w-0">
+              <div class="fw-semibold">{{ projet.etudiant.get_full_name|default:projet.etudiant.username }}</div>
+              <div class="small text-muted text-truncate">
+                {{ projet.etudiant.profil_etudiant.niveau|default:"Étudiant(e)" }}{% if projet.etudiant.profil_etudiant.filiere %} · {{ projet.etudiant.profil_etudiant.filiere }}{% endif %}
+              </div>
+            </div>
+          </div>
+          <h2 class="h5 mb-1">{{ projet.sujet }}</h2>
+          <div class="small text-muted mb-3">
+            Offre « {{ projet.offre.titre }} »{% if projet.offre.entreprise %} · {{ projet.offre.entreprise }}{% endif %}
+          </div>
+          <ul class="list-unstyled small mb-0 intern-facts">
+            <li><i class="bi bi-person-workspace"></i> Encadrant académique :
+              {% if projet.encadrant_acad %}<strong>{{ projet.encadrant_acad.get_full_name|default:projet.encadrant_acad.username }}</strong>{% else %}<span class="text-muted">à désigner</span>{% endif %}</li>
+            <li><i class="bi bi-calendar-event"></i> Soutenance :
+              {% if projet.soutenance %}<strong>{{ projet.soutenance.creneau }}</strong> · {{ projet.soutenance.salle }}{% else %}<span class="text-muted">pas encore planifiée</span>{% endif %}</li>
+            <li><i class="bi bi-file-earmark-check"></i> Convention :
+              {% if projet.convention %}<a href="{% url 'documents:voir' projet.convention.pk %}">{{ projet.convention.reference }}</a> · {{ projet.convention.get_validation_display|default:"générée" }}{% else %}<span class="text-muted">pas encore générée</span>{% endif %}</li>
+          </ul>
+        </div>
+
+        {# ---------- progress ---------- #}
+        <div class="col-lg-4">
+          <div class="small text-uppercase text-muted fw-semibold mb-2">Avancement</div>
+          <ol class="intern-steps list-unstyled mb-3" aria-label="Étape du projet">
+            {% for etape in etapes %}
+              <li class="{% if forloop.counter < projet.etape %}is-done{% elif forloop.counter == projet.etape %}is-current{% endif %}">
+                <span class="intern-step-dot"></span><span>{{ etape.label }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+          <div class="small text-uppercase text-muted fw-semibold mb-2">Livrables</div>
+          {% if projet.livrables_recents %}
+            <ul class="list-unstyled small mb-0">
+              {% for livrable, anciennes in projet.livrables_recents|slice:":4" %}
+                <li class="d-flex justify-content-between gap-2 py-1">
+                  <a href="{{ livrable.fichier.url }}" target="_blank" class="text-truncate">{{ livrable.titre }}{% if livrable.version > 1 %} <span class="text-muted">v{{ livrable.version }}</span>{% endif %}</a>
+                  {% include "partials/_status_badge.html" with status=livrable.status label=livrable.get_status_display %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-muted mb-0">Aucun livrable déposé pour l'instant.</p>
+          {% endif %}
+        </div>
+
+        {# ---------- actions and evaluation ---------- #}
+        <div class="col-lg-3">
+          <div class="d-grid gap-2">
+            <a href="{% url 'pfe:suivi' projet.pk %}" class="btn btn-outline-primary">
+              <i class="bi bi-chat-dots"></i> Espace de suivi
+              {% if projet.non_lus %}<span class="badge text-bg-danger ms-1">{{ projet.non_lus }}</span>{% endif %}
+            </a>
+            {% if projet.evaluation_stage %}
+              <div class="intern-eval">
+                <div class="small text-muted">Votre évaluation</div>
+                <div class="h4 mb-0">{{ projet.evaluation_stage.note|floatformat:2 }}<small class="text-muted">/20</small></div>
+                <div class="small text-muted">{{ projet.evaluation_stage.moyenne_criteres }}/5 sur les critères</div>
+              </div>
+              {% if not projet.raison_evaluation %}
+                <a href="{% url 'pfe:evaluer_stage' projet.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Modifier l'évaluation</a>
+              {% else %}
+                <a href="{% url 'pfe:evaluer_stage' projet.pk %}" class="btn btn-link btn-sm">Voir l'évaluation</a>
+              {% endif %}
+            {% elif not projet.raison_evaluation %}
+              <a href="{% url 'pfe:evaluer_stage' projet.pk %}" class="btn btn-warning"><i class="bi bi-star-half"></i> Évaluer le stage</a>
+            {% else %}
+              <div class="small text-muted"><i class="bi bi-info-circle"></i> {{ projet.raison_evaluation }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+{% empty %}
+  <div class="card"><div class="card-body">
+    {% url 'candidatures:candidatures_recues' as url_candidatures %}
+    {% include "partials/_empty_state.html" with icon="people" title="Aucun stagiaire pour l'instant" text="Quand vous acceptez une candidature, le projet de l'étudiant apparaît ici." action_url=url_candidatures action_label="Voir les candidatures" action_icon="inbox" %}
+  </div></div>
+{% endfor %}
+{% endblock %}

@@ -23,7 +23,7 @@ from django.utils import timezone
 from accounts.management.commands.seed_demo import DETAILS_OFFRE, entreprise_demo
 from accounts.models import Domaine, ProfilEtudiant, User
 from offres.models import Offre
-from pfe.models import Livrable, ProjetPFE
+from pfe.models import EvaluationStage, Livrable, ProjetPFE
 from soutenances.models import Creneau, NoteSoutenance, Salle, Soutenance
 
 PASSWORD = "demo1234"
@@ -370,6 +370,19 @@ class Command(BaseCommand):
                           "salle": salles["Salle B12"], "remarques": ""},
             )
             soutenances["jihen"].jury.set([jury2])
+
+        # -- internship evaluation by the company (item 15) ------------------
+        if "sami" in projets and projets["sami"].offre_id:
+            EvaluationStage.objects.get_or_create(
+                projet=projets["sami"],
+                defaults={
+                    "evaluateur": encadrant_pro, "competences_techniques": 5, "autonomie": 4,
+                    "communication": 4, "integration": 5, "qualite_travail": 4, "note": 16.5,
+                    "points_forts": "Très bonne maîtrise de Django, code propre et bien testé.",
+                    "axes_amelioration": "Prendre davantage la parole lors des réunions d'équipe.",
+                    "recommande": True,
+                },
+            )
 
         # -- summary -------------------------------------------------------
         say("\nShowcase data ready\n")

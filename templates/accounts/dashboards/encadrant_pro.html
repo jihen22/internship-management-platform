@@ -16,6 +16,14 @@
   </div>
 {% endif %}
 
+{% if evaluations_a_faire %}
+  <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">
+    <i class="bi bi-star-half"></i>
+    <span><strong>{{ evaluations_a_faire }}</strong> stage{{ evaluations_a_faire|pluralize }} terminé{{ evaluations_a_faire|pluralize }} à évaluer.</span>
+    <a href="{% url 'pfe:mes_stagiaires' %}" class="btn btn-sm btn-warning ms-auto">Évaluer</a>
+  </div>
+{% endif %}
+
 <div class="row g-3">
   <div class="col-md-6 col-lg-3">
     <div class="card h-100"><div class="card-body">
@@ -43,6 +51,15 @@
       <h5 class="card-title mt-2">Nouvelle offre</h5>
       <p class="card-text text-muted">Créez une offre de stage ou de PFE.</p>
       <a href="{% url 'offres:offre_create' %}" class="btn btn-info btn-sm">Créer une offre</a>
+    </div></div>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="dashboard-icon text-warning"><i class="bi bi-people"></i></div>
+      <h5 class="card-title mt-2">Mes stagiaires</h5>
+      <p class="card-text text-muted">{{ stagiaires_count }} stagiaire{{ stagiaires_count|pluralize }} suivi{{ stagiaires_count|pluralize }}.</p>
+      <a href="{% url 'pfe:mes_stagiaires' %}" class="btn btn-warning btn-sm">Suivre mes stagiaires</a>
     </div></div>
   </div>
 </div>

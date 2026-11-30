@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from accounts.models import Domaine
@@ -269,3 +270,57 @@ class LectureSuivi(models.Model):
         ]
         verbose_name = 'lecture du suivi'
         verbose_name_plural = 'lectures du suivi'
+
+
+class EvaluationStage(models.Model):
+    """The company supervisor's evaluation of the internship (backlog item 15).
+
+    One per project, written by the supervisor of the offer the project comes from,
+    once the work is finished (« Terminé » or later). It stays editable until the
+    defense has taken place (« Soutenu »), then it is part of the record.
+    """
+
+    NOTE_CRITERE = [MinValueValidator(1), MaxValueValidator(5)]
+    CRITERES = (
+        ('competences_techniques', 'Compétences techniques'),
+        ('autonomie', 'Autonomie et initiative'),
+        ('communication', 'Communication'),
+        ('integration', "Intégration dans l'équipe"),
+        ('qualite_travail', 'Qualité du travail rendu'),
+    )
+
+    projet = models.OneToOneField(ProjetPFE, on_delete=models.CASCADE, related_name='evaluation_stage')
+    evaluateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+',
+        verbose_name='Évalué par',
+    )
+    competences_techniques = models.PositiveSmallIntegerField('Compétences techniques', validators=NOTE_CRITERE)
+    autonomie = models.PositiveSmallIntegerField('Autonomie et initiative', validators=NOTE_CRITERE)
+    communication = models.PositiveSmallIntegerField('Communication', validators=NOTE_CRITERE)
+    integration = models.PositiveSmallIntegerField("Intégration dans l'équipe", validators=NOTE_CRITERE)
+    qualite_travail = models.PositiveSmallIntegerField('Qualité du travail rendu', validators=NOTE_CRITERE)
+    note = models.DecimalField(
+        'Note proposée (/20)', max_digits=4, decimal_places=2,
+        validators=[MinValueValidator(0), MaxValueValidator(20)],
+        help_text="Votre proposition de note pour le stage ; le jury reste seul à fixer la note de soutenance.",
+    )
+    points_forts = models.TextField('Points forts', blank=True)
+    axes_amelioration = models.TextField("Axes d'amélioration", blank=True)
+    recommande = models.BooleanField("Je recommanderais ce stagiaire", default=True)
+    date = models.DateTimeField('Évalué le', auto_now=True)
+
+    class Meta:
+        verbose_name = 'évaluation de stage'
+        verbose_name_plural = 'évaluations de stage'
+
+    def __str__(self):
+        return f'Évaluation de stage — {self.projet}'
+
+    def criteres(self):
+        """[(label, score /5)] in display order."""
+        return [(label, getattr(self, champ)) for champ, label in self.CRITERES]
+
+    @property
+    def moyenne_criteres(self):
+        notes = [getattr(self, champ) for champ, _ in self.CRITERES]
+        return round(sum(notes) / len(notes), 1)

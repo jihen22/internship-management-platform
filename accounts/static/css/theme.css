@@ -1669,3 +1669,36 @@ a.dash-row:hover { background: var(--bs-tertiary-bg); }
   .offer-card:hover { transform: none; }
   .offer-card:hover .offer-card-photo { transform: none; }
 }
+
+/* ==========================================================================
+   Company supervisor: interns and internship evaluation (item 15)
+   ========================================================================== */
+.intern-facts li { display: flex; gap: .45rem; padding: .2rem 0; }
+.intern-facts .bi { color: var(--app-accent); }
+.intern-steps li { position: relative; display: flex; align-items: center; gap: .6rem; padding: .2rem 0; font-size: .85rem; color: var(--bs-secondary-color); }
+.intern-steps li:not(:last-child)::after {
+  content: ""; position: absolute; left: .4rem; top: 1.25rem; bottom: -.35rem; width: 2px; background: var(--bs-border-color);
+}
+.intern-step-dot { width: .85rem; height: .85rem; border-radius: 50%; border: 2px solid var(--bs-border-color); background: var(--bs-body-bg); flex-shrink: 0; z-index: 1; }
+.intern-steps li.is-done { color: var(--bs-body-color); }
+.intern-steps li.is-done .intern-step-dot { background: var(--app-accent); border-color: var(--app-accent); }
+.intern-steps li.is-done::after { background: var(--app-accent); }
+.intern-steps li.is-current { color: var(--bs-body-color); font-weight: 600; }
+.intern-steps li.is-current .intern-step-dot { border-color: var(--app-accent); box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), .2); }
+.intern-eval { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .6rem .8rem; text-align: center; }
+
+.eval-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem 0; border-bottom: 1px dashed var(--bs-border-color); }
+.eval-label { font-weight: 600; }
+.eval-scale { display: flex; gap: .35rem; }
+.eval-choice { position: relative; margin: 0; cursor: pointer; }
+.eval-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.eval-choice span {
+  display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .6rem;
+  border: 1px solid var(--bs-border-color); font-weight: 600; transition: all .15s ease;
+}
+.eval-choice:hover span { border-color: var(--app-accent); }
+.eval-choice input:checked + span { background: var(--app-accent); border-color: var(--app-accent); color: #fff; }
+.eval-choice input:focus-visible + span { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.eval-bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: .6rem; padding: .2rem 0; }
+.eval-bar { display: block; height: .45rem; border-radius: 999px; background: var(--bs-tertiary-bg); overflow: hidden; }
+.eval-bar span { display: block; height: 100%; background: var(--app-accent); border-radius: 999px; }

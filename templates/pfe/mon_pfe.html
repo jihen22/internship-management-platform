@@ -100,6 +100,10 @@
     </div>
   </div>
 
+  {% if evaluation_stage %}
+    <div class="mb-4">{% include "pfe/_evaluation_stage.html" with evaluation=evaluation_stage %}</div>
+  {% endif %}
+
   {% if documents %}
     <div class="card mb-4">
       <div class="card-header"><h3 class="h5 mb-0"><i class="bi bi-file-earmark-text me-1"></i> Mes documents</h3></div>

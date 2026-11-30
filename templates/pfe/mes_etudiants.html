@@ -54,6 +54,9 @@
                   <div class="text-muted small">
                     <i class="bi bi-building me-1"></i>{% if projet.offre.entreprise %}<span class="fw-semibold">{{ projet.offre.entreprise }}</span> · {% endif %}{{ projet.offre.encadrant_pro.get_full_name|default:projet.offre.encadrant_pro.username }}
                   </div>
+                  {% if projet.evaluation_stage %}
+                    <span class="badge text-bg-light border mt-1" title="Évaluation de l'entreprise"><i class="bi bi-star-fill text-warning"></i> Entreprise : {{ projet.evaluation_stage.note|floatformat:2 }}/20</span>
+                  {% endif %}
                 {% else %}
                   <span class="text-muted small">Projet autonome</span>
                 {% endif %}

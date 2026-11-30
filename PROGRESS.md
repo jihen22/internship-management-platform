@@ -1,17 +1,17 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: offer pages for students (2026-11-29).
+Audit date: 2026-11-28. Last update: item 15 done (2026-11-30).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 351 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
+`python manage.py test` → **Ran 362 tests, OK** (0 failures, 0 errors), full run on 2026-11-29.
 
 | App | Tests |
 |---|---|
 | accounts | 73 (51 in `tests.py` + 16 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
-| pfe | 113 (30 in `tests.py` + 27 in `test_workflow.py` + 11 in `test_charge.py` + 19 in `test_suggestion.py` + 16 in `test_versions.py` + 10 in `test_suivi.py`) |
+| pfe | 124 (30 in `tests.py` + 27 in `test_workflow.py` + 11 in `test_charge.py` + 19 in `test_suggestion.py` + 16 in `test_versions.py` + 10 in `test_suivi.py` + 11 in `test_stage_pro.py`) |
 | soutenances | 79 (17 in `tests.py` + 25 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
 | notifications | 10 |
 | candidatures | 3 |
@@ -33,19 +33,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **91 j** | 168 j | **54.2 %** |
-| Non-AI items | **91 j** | 107 j | **85.0 %** |
+| All items | **94 j** | 168 j | **56.0 %** |
+| Non-AI items | **94 j** | 107 j | **87.9 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 36 (6 j) + 38 (4 j) = 91 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 35 (6 j) + 36 (6 j) + 38 (4 j) = 94 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 23 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 35, 36, 38 |
+| DONE | 24 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 35, 36, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 16 | 9, 15, 23, 24–34, 37, 39 |
+| NOT STARTED | 15 | 9, 23, 24–34, 37, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -62,11 +62,11 @@ PARTIAL items count for 0 j.
 | 8 | Company supervisor sees applications received | 2 | Web | **DONE** | `candidatures/views.py:76-125` (list, filter by offer, accept/refuse), `templates/candidatures/candidatures_recues.html`, tests `candidatures/tests.py:76-81`, `notifications/tests.py:71-90` | — |
 | 9 | Anonymised data collection for AI | 3 | AI | NOT STARTED | No `ia` app in `INSTALLED_APPS` (`crud/settings.py:28-42`). | Everything. |
 | 10 | Academic supervisor assigns a PFE (+ suggestion by field/workload) | 6 | Mixed | **DONE** | Project field: `ProjetPFE.domaine` (`pfe/models.py:45-51`, migrations `pfe/migrations/0004_projetpfe_domaine.py` + `0005_domaine_depuis_offre.py`), required when a student declares a project (`pfe/forms.py`), copied from the offer for an accepted application (`pfe/views.py:96`). Suggestion: `pfe/suggestion.py` (`suggerer_encadrants`: same field + free places, score /100 with reasons; `raison_refus`; **empty AI hook `ajuster_par_ia`**). Rules: field + capacity enforced in the `affecter` guard (`pfe/workflow.py:37`) and in the creation form (`ProjetEncadrantForm.clean`, offers limited to the supervisor's field). Screen: `pfe/views.py:220-254`, `templates/pfe/affectations.html` (field, suggested supervisors with scores and reasons, « Suggéré pour vous » first, locked button with reason, capacity / missing-field alerts). Tests: `pfe/test_suggestion.py` (19 tests) | AI part (re-ranking, explanations) waits for the `ia` app: items 24–27 plug into `ajuster_par_ia`. |
-| 11 | Discussion space between student and supervisor | 4 | Web | **DONE** | Models: `MessageSuivi` (project, author, text, optional attachment ≤ 10 MB, date) and `LectureSuivi` (last read per person) in `pfe/models.py`, migration `pfe/migrations/0007_espace_de_suivi.py`. Rules: `pfe/suivi.py` (participants = the student and their academic supervisor; unread counts in one query). Page: `pfe/views.py` (`espace_suivi`: conversation + send, the other participant notified, opening marks as read), URL `pfe:suivi`, `templates/pfe/suivi.html`; buttons with unread counts on « Mon PFE » and per student in « Mes étudiants ». Tests: `pfe/test_suivi.py` (10 tests) | The company supervisor is not in the conversation yet: item 15 (follow-up by the company) can add them. |
+| 11 | Discussion space between student and supervisor | 4 | Web | **DONE** | Models: `MessageSuivi` (project, author, text, optional attachment ≤ 10 MB, date) and `LectureSuivi` (last read per person) in `pfe/models.py`, migration `pfe/migrations/0007_espace_de_suivi.py`. Rules: `pfe/suivi.py` (participants = the student and their academic supervisor; unread counts in one query). Page: `pfe/views.py` (`espace_suivi`: conversation + send, the other participant notified, opening marks as read), URL `pfe:suivi`, `templates/pfe/suivi.html`; buttons with unread counts on « Mon PFE » and per student in « Mes étudiants ». Tests: `pfe/test_suivi.py` (10 tests) | — (since item 15 the company supervisor of the offer takes part too). |
 | 12 | Upload deliverables with version history | 4 | Web | **DONE** | Model: `Livrable.version` + `version_precedente` (one-to-one chain), status « Remplacé avant relecture », `dernieres_versions()`, `regrouper_versions()` (`pfe/models.py:124-210`, migration `pfe/migrations/0006_versions_livrables.py`). New version: `pfe/views.py:162` (`nouvelle_version`, student only, latest version only, uploads open, supervisor notified), URL `pfe:nouvelle_version`, `NouvelleVersionForm`. Review limited to the latest version waiting for review (`pfe/views.py:23`). Screens: versions + history on `templates/pfe/mon_pfe.html`, `deposer_livrable.html` (current version + feedback), previous version shown in `livrables_a_valider.html`. Tests: `pfe/test_versions.py` (16 tests) | — |
 | 13 | Approve a deliverable / ask for a correction | 3 | Web | **DONE** | `pfe/views.py:19-53, 153-190`, `pfe/urls.py`, `templates/pfe/livrables_a_valider.html`, tests `pfe/tests.py:187-233` | — |
 | 14 | PFE lifecycle state machine | 6 | Web | **DONE** | States `EN_ATTENTE → EN_COURS → TERMINE → PLANIFIE → SOUTENU` (`pfe/models.py:10-17`), initial state + history on creation (`pfe/models.py:61-72`), `HistoriqueStatut` (`pfe/models.py:86-113`), migrations `pfe/migrations/0002_cycle_de_vie.py` and `0003_statuts_existants.py` (converts existing projects). Transitions, guards and atomic conditional update: `pfe/workflow.py` (`TRANSITIONS`, `appliquer`, `peut`). Wired into: claim/release (`pfe/views.py:240, 265`), finish/reopen (`pfe/views.py:311-349`, academic supervisor only), upload closed after « terminé » (`pfe/views.py:116`), scheduling only of finished projects (`soutenances/forms.py:38-42`, `soutenances/views.py:208`), grading only once planned and auto « soutenu » after the last grade (`soutenances/views.py:35-50, 136`). Screens: stepper + history in `templates/pfe/mon_pfe.html`, buttons in `templates/pfe/mes_etudiants.html`. Tests: `pfe/test_workflow.py` (27 tests) | — (status is read-only in the Django admin on purpose: it only changes through `pfe/workflow.py`). |
-| 15 | Company supervisor follows progress + evaluates the internship | 3 | Web | NOT STARTED | `accounts/views.py:98-109`: the dashboard only counts offers/applications. No view on `ProjetPFE` for this role, no evaluation model. | Everything. |
+| 15 | Company supervisor follows progress + evaluates the internship | 3 | Web | **DONE** | Follow-up: `pfe/stage.py` (`projets_du_pro`: projects from the supervisor's offers; `raison_pas_d_evaluation`), `pfe/views.py` (`mes_stagiaires`: each intern's stage of the lifecycle, latest deliverables with download, academic supervisor, defense, agreement, unread messages), URL `pfe:mes_stagiaires`, `templates/pfe/mes_stagiaires.html`, sidebar and dashboard (interns, evaluations to do). The company supervisor joins the project's follow-up space (`pfe/suivi.py`: participants = student, academic supervisor, company supervisor of the offer). Evaluation: `EvaluationStage` (5 criteria /5, proposed grade /20, strengths, improvements, recommendation; one per project) in `pfe/models.py`, migration `pfe/migrations/0008_evaluation_stage.py`; `evaluer_stage` (only the offer's company supervisor, from « Terminé » until the defense, then frozen; student and academic supervisor notified), `templates/pfe/evaluer_stage.html`; shown read-only on Mon PFE, in the jury's defense file and as a badge in « Mes étudiants » (`templates/pfe/_evaluation_stage.html`). Tests: `pfe/test_stage_pro.py` (11 tests) | — The proposed grade is advisory: the jury still sets the defense grade. |
 | 16 | Academic supervisor sees their workload | 2 | Web | **DONE** | Capacity: `User.capacite_encadrement` (`accounts/models.py:66-71`, migration `accounts/migrations/0008_user_capacite_encadrement.py`, editable in the Django admin). Workload service: `pfe/charge.py` (`charge_encadrant`, `annoter_charge` for item 10, `niveau`). Page: `pfe/views.py:168` (`ma_charge`, academic supervisor only), URL `pfe:ma_charge`, `templates/pfe/ma_charge.html` (gauge vs capacity, overload alert, breakdown by status, deliverables to review / in correction, per-student follow-up, upcoming defenses). Also on `templates/accounts/dashboards/encadrant_acad.html` and in the sidebar. Tests: `pfe/test_charge.py` (11 tests) | — (capacity is set by the admin; the supervisor only reads it). |
 | 17 | Admin generates documents (agreement, certificate, minutes) | 5 | Web | **DONE** | App `documents`: `Document` model (type, project, unique reference `CONV/ATT/PV-<year>-<n>`, version, frozen data `donnees`, who and when; one per project and type) + migration `documents/migrations/0001_initial.py`. Rules and data: `documents/services.py` (agreement only for a project from a company offer; certificate and minutes only once « Soutenu » and graded; grade band and decision; regenerating keeps the reference, next version). Pages: `documents/views.py` (`liste` + `generer_document`: admin only, people concerned notified; `voir`: admin, student and academic supervisor see all, company sees the agreement, the defense's jury sees the minutes), templates `templates/documents/` (printable, « Imprimer / Enregistrer en PDF »). Links: admin menu and dashboard, « Mes documents » on Mon PFE, minutes in the jury's defense file. Tests: `documents/tests.py` (16 tests) | No server-side PDF file: the browser's print-to-PDF is used, as for the defense notice (no new dependency). Company approval of the agreement is item 18. |
 | 18 | Company supervisor approves the generated agreement | 2 | Web | **DONE** | Model: `Document.validation` (À valider / Validée / Modification demandée), `commentaire_entreprise`, `valide_par`, `valide_le` + migration `documents/migrations/0002_validation_entreprise.py` (existing agreements → « À valider »). Rules: `documents/services.py` (`peut_valider`: only the offer's company supervisor, while « À valider »; `valider` / `demander_modification`: conditional updates; approved = locked, can't be regenerated; regenerating after a change request → « À valider » again). Pages: `documents/views.py` (`mes_conventions`, `valider_convention`, `demander_modification_convention`, company only, POST), `templates/documents/mes_conventions.html`, decision box and approval stamp in `convention.html`, status and comment in the admin list, reminder on the company dashboard, sidebar link. Admins, student and academic supervisor notified. Tests: `documents/tests.py` (`AgreementApprovalTests`, 10 tests) | — |
@@ -94,13 +94,11 @@ PARTIAL items count for 0 j.
 
 ## Next non-AI items to build (dependency order)
 
-1. **Item 15: company supervisor follows progress and evaluates the internship** (3 j).
-   - Uses the lifecycle (item 14), the deliverables (item 12), the agreement (item 18) and can join the follow-up space (item 11).
-2. **Item 23: log of critical actions** (3 j).
+1. **Item 23: log of critical actions** (3 j).
    - Can reuse the status history (item 14), document generations (item 17) and approvals (item 18).
-3. **Item 37: stable production URL** (5 j).
+2. **Item 37: stable production URL** (5 j).
    - Deployment with SQLite, after the features.
-4. **Item 39: final acceptance testing** (5 j).
+3. **Item 39: final acceptance testing** (5 j).
    - Last, once everything is online.
 
 After these: AI items (9, 24–34) → 39 (final acceptance).
@@ -423,3 +421,13 @@ Files changed: `accounts/models.py`, `accounts/forms.py`, `accounts/views.py`, `
 - Checked in the browser on a copy of the database: desktop, phone, light and dark.
 
 Files changed: `offres/views.py`, `offres/models.py`, `offres/correspondance.py` (new), `offres/static/img/offres/` (new: 6 photos + CREDITS.md), `accounts/models.py`, `accounts/templatetags/assets.py` (new), `templates/offres/offre_list.html`, `templates/offres/offre_detail.html`, `templates/offres/_carte_offre.html` (new), `templates/offres/_postuler.html` (new), `templates/base.html`, `accounts/static/css/theme.css`, `offres/tests.py`, docs.
+
+### Item 15: company supervisor follows and evaluates the internship (done 2026-11-30)
+
+- « Mes stagiaires » (company supervisor): every student recruited on their offers, with the project's stage, the latest deliverables (downloadable), the academic supervisor, the defense date and room, the agreement and unread messages.
+- The company supervisor of the offer joins the project's follow-up space; messages notify all the other participants.
+- Internship evaluation: 5 criteria scored 1 to 5, a proposed grade out of 20, strengths, areas to improve and a recommendation. Open once the project is « Terminé », editable until the defense, then frozen. The student and the academic supervisor are notified; the evaluation shows on Mon PFE, in the jury's defense file and as a badge in « Mes étudiants ». Dashboard reminder for evaluations to do.
+- Demo data: Sami's internship is evaluated by Karim (16,5/20).
+- Checked in the browser on a copy of the database. 362 tests pass.
+
+Files changed: `pfe/models.py`, `pfe/migrations/0008_evaluation_stage.py` (new), `pfe/stage.py` (new), `pfe/suivi.py`, `pfe/forms.py`, `pfe/views.py`, `pfe/urls.py`, `soutenances/views.py`, `accounts/views.py`, templates (`pfe/mes_stagiaires.html`, `pfe/evaluer_stage.html`, `pfe/_evaluation_stage.html` new; `mon_pfe.html`, `mes_etudiants.html`, `suivi.html`, `soutenances/dossier.html`, `_sidebar.html`, pro dashboard), `accounts/static/css/theme.css`, `seed_showcase`, `pfe/test_stage_pro.py` (new), docs.
