@@ -131,6 +131,8 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        # Seeding: AI work is only queued, then done once at the end (no background thread).
+        settings.PFE_IA_MODE = 'worker'
         say = self.stdout.write
         report = resolve_report(options.get("report"))
 

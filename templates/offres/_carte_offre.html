@@ -12,7 +12,7 @@ Expects ``offre`` annotated by offres.views.annoter_correspondance (``match``, `
     </div>
     {% if offre.match.score %}{# 0 % is not shown on cards: it only discourages #}
       <span class="offer-match-pill text-bg-{{ offre.match_niveau }}" title="{{ offre.match.communes|length }} compétence{{ offre.match.communes|length|pluralize }} sur {{ offre.liste_competences|length }}">
-        {{ offre.match.score }} % <span class="d-none d-sm-inline">pour vous</span>
+        {% if offre.match.source == 'ia' %}<i class="bi bi-stars"></i> {% endif %}{{ offre.match.score }} % <span class="d-none d-sm-inline">pour vous</span>
       </span>
     {% endif %}
   </div>

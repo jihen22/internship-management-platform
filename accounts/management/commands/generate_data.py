@@ -147,6 +147,12 @@ REMARQUES_NOTE = ['Très bonne présentation.', 'Bon travail, démonstration cla
                   'Travail sérieux, bonne maîtrise du sujet.']
 
 
+def cv_texte(etu, profil):
+    """Fictitious CV text built from the generated profile (read by the AI)."""
+    return (f'CV de {etu.get_full_name()}\n{profil.niveau}, filière {profil.filiere}\n'
+            f'Compétences : {profil.competences}\n{profil.bio}\n')
+
+
 class Command(BaseCommand):
     help = 'Génère un grand jeu de données réalistes (étudiants, encadrants, offres, PFE, soutenances).'
 
@@ -163,6 +169,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **opts):
+        # Seeding: AI work is only queued, then done once at the end (no background thread).
+        settings.PFE_IA_MODE = 'worker'
         self.seed = opts['seed']
         self.rng = random.Random(self.seed)
         self.password = opts['password']
@@ -187,6 +195,8 @@ class Command(BaseCommand):
         offres = self._offres(pros)
         n_cand = self._candidatures(etudiants, offres)
         n_proj, n_sout = self._projets(acads, jurys)
+        from accounts.management.commands.seed_demo import indexer_pour_ia
+        indexer_pour_ia(self.stdout)
 
         self.stdout.write(self.style.SUCCESS(
             f'\nTerminé : {len(etudiants)} étudiants, {len(acads)} enc. académiques, '
@@ -245,7 +255,7 @@ class Command(BaseCommand):
         profil.telephone = f'{self.rng.choice([2, 5, 9])}{self.rng.randint(0, 9)} ' \
                            f'{self.rng.randint(100, 999)} {self.rng.randint(100, 999)}'
         profil.bio = f'Étudiant(e) en {filiere}, passionné(e) par le développement et les nouvelles technologies.'
-        profil.cv_base.save(f'cv_{etu.username}.txt', ContentFile(f'CV de {etu.get_full_name()}'), save=False)
+        profil.cv_base.save(f'cv_{etu.username}.txt', ContentFile(cv_texte(etu, profil).encode('utf-8')), save=False)
         profil.save()
 
     def _profil_pro(self, pro, index):
@@ -341,7 +351,7 @@ class Command(BaseCommand):
                         niveau=profil.niveau, filiere=profil.filiere, titre=offre.titre,
                         competences=', '.join(profil.competences_list[:3]), nom=etu.get_full_name()),
                 )
-                cand.cv.save(f'cv_{etu.username}.txt', ContentFile(f'CV de {etu.get_full_name()}'), save=False)
+                cand.cv.save(f'cv_{etu.username}.txt', ContentFile(cv_texte(etu, profil).encode('utf-8')), save=False)
                 cand.save()
                 total += 1
         return total

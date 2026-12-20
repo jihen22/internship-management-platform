@@ -31,10 +31,19 @@ def competences_de(user):
     return profil.competences_list if profil else []
 
 
-def annoter_correspondance(offres, competences):
-    """Attach ``match`` (shared / missing skills, score) and ``match_niveau`` to each offer."""
+def annoter_correspondance(offres, competences, etudiant=None):
+    """Attach ``match`` (shared / missing skills, score) and ``match_niveau`` to each offer.
+
+    With ``etudiant``, the AI score (profile + CV, item 26) is used when ready.
+    """
+    if etudiant is not None:
+        try:
+            from ia.score import precharger
+            precharger(etudiant, offres)
+        except Exception:
+            pass
     for offre in offres:
-        offre.match = correspondance(offre.liste_competences, competences)
+        offre.match = correspondance(offre.liste_competences, competences, offre, etudiant)
         offre.match_niveau = niveau(offre.match['score'])
     return offres
 
@@ -70,7 +79,7 @@ class OffreListView(RoleRequiredMixin, ListView):
 
         # A few dozen published offers at most: matching and sorting in Python stays cheap.
         offres = annoter_correspondance(list(qs.order_by('-date_publication', '-date_creation')),
-                                        competences_de(self.request.user))
+                                        competences_de(self.request.user), self.request.user)
         tri = self.request.GET.get('tri')
         if tri == 'correspondance':
             offres.sort(key=lambda o: -(o.match['score'] if o.match['score'] is not None else -1))
@@ -109,7 +118,7 @@ class OffreDetailView(RoleRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         offre = self.object
         competences = competences_de(self.request.user)
-        annoter_correspondance([offre], competences)
+        annoter_correspondance([offre], competences, self.request.user)
         context['a_des_competences'] = bool(competences)
         context['deja_postule'] = Candidature.objects.filter(
             etudiant=self.request.user, offre=offre
@@ -117,7 +126,7 @@ class OffreDetailView(RoleRequiredMixin, DetailView):
         similaires = (Offre.objects.filter(status=Offre.Status.PUBLIEE, domaine=offre.domaine)
                       .exclude(pk=offre.pk).select_related('entreprise').order_by('-date_publication'))
         context['similaires'] = annoter_correspondance(
-            [o for o in similaires[:6] if not o.candidatures_closes][:3], competences)
+            [o for o in similaires[:6] if not o.candidatures_closes][:3], competences, self.request.user)
         return context
 
 

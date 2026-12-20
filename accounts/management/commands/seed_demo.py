@@ -12,7 +12,9 @@ Creates/updates:
 Safe to run multiple times: existing rows are reused/updated.
 """
 
+from django.conf import settings
 from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.urls import reverse
@@ -91,10 +93,41 @@ CANDIDATURE_MOTIF = (
 )
 
 
+# Fictitious CV of the demo student (no real person): read by the AI (items 25-26).
+CV_DEMO = """Sami — Élève ingénieur, 3e année cycle ingénieur, génie logiciel (Tek-Up)
+
+Compétences
+- Langages : Python, JavaScript, SQL (PostgreSQL, SQLite)
+- Web : Django, Django REST framework, React, HTML/CSS, Bootstrap
+- Outils : Git, GitHub, Docker, Linux, Jira (Scrum)
+- Data : pandas, notions de machine learning avec scikit-learn
+
+Projets
+- Application web de gestion de stocks (Django, PostgreSQL, Docker) : API REST, tableau de bord.
+- Tableau de bord de ventes avec pandas et visualisation des données.
+- Application mobile de covoiturage (React Native), méthode agile Scrum.
+
+Langues : français, anglais (TOEIC 850), arabe.
+"""
+
+
+def indexer_pour_ia(sortie):
+    """Compute skills and vectors of the demo data now, so AI scores show at once."""
+    try:
+        from ia.indexation import indexer_tout
+        n = indexer_tout()
+        sortie.write(f"  [ia] indexé : {n['offres']} offres, {n['candidatures']} candidatures, "
+                     f"{n['etudiants']} étudiants")
+    except Exception as exc:  # the demo data never depends on the AI
+        sortie.write(f'  [ia] indexation ignorée : {exc}')
+
+
 class Command(BaseCommand):
     help = 'Crée des données de démonstration (offres, candidatures, profil, notifications).'
 
     def handle(self, *args, **options):
+        # Seeding: AI work is only queued, then done once at the end (no background thread).
+        settings.PFE_IA_MODE = 'worker'
         # Reuse the existing demo accounts without modifying that command.
         call_command('create_demo_users')
 
@@ -105,6 +138,7 @@ class Command(BaseCommand):
         self._seed_profil(etudiant)
         self._seed_candidatures(etudiant, offres)
         self._seed_notifications(etudiant)
+        indexer_pour_ia(self.stdout)
 
         self.stdout.write(self.style.SUCCESS('\nDonnées de démonstration prêtes.'))
 
@@ -145,8 +179,8 @@ class Command(BaseCommand):
             'Étudiant en génie logiciel passionné par le développement web et les '
             'applications mobiles. À la recherche d\'un PFE stimulant.'
         )
-        if not profil.cv_base:
-            profil.cv_base.save('cv_demo.txt', ContentFile('CV de démonstration'), save=False)
+        if not profil.cv_base or profil.cv_base.name.endswith('cv_demo.txt'):
+            profil.cv_base.save('cv_demo_sami.txt', ContentFile(CV_DEMO.encode('utf-8')), save=False)
         profil.save()
         self.stdout.write(f'  [profil] complétude : {profil.completion}%')
 
@@ -158,6 +192,9 @@ class Command(BaseCommand):
             Candidature.Status.ACCEPTEE,
             Candidature.Status.REFUSEE,
         ]
+        # The demo CV file the applications point to (fictitious content, read by the AI).
+        if not default_storage.exists('cvs/demo_cv.txt'):
+            default_storage.save('cvs/demo_cv.txt', ContentFile(CV_DEMO.encode('utf-8')))
         for offre, status in zip(publiees, statuts):
             candidature, _ = Candidature.objects.get_or_create(
                 etudiant=etudiant,
