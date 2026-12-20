@@ -2,7 +2,44 @@
 
 Application Django de gestion des stages et des projets de fin d'études (PFE) :
 offres et candidatures, projets PFE et livrables, encadrement académique,
-planification des soutenances et saisie des notes.
+planification des soutenances et saisie des notes, avec une aide à la décision par
+l'intelligence artificielle.
+
+## État du projet
+
+**Les 39 items du backlog sont terminés** et les 482 tests automatisés passent
+(détail dans [PROGRESS.md](PROGRESS.md), recette dans [docs/RECETTE.md](docs/RECETTE.md)).
+
+Dernières fonctionnalités ajoutées (décembre 2026) :
+
+| Items | Ajout |
+|---|---|
+| 24 | Service d'IA qui travaille en arrière-plan (file de tâches), sans jamais ralentir une page |
+| 9, 25 | Données anonymisées pour l'IA ; compétences repérées automatiquement dans les CV |
+| 26, 27 | Score de compatibilité CV–offre pour l'étudiant, avec « Pourquoi ce score ? » et un niveau de confiance |
+| 28, 29 | Candidatures reçues classées par pertinence ; offres recommandées à l'étudiant |
+| 30 | Similarité des rapports déposés et passages proches, pour l'encadrant académique |
+| 31 | Indicateur de risque de retard d'un projet, avec ses raisons |
+| 32 | Candidatures inhabituelles (CV ou lettre copiés, rafales…) signalées à l'administration |
+| 33, 34 | Version du modèle enregistrée pour chaque résultat ; contrôles de qualité et de confidentialité des données |
+| 35 | Indicateurs prédictifs de l'IA dans le tableau analytique de l'administration |
+| 36 | Pages optimisées (nombre de requêtes constant, même avec beaucoup de données) |
+| 37 | Réglages de production, page `/sante/` et guide de mise en ligne ([DEPLOY.md](DEPLOY.md)) |
+| 38, 39 | Documentation technique, manuel utilisateur et recette finale |
+
+L'IA ne décide jamais : elle propose et explique, la décision revient à un utilisateur.
+Elle tourne sur le serveur, avec des bibliothèques gratuites (scikit-learn, pandas, pypdf) :
+aucune donnée n'est envoyée à un service extérieur.
+
+## Fonctionnalités par rôle
+
+| Rôle | Ce qu'il peut faire |
+|---|---|
+| Étudiant | S'inscrire, compléter son profil et son CV, chercher des offres, voir son score et des recommandations, postuler, suivre ses candidatures, déposer ses livrables et leurs versions, échanger avec son encadrant, consulter sa soutenance et sa convocation |
+| Encadrant professionnel | Publier une offre (assistant en 5 étapes), recevoir les candidatures classées, accepter ou refuser, valider la convention, suivre et évaluer ses stagiaires |
+| Encadrant académique | Valider les offres de son domaine, prendre en charge les projets PFE, valider ou faire corriger les livrables, voir la similarité des rapports et le risque de chaque projet, suivre sa charge |
+| Administration | Planifier les soutenances (conflits détectés, créneaux libres proposés), générer convention, attestation et procès-verbal, tableau analytique, candidatures à vérifier, service d'IA, journal des actions |
+| Jury | Consulter ses soutenances et le dossier de l'étudiant, saisir sa note |
 
 ## Prérequis
 
@@ -101,6 +138,23 @@ python manage.py runserver
 
 Puis ouvrir http://127.0.0.1:8000/ — ou double-cliquer `start.bat` sous Windows.
 
+## Scénario de démonstration
+
+Avec les données de démonstration, la plateforme se présente en quatre parties
+de deux à trois minutes chacune, à suivre dans l'ordre :
+
+1. **Accueil et étudiant** : page d'accueil, inscription, profil et CV (compétences repérées par
+   l'IA), recherche d'offres, recommandations et score de compatibilité.
+2. **Offres et candidatures** : `encadrant_pro` publie une offre, `encadrant_acad` la valide,
+   `etudiant` postule, `encadrant_pro` accepte la candidature (classement par l'IA), valide la
+   convention et évalue un stage.
+3. **Suivi du PFE** : `encadrant_acad` prend un projet en charge, l'étudiant dépose un livrable et
+   écrit dans l'espace de suivi, l'encadrante consulte la similarité, demande une correction puis
+   valide la nouvelle version ; indicateur de risque ; projet « Terminé ».
+4. **Soutenances, administration et IA** : `admin` planifie une soutenance (conflit détecté et
+   créneau libre proposé), génère un document ; convocation de l'étudiant ; `jury` saisit sa
+   note ; tableau analytique, candidatures à vérifier, pages du service d'IA, journal des actions.
+
 ## Mettre à jour votre copie
 
 Après chaque récupération du code, appliquez les nouvelles migrations, puis
@@ -135,7 +189,7 @@ Ne poussez pas à nouveau une branche supprimée : son contenu est déjà dans `
 python manage.py test
 ```
 
-Environ 480 tests ; la suite complète prend quelques minutes
+482 tests ; la suite complète prend quelques minutes
 (`python manage.py test --parallel 4` pour aller plus vite).
 
 ## Données locales
@@ -168,7 +222,7 @@ Voir [DEPLOY.md](DEPLOY.md) (PythonAnywhere, SQLite, sans Docker).
 ## Documentation
 
 - [Documentation technique](docs/ARCHITECTURE.md) : applications, modèle de données, cycle de vie
-  d'un PFE, règles métier, points d'extension pour l'IA, développement.
+  d'un PFE, règles métier, fonctionnement de l'IA, développement.
 - [Manuel utilisateur](docs/MANUEL_UTILISATEUR.md) : utilisation de la plateforme, rôle par rôle.
 - [Recette finale](docs/RECETTE.md) : liste de contrôle des 39 items et résultat.
 - [Déploiement](DEPLOY.md).
