@@ -78,7 +78,10 @@ def resultats(request):
     """Every AI result with its justification, confidence and model (items 27, 33)."""
     from django.core.paginator import Paginator
     from .models import ResultatIA
-    qs = ResultatIA.objects.all()
+    qs = ResultatIA.objects.select_related('version_modele')
+    version = request.GET.get('version', '')
+    if version.isdigit():
+        qs = qs.filter(version_modele_id=version)
     type_ = request.GET.get('type', '')
     if type_ in ResultatIA.Type.values:
         qs = qs.filter(type=type_)
@@ -113,3 +116,12 @@ def telecharger_jeu(request, pk):
     from .models import JeuDeDonnees
     jeu = get_object_or_404(JeuDeDonnees, pk=pk)
     return FileResponse(jeu.fichier.open('rb'), as_attachment=True, filename=jeu.fichier.name.split('/')[-1])
+
+
+@role_required(User.Role.ADMIN)
+def versions(request):
+    """Model versions and the results each one produced (item 33)."""
+    from django.db.models import Avg
+    from .models import VersionModele
+    lignes = VersionModele.objects.annotate(nb=Count('resultats'), confiance=Avg('resultats__confiance'))
+    return render(request, 'ia/versions.html', {'versions': lignes})

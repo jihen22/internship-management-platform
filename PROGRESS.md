@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 9 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 33 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 437 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 442 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **134 j** | 168 j | **79.8 %** |
+| All items | **137 j** | 168 j | **81.5 %** |
 | Non-AI items | **110 j** | 115 j | **95.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 134 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 33 (3 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 137 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 33 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 35, 36, 37, 38 |
+| DONE | 34 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 6 | 30, 31, 32, 33, 34, 39 |
+| NOT STARTED | 5 | 30, 31, 32, 34, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -85,7 +85,7 @@ PARTIAL items count for 0 j.
 | 30 | Report similarity | 8 | AI | NOT STARTED | No code. Only advertised in `templates/home.html:311`. | Everything. |
 | 31 | Risk indicator (delay/difficulty) | 8 | AI | NOT STARTED | No code. | Everything. |
 | 32 | Detect unusual applications | 6 | AI | NOT STARTED | No code. | Everything. |
-| 33 | Log model versions | 3 | AI | NOT STARTED | No code. | Everything. |
+| 33 | Log model versions | 3 | AI | **DONE** | `ia/moteur/registre.py` (parameters of each model: engine version, weights, calibration, thresholds, bonuses; fingerprint of name + version + parameters). Model `VersionModele` + `ResultatIA.version_modele` (migration `ia/migrations/0005_versionmodele_resultatia_version_modele.py`, older results linked to a rebuilt version). `ia/resultats.py`: every stored result gets its exact version, a model change keeps the old results as history. Admin page « Versions des modèles » (`ia:versions`, `templates/ia/versions.html`: parameters, number of results, average confidence, first/last use), results filterable by version. Tests: `ia/test_versions.py` (5 tests) | — |
 | 34 | Data quality / privacy for models | 4 | AI | NOT STARTED | No code. | Everything. |
 | 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | **DONE** | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html`, links in the sidebar and the admin dashboard. Tests: `accounts/test_pilotage.py` (14 tests: each figure on known data, empty platform, empty months, period filter, AI predictions shown when provided, admin only) | AI predictions come with the `ia` app (items 31, 35). |
 | 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | **DONE** | Integration test of the whole chain through the real pages and the 5 roles: `crud/test_parcours.py` (`ParcoursCompletTests`: offer → approval in the right field → search and application → acceptance → PFE created with the offer's field → suggested supervisor takes it → v1 corrected, v2 approved → « Terminer » → room and day of slots → planning → notices and defense file → both grades → « Soutenu », notifications and full status history checked). Query budgets: `QueryBudgetTests` (6 lists and the planning run the same number of queries for 3 or 12 projects / 2 or 10 defenses). Fixes from the audit: « Projets à encadrer » 39 → 7 queries (`pfe/views.py:293`), « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`); error pages `templates/404.html`, `500.html`. 274 tests pass | — |
@@ -523,6 +523,15 @@ Files changed: `ia/moteur/recommandation.py`, `ia/recommandation.py`, `ia/test_r
 - 437 tests pass.
 
 Files changed: `ia/donnees.py`, `ia/test_donnees.py` (new), `ia/models.py`, `ia/migrations/0004_jeudedonnees.py`, `ia/taches.py`, `ia/views.py`, `ia/urls.py`, `ia/management/commands/ia_exporter_donnees.py` (new), templates (`ia/donnees.html` new, `ia/_navigation.html`), `.gitignore`.
+
+### Item 33: model versions recorded for each result (done 2026-12-20)
+
+- Each stored AI result points to the exact model version that produced it: model name, library version (e.g. `sklearn-1.7.2` or `all-MiniLM-L6-v2`) and all parameters (engine version, weights, calibration, thresholds, bonuses), identified by a fingerprint.
+- Changing a weight, a threshold or a library creates a new version; results computed before keep their old version, and the same score computed by a new version is kept as a new history line.
+- « Versions des modèles » page (admin): every version with its parameters, how many results it produced, average confidence and dates of first and last use. A click shows its results.
+- 442 tests pass.
+
+Files changed: `ia/moteur/registre.py`, `ia/test_versions.py` (new), `ia/models.py`, `ia/migrations/0005_versionmodele_resultatia_version_modele.py`, `ia/resultats.py`, `ia/views.py`, `ia/urls.py`, templates (`ia/versions.html` new, `ia/resultats.html`, `ia/_navigation.html`).
 
 ## Needs Jane
 

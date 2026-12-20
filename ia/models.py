@@ -111,6 +111,8 @@ class ResultatIA(models.Model):
     details = models.JSONField('Détails', default=dict, blank=True)
     modele = models.CharField('Modèle', max_length=40)
     version = models.CharField('Version du modèle', max_length=60, blank=True)
+    version_modele = models.ForeignKey('VersionModele', null=True, blank=True, on_delete=models.PROTECT,
+                                       related_name='resultats', verbose_name='Version exacte du modèle')
     date = models.DateTimeField('Calculé le', auto_now_add=True, db_index=True)
 
     class Meta:
@@ -164,3 +166,28 @@ class JeuDeDonnees(models.Model):
 
     def __str__(self):
         return f'{self.nom} ({self.nb_lignes} lignes, {self.date:%d/%m/%Y})'
+
+
+class VersionModele(models.Model):
+    """A model version: name, library version and parameters (item 33).
+
+    Every stored result points to the exact version that produced it, so a
+    result can always be explained and compared after a model change.
+    """
+
+    type = models.CharField('Usage', max_length=20, choices=ResultatIA.Type.choices)
+    nom = models.CharField('Modèle', max_length=40)
+    version = models.CharField('Version', max_length=60, blank=True)
+    parametres = models.JSONField('Paramètres', default=dict)
+    empreinte = models.CharField('Empreinte', max_length=16)
+    premiere_utilisation = models.DateTimeField('Première utilisation', auto_now_add=True)
+    derniere_utilisation = models.DateTimeField('Dernière utilisation', auto_now=True)
+
+    class Meta:
+        ordering = ['-derniere_utilisation']
+        constraints = [models.UniqueConstraint(fields=['type', 'empreinte'], name='version_modele_unique')]
+        verbose_name = 'version de modèle'
+        verbose_name_plural = 'versions de modèles'
+
+    def __str__(self):
+        return f'{self.nom} {self.version} [{self.empreinte}]'

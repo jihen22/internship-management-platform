@@ -1,0 +1,33 @@
+{% extends "base_app.html" %}
+
+{% block title %}Versions des modèles — Service IA{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1">Versions des modèles</h1>
+  <p class="text-muted mb-0">Chaque résultat est rattaché à la version exacte du modèle et de ses paramètres qui l'a produit. Un changement de poids, de seuil ou de bibliothèque crée une nouvelle version.</p>
+</div>
+
+{% include "ia/_navigation.html" with actif="versions" %}
+
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Usage</th><th>Modèle</th><th>Empreinte</th><th>Paramètres</th><th class="text-end">Résultats</th><th class="text-end">Confiance moy.</th><th>Utilisée</th></tr></thead>
+    <tbody>
+    {% for v in versions %}
+      <tr>
+        <td class="small">{{ v.get_type_display }}</td>
+        <td class="small text-nowrap"><code>{{ v.nom }}</code>{% if v.version %}<div class="text-muted">{{ v.version }}</div>{% endif %}</td>
+        <td class="small"><code>{{ v.empreinte }}</code></td>
+        <td class="small">{% for k, val in v.parametres.items %}<div><span class="text-muted">{{ k }} :</span> {{ val }}</div>{% endfor %}</td>
+        <td class="text-end tabular-nums"><a href="{% url 'ia:resultats' %}?version={{ v.pk }}">{{ v.nb }}</a></td>
+        <td class="text-end tabular-nums">{% if v.confiance is not None %}{{ v.confiance|floatformat:0 }} %{% else %}—{% endif %}</td>
+        <td class="small text-muted text-nowrap">{{ v.premiere_utilisation|date:"d/m/Y" }} → {{ v.derniere_utilisation|date:"d/m/Y H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-muted small">Aucun modèle utilisé pour l'instant.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

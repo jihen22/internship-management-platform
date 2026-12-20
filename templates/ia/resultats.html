@@ -29,7 +29,7 @@
         <td class="text-end tabular-nums fw-semibold">{% if r.score is not None %}{{ r.score|floatformat:0 }}{% else %}—{% endif %}</td>
         <td><span class="badge rounded-pill text-bg-{% if r.confiance >= 70 %}success{% elif r.confiance >= 45 %}warning{% else %}secondary{% endif %}">{{ r.niveau_confiance }} · {{ r.confiance }} %</span></td>
         <td class="small">{% for p in r.justification|slice:":3" %}<div>{{ p }}</div>{% endfor %}</td>
-        <td class="small text-nowrap"><code>{{ r.modele }}</code>{% if r.version %}<div class="text-muted">{{ r.version }}</div>{% endif %}</td>
+        <td class="small text-nowrap"><code>{{ r.modele }}</code>{% if r.version %}<div class="text-muted">{{ r.version }}</div>{% endif %}{% if r.version_modele %}<div><a href="?version={{ r.version_modele_id }}" class="text-muted" title="Tous les résultats de cette version exacte">#{{ r.version_modele.empreinte }}</a></div>{% endif %}</td>
       </tr>
     {% empty %}
       <tr><td colspan="7" class="text-muted small">Aucun résultat pour l'instant.</td></tr>
