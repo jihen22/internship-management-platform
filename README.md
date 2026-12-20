@@ -50,8 +50,8 @@ aucune donnée n'est envoyée à un service extérieur.
 ## Installation
 
 ```bash
-git clone https://github.com/jihen22/stages-pfe.git
-cd stages-pfe
+git clone https://github.com/jihen22/internship-management-platform.git
+cd internship-management-platform
 
 # Environnement virtuel (recommandé)
 python -m venv .venv

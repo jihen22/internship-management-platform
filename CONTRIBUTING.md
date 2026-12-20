@@ -16,8 +16,8 @@ Merci de contribuer 🙌 Ce document explique comment travailler sur le dépôt 
 ## 2. Installation (une seule fois)
 
 ```bash
-git clone https://github.com/jihen22/stages-pfe.git
-cd stages-pfe
+git clone https://github.com/jihen22/internship-management-platform.git
+cd internship-management-platform
 
 # (recommandé) environnement virtuel
 python -m venv .venv
