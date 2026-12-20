@@ -5,27 +5,16 @@ offres et candidatures, projets PFE et livrables, encadrement académique,
 planification des soutenances et saisie des notes, avec une aide à la décision par
 l'intelligence artificielle.
 
-## État du projet
+## Fonctionnalités d'intelligence artificielle
 
-**Les 39 items du backlog sont terminés** et les 482 tests automatisés passent
-(détail dans [PROGRESS.md](PROGRESS.md), recette dans [docs/RECETTE.md](docs/RECETTE.md)).
-
-Dernières fonctionnalités ajoutées (décembre 2026) :
-
-| Items | Ajout |
-|---|---|
-| 24 | Service d'IA qui travaille en arrière-plan (file de tâches), sans jamais ralentir une page |
-| 9, 25 | Données anonymisées pour l'IA ; compétences repérées automatiquement dans les CV |
-| 26, 27 | Score de compatibilité CV–offre pour l'étudiant, avec « Pourquoi ce score ? » et un niveau de confiance |
-| 28, 29 | Candidatures reçues classées par pertinence ; offres recommandées à l'étudiant |
-| 30 | Similarité des rapports déposés et passages proches, pour l'encadrant académique |
-| 31 | Indicateur de risque de retard d'un projet, avec ses raisons |
-| 32 | Candidatures inhabituelles (CV ou lettre copiés, rafales…) signalées à l'administration |
-| 33, 34 | Version du modèle enregistrée pour chaque résultat ; contrôles de qualité et de confidentialité des données |
-| 35 | Indicateurs prédictifs de l'IA dans le tableau analytique de l'administration |
-| 36 | Pages optimisées (nombre de requêtes constant, même avec beaucoup de données) |
-| 37 | Réglages de production, page `/sante/` et guide de mise en ligne ([DEPLOY.md](DEPLOY.md)) |
-| 38, 39 | Documentation technique, manuel utilisateur et recette finale |
+- Score de compatibilité entre le CV de l'étudiant et chaque offre, avec « Pourquoi ce score ? » et un niveau de confiance
+- Compétences repérées automatiquement dans les CV
+- Offres recommandées à l'étudiant ; candidatures reçues classées par pertinence pour l'entreprise
+- Similarité des rapports déposés et passages proches, pour l'encadrant académique
+- Indicateur de risque de retard d'un projet, avec ses raisons
+- Candidatures inhabituelles (CV ou lettre copiés, rafales…) signalées à l'administration
+- Indicateurs prédictifs dans le tableau analytique de l'administration
+- Données anonymisées, contrôles de qualité et de confidentialité, version du modèle enregistrée pour chaque résultat
 
 L'IA ne décide jamais : elle propose et explique, la décision revient à un utilisateur.
 Elle tourne sur le serveur, avec des bibliothèques gratuites (scikit-learn, pandas, pypdf) :
@@ -224,9 +213,8 @@ Voir [DEPLOY.md](DEPLOY.md) (PythonAnywhere, SQLite, sans Docker).
 - [Documentation technique](docs/ARCHITECTURE.md) : applications, modèle de données, cycle de vie
   d'un PFE, règles métier, fonctionnement de l'IA, développement.
 - [Manuel utilisateur](docs/MANUEL_UTILISATEUR.md) : utilisation de la plateforme, rôle par rôle.
-- [Recette finale](docs/RECETTE.md) : liste de contrôle des 39 items et résultat.
+- [Recette finale](docs/RECETTE.md) : vérifications réalisées et résultat.
 - [Déploiement](DEPLOY.md).
-- [Avancement du backlog](PROGRESS.md).
 
 ## Contribuer
 
