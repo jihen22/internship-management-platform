@@ -16,4 +16,5 @@ urlpatterns = [
     path('versions/', views.versions, name='versions'),
     path('qualite/', views.qualite, name='qualite'),
     path('similarite/livrable/<int:pk>/', views.similarite_livrable, name='similarite_livrable'),
+    path('anomalies/', views.anomalies, name='anomalies'),
 ]

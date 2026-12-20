@@ -116,10 +116,12 @@ def indexer_pour_ia(sortie):
     try:
         from ia.indexation import indexer_tout
         from ia.risque import entrainer
+        from ia.anomalies import detecter
         n = indexer_tout()
         entrainer()
+        alertes = detecter()['nouvelles_alertes']
         sortie.write(f"  [ia] indexé : {n['offres']} offres, {n['candidatures']} candidatures, "
-                     f"{n['etudiants']} étudiants")
+                     f"{n['etudiants']} étudiants, {alertes} candidature(s) à vérifier")
     except Exception as exc:  # the demo data never depends on the AI
         sortie.write(f'  [ia] indexation ignorée : {exc}')
 

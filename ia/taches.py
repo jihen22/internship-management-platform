@@ -40,6 +40,8 @@ def indexer_candidature(candidature_id):
         return {'ignore': 'candidature supprimée'}
     v = indexer(c)
     indexer_etudiant(c.etudiant)
+    from . import file
+    file.soumettre('detecter_anomalies', cle='detecter_anomalies')  # item 32
     return {'candidature': candidature_id, 'backend': v.backend, 'competences': v.noms_competences}
 
 
@@ -103,3 +105,9 @@ def evaluer_risque(projet_id):
     annoter(projets, journaliser=True)
     r = projets[0].risque
     return {'projet': projet_id, 'score': r['score'] if r else None}
+
+
+@tache('detecter_anomalies')
+def detecter_anomalies():
+    from .anomalies import detecter
+    return detecter()

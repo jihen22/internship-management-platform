@@ -1,0 +1,54 @@
+{% extends "base_app.html" %}
+
+{% block title %}Candidatures à vérifier — Administration{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Candidatures à vérifier</h1>
+    <p class="text-muted mb-0">L'IA signale les candidatures inhabituelles (CV ou lettre identiques entre étudiants, rafales, CV vide…). Rien n'est bloqué : vous vérifiez et tranchez.</p>
+  </div>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="action" value="analyser">
+    <button class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Analyser les candidatures</button>
+  </form>
+</div>
+
+{% include "ia/_navigation.html" with actif="anomalies" %}
+
+<ul class="nav nav-tabs mb-3">
+  {% for code, libelle, n in statuts %}
+  <li class="nav-item"><a class="nav-link {% if filtre == code %}active{% endif %}" href="?statut={{ code }}">{{ libelle }} <span class="badge rounded-pill text-bg-{% if code == 'A_VERIFIER' and n %}danger{% else %}light border{% endif %}">{{ n }}</span></a></li>
+  {% endfor %}
+</ul>
+
+{% for a in alertes %}
+<div class="card mb-3 {% if a.statut == 'A_VERIFIER' %}border-danger-subtle{% endif %}">
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+      <span class="badge rounded-pill text-bg-{% if a.score >= 75 %}danger{% else %}warning{% endif %} tabular-nums">{{ a.score }}</span>
+      <span class="fw-semibold">{{ a.candidature.etudiant.get_full_name|default:a.candidature.etudiant.username }}</span>
+      <span class="text-muted small">→ {{ a.candidature.offre.titre }}{% if a.candidature.offre.entreprise %} · {{ a.candidature.offre.entreprise }}{% endif %} · {{ a.candidature.date_candidature|date:"d/m/Y H:i" }}</span>
+      {% if a.candidature.cv %}<a class="small ms-auto" href="{{ a.candidature.cv.url }}" target="_blank"><i class="bi bi-file-earmark"></i> CV</a>{% endif %}
+    </div>
+    <ul class="small mb-3 ps-3">{% for r in a.raisons %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% if a.statut == 'A_VERIFIER' %}
+    <form method="post" class="row g-2 align-items-center">{% csrf_token %}
+      <input type="hidden" name="alerte" value="{{ a.pk }}">
+      <div class="col-md"><input type="text" name="commentaire" class="form-control form-control-sm" placeholder="Commentaire (facultatif)"></div>
+      <div class="col-auto">
+        <button name="statut" value="FAUSSE_ALERTE" class="btn btn-sm btn-outline-success"><i class="bi bi-check2"></i> Fausse alerte</button>
+        <button name="statut" value="CONFIRMEE" class="btn btn-sm btn-danger"><i class="bi bi-flag"></i> Confirmer l'anomalie</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="small text-muted">{{ a.get_statut_display }} par {{ a.verifie_par.get_full_name|default:a.verifie_par.username }} le {{ a.date_verification|date:"d/m/Y H:i" }}{% if a.commentaire %} — « {{ a.commentaire }} »{% endif %}
+      <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="alerte" value="{{ a.pk }}"><button name="statut" value="A_VERIFIER" class="btn btn-link btn-sm p-0 ms-2">Rouvrir</button></form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% empty %}
+<div class="card"><div class="card-body small text-muted">Aucune candidature dans cette catégorie.</div></div>
+{% endfor %}
+{% endblock %}

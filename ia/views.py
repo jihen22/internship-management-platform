@@ -181,3 +181,36 @@ def similarite_livrable(request, pk):
         'livrable': livrable, 'resultat': resultat, 'sources': sources,
         'niveau': niveau(resultat.score if resultat else None),
     })
+
+
+@role_required(User.Role.ADMIN)
+def anomalies(request):
+    """Unusual applications to verify (item 32)."""
+    from django.utils import timezone
+    from .models import AlerteAnomalie
+    if request.method == 'POST':
+        if request.POST.get('action') == 'analyser':
+            file.soumettre('detecter_anomalies', demandeur=request.user, cle='detecter_anomalies')
+            messages.success(request, 'Analyse des candidatures demandée au service IA.')
+            return redirect('ia:anomalies')
+        alerte = get_object_or_404(AlerteAnomalie, pk=request.POST.get('alerte'))
+        statut = request.POST.get('statut')
+        if statut in (AlerteAnomalie.Statut.FAUSSE_ALERTE, AlerteAnomalie.Statut.CONFIRMEE,
+                      AlerteAnomalie.Statut.A_VERIFIER):
+            alerte.statut = statut
+            alerte.commentaire = request.POST.get('commentaire', '').strip()[:1000]
+            alerte.verifie_par = request.user if statut != AlerteAnomalie.Statut.A_VERIFIER else None
+            alerte.date_verification = timezone.now() if alerte.verifie_par else None
+            alerte.save()
+            messages.success(request, f'Alerte marquée « {alerte.get_statut_display()} ».')
+        return redirect('ia:anomalies')
+    filtre = request.GET.get('statut', AlerteAnomalie.Statut.A_VERIFIER)
+    alertes = AlerteAnomalie.objects.select_related(
+        'candidature__etudiant', 'candidature__offre', 'candidature__offre__entreprise', 'verifie_par')
+    if filtre in AlerteAnomalie.Statut.values:
+        alertes = alertes.filter(statut=filtre)
+    compte = dict(AlerteAnomalie.objects.values_list('statut').annotate(n=Count('id')))
+    return render(request, 'ia/anomalies.html', {
+        'alertes': alertes, 'filtre': filtre,
+        'statuts': [(s, l, compte.get(s, 0)) for s, l in AlerteAnomalie.Statut.choices],
+    })

@@ -417,6 +417,18 @@ class Command(BaseCommand):
         ).order_by("username"):
             say(f"  {user.username:<12} {user.get_full_name() or user.username}")
 
+        # Item 32 demo: Mehdi applies with Sami's demo CV and letter (fictitious),
+        # so « Candidatures à vérifier » shows a real alert.
+        from accounts.management.commands.seed_demo import CANDIDATURE_MOTIF, indexer_pour_ia
+        from candidatures.models import Candidature
+        cible = Offre.objects.filter(status=Offre.Status.PUBLIEE, titre__icontains="stock").first()
+        mehdi = User.objects.filter(username="etudiant5").first()
+        if cible and mehdi:
+            Candidature.objects.get_or_create(
+                etudiant=mehdi, offre=cible,
+                defaults={"cv": "cvs/demo_cv.txt", "lettre_motivation": CANDIDATURE_MOTIF})
+        indexer_pour_ia(self.stdout)
+
         say("\nLogins (password demo1234):")
         say("  etudiant, etudiant2, etudiant3, etudiant4, etudiant5, encadrant_pro,")
         say("  encadrant_acad, encadrant_acad2, admin, jury, jury2")

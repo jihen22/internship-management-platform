@@ -229,3 +229,32 @@ class TexteLivrable(models.Model):
     class Meta:
         verbose_name = 'texte de livrable'
         verbose_name_plural = 'textes de livrables'
+
+
+class AlerteAnomalie(models.Model):
+    """An application flagged as unusual, waiting for the admin's check (item 32)."""
+
+    class Statut(models.TextChoices):
+        A_VERIFIER = 'A_VERIFIER', 'À vérifier'
+        FAUSSE_ALERTE = 'FAUSSE_ALERTE', 'Fausse alerte'
+        CONFIRMEE = 'CONFIRMEE', 'Anomalie confirmée'
+
+    candidature = models.OneToOneField('candidatures.Candidature', on_delete=models.CASCADE,
+                                       related_name='alerte_ia')
+    score = models.PositiveSmallIntegerField('Score d’anomalie')
+    raisons = models.JSONField('Raisons', default=list)
+    statut = models.CharField('Statut', max_length=15, choices=Statut.choices, default=Statut.A_VERIFIER,
+                              db_index=True)
+    commentaire = models.TextField('Commentaire', blank=True)
+    verifie_par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name='+')
+    date = models.DateTimeField('Détectée le', auto_now_add=True)
+    date_verification = models.DateTimeField('Vérifiée le', null=True, blank=True)
+
+    class Meta:
+        ordering = ['statut', '-score', '-date']
+        verbose_name = 'alerte de candidature'
+        verbose_name_plural = 'alertes de candidatures'
+
+    def __str__(self):
+        return f'Alerte {self.score} — {self.candidature}'
