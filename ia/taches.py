@@ -83,3 +83,23 @@ def analyser_similarite(livrable_id):
         return {'ignore': 'livrable supprimé'}
     r = analyser(livrable)
     return {'livrable': livrable_id, 'score': r.score if r else None}
+
+
+@tache('entrainer_risque')
+def entrainer_risque():
+    from .risque import entrainer
+    modele = entrainer()
+    return {'entraine': modele is not None, 'exemples': getattr(modele, 'nb_exemples', 0)}
+
+
+@tache('evaluer_risque')
+def evaluer_risque(projet_id):
+    from pfe.models import ProjetPFE
+    from .risque import annoter
+    projets = list(ProjetPFE.objects.filter(pk=projet_id).select_related('evaluation_stage')
+                   .prefetch_related('livrables', 'historique'))
+    if not projets:
+        return {'ignore': 'projet supprimé'}
+    annoter(projets, journaliser=True)
+    r = projets[0].risque
+    return {'projet': projet_id, 'score': r['score'] if r else None}

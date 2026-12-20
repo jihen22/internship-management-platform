@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 30 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 31 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 458 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 468 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **149 j** | 168 j | **88.7 %** |
+| All items | **157 j** | 168 j | **93.5 %** |
 | Non-AI items | **110 j** | 115 j | **95.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 30 (8 j) + 33 (3 j) + 34 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 149 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 30 (8 j) + 31 (8 j) + 33 (3 j) + 34 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 157 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 36 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 34, 35, 36, 37, 38 |
+| DONE | 37 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 3 | 31, 32, 39 |
+| NOT STARTED | 2 | 32, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -83,7 +83,7 @@ PARTIAL items count for 0 j.
 | 28 | Rank applications by relevance | 3 | AI | **DONE** | `ia/classement.py` (relevance of each application = compatibility of *its* CV + cover letter + profile skills with the offer, justification and confidence, results stored as `CLASSEMENT`, missing vectors queued). `candidatures/views.py` (`CandidaturesRecuesListView`: sort « Pertinence (IA) » by default, « Date de réception » kept), `templates/candidatures/candidatures_recues.html` (score badge, trophy on rank 1, « Pourquoi cette pertinence ? » row). `ia/moteur/score.py`: a CV without any matching skill now counts as 0 % instead of « no score ». Tests: `ia/test_classement.py` (5 tests) | — |
 | 29 | Recommend offers to the student | 4 | AI | **DONE** | Engine `ia/moteur/recommandation.py` (compatibility + explained bonuses: same field +8, new +4, deadline within 7 days +3; minimum relevance 20). `ia/recommandation.py` (open offers not applied to yet, student's field from their « filière », results stored as `RECOMMANDATION`). Screens: « Recommandées pour vous » on the student dashboard (`accounts/views.py`, `dashboards/etudiant.html`) and on top of the offers list when nothing is filtered (`offres/views.py`, `offre_list.html`), with « Pourquoi cette offre ? » (`templates/ia/_recommandations.html`). Tests: `ia/test_recommandation.py` (6 tests) | — |
 | 30 | Report similarity | 8 | AI | **DONE** | Engine `ia/moteur/similarite.py` (5-word shingles: share of the report found in another report; vocabulary proximity; close passages = 40-word windows overlapping ≥ 50 %, best non-overlapping ones kept; justification and confidence). Model `TexteLivrable` (migration `ia/migrations/0007_textelivrable.py`: text extracted once per deliverable). `ia/similarite.py` (corpus = latest version of the other projects' deliverables, result stored as `SIMILARITE` with sources and passages), task `analyser_similarite` queued at each upload (`ia/signaux.py`). Screens: « Similarité » column on « Livrables à valider » (`pfe/views.py`, `livrables_a_valider.html`), page `ia:similarite_livrable` (score, closest reports, passages side by side, « Relancer l'analyse »), restricted to the project's academic supervisor and the admin. Tests: `ia/test_similarite.py` (7 tests) | — |
-| 31 | Risk indicator (delay/difficulty) | 8 | AI | NOT STARTED | No code. | Everything. |
+| 31 | Risk indicator (delay/difficulty) | 8 | AI | **DONE** | Engine `ia/moteur/risque.py` (explainable rules: days without upload, no upload since the start, deliverables sent back, long time « en cours », low company evaluation; scikit-learn logistic regression learned from finished projects when ≥ 20 graded projects with both outcomes, blended 60/40 with the rules, its strongest factors explained; levels faible/modéré/élevé; confidence). `ia/risque.py` (model saved as a file shared by the worker and the web, pages only read, results stored in bulk by the task), `ia/resultats.py: enregistrer_lot`, `ia/donnees.py` (features from prefetched history), tasks `evaluer_risque` (on project, deliverable and evaluation changes) and `entrainer_risque` (on each new defense grade and at the end of the seeds), `ia/signaux.py`. Screens: « Risque » column with its factors on « Mes étudiants » (`pfe/views.py`, `mes_etudiants.html`), « Étudiants à suivre de près » on the academic supervisor's dashboard. Tests: `ia/test_risque.py` (10 tests) | — |
 | 32 | Detect unusual applications | 6 | AI | NOT STARTED | No code. | Everything. |
 | 33 | Log model versions | 3 | AI | **DONE** | `ia/moteur/registre.py` (parameters of each model: engine version, weights, calibration, thresholds, bonuses; fingerprint of name + version + parameters). Model `VersionModele` + `ResultatIA.version_modele` (migration `ia/migrations/0005_versionmodele_resultatia_version_modele.py`, older results linked to a rebuilt version). `ia/resultats.py`: every stored result gets its exact version, a model change keeps the old results as history. Admin page « Versions des modèles » (`ia:versions`, `templates/ia/versions.html`: parameters, number of results, average confidence, first/last use), results filterable by version. Tests: `ia/test_versions.py` (5 tests) | — |
 | 34 | Data quality / privacy for models | 4 | AI | **DONE** | Engine `ia/moteur/qualite.py` (checks: personal data in values and clear identifiers = blocking; k-anonymity k=3 on quasi-identifiers, missing values > 30 %, duplicates, negative values, class balance = warnings; `generaliser` turns the month of rare groups into the year). `ia/donnees.py` (`REGLES` per dataset, `preparer`, export refused on a blocking check). Model `ControleQualite` (migration `ia/migrations/0006_controlequalite.py`). `ia/qualite.py` (checks of every dataset, indexing coverage: offers/CVs analysed, unreadable CVs, vectors of an old model; purge of finished tasks after 90 days), task `controler_donnees`, command `manage.py ia_purger`. Admin page « Qualité et confidentialité » (`ia:qualite`, `templates/ia/qualite.html`). Tests: `ia/test_qualite.py` (9 tests) | — |
@@ -552,6 +552,16 @@ Files changed: `ia/moteur/qualite.py`, `ia/qualite.py`, `ia/test_qualite.py` (ne
 - 458 tests pass.
 
 Files changed: `ia/moteur/similarite.py`, `ia/similarite.py`, `ia/test_similarite.py` (new), `ia/models.py`, `ia/migrations/0007_textelivrable.py`, `ia/signaux.py`, `ia/taches.py`, `ia/views.py`, `ia/urls.py`, `pfe/views.py`, templates (`ia/similarite.html` new, `pfe/livrables_a_valider.html`).
+
+### Item 31: risk of delay or difficulty, with its factors (done 2026-12-20)
+
+- Each active project (« En cours » or « Terminé ») gets a risk score from 0 to 100, labelled faible / modéré / élevé, with the factors that explain it: days since the last upload, no upload since the start, deliverables sent back for corrections, a long time « en cours », a low company evaluation.
+- Once at least 20 finished projects have a defense grade (both good and low grades), a logistic regression learns from them which activity patterns led to a low grade. It is blended with the rules and its strongest factors are written in plain words. The model is retrained after each new grade.
+- « Mes étudiants » has a « Risque » column; a click shows the factors and the confidence. The academic supervisor's dashboard lists the students to follow closely, with a link to write to them.
+- Pages only read: the results are stored (with the model version) by a background task each time a project, a deliverable or an evaluation changes, so the page query budget of item 36 still holds.
+- 468 tests pass.
+
+Files changed: `ia/moteur/risque.py`, `ia/risque.py`, `ia/test_risque.py` (new), `ia/resultats.py`, `ia/donnees.py`, `ia/taches.py`, `ia/signaux.py`, `pfe/views.py`, `accounts/views.py`, `accounts/management/commands/seed_demo.py`, templates (`pfe/mes_etudiants.html`, `accounts/dashboards/encadrant_acad.html`).
 
 ## Needs Jane
 

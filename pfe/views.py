@@ -245,7 +245,7 @@ def mes_etudiants(request):
         ProjetPFE.objects.filter(encadrant_acad=request.user)
         .select_related('etudiant', 'etudiant__profil_etudiant', 'offre', 'offre__encadrant_pro', 'offre__entreprise',
                         'evaluation_stage')
-        .prefetch_related('livrables')
+        .prefetch_related('livrables', 'historique')
         .order_by('-date_creation'),
         request.user,
     )
@@ -253,6 +253,9 @@ def mes_etudiants(request):
         projet.nb_livrables = sum(1 for lv in projet.livrables.all() if not _a_une_suivante(lv, projet))
         projet.peut_terminer = peut(projet, 'terminer')
         projet.peut_rouvrir = peut(projet, 'rouvrir')
+    from ia.risque import annoter, couleur  # risk of delay or difficulty (item 31)
+    for projet in annoter(projets):
+        projet.risque_couleur = couleur(projet.risque['niveau']) if projet.risque else ''
     return render(request, 'pfe/mes_etudiants.html', {'projets': projets})
 
 

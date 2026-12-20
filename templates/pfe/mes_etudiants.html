@@ -22,6 +22,7 @@
             <th>Entreprise / Offre</th>
             <th class="text-center">Livrables</th>
             <th>Statut</th>
+            <th title="Risque de retard ou de difficulté (IA)">Risque</th>
             <th>Date début</th>
             <th class="text-end">Suivi et cycle de vie</th>
           </tr>
@@ -68,6 +69,17 @@
               </td>
               <td>
                 {% include "partials/_status_badge.html" with status=projet.status label=projet.get_status_display %}
+              </td>
+              <td>
+                {% if projet.risque and projet.status == 'EN_COURS' or projet.risque and projet.status == 'TERMINE' %}
+                  <details class="ia-justification small">
+                    <summary><span class="badge rounded-pill text-bg-{{ projet.risque_couleur }}">{{ projet.risque.niveau|capfirst }} · {{ projet.risque.score }}</span></summary>
+                    <ul class="ps-3 mb-1 mt-1" style="min-width: 220px;">{% for f in projet.risque.justification %}<li>{{ f }}</li>{% endfor %}</ul>
+                    <div class="text-muted">Confiance {{ projet.risque.confiance }} %</div>
+                  </details>
+                {% else %}
+                  <span class="text-muted small">&mdash;</span>
+                {% endif %}
               </td>
               <td class="text-muted small">{{ projet.date_creation|date:"d/m/Y" }}</td>
               <td class="text-end text-nowrap">

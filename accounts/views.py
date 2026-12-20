@@ -136,7 +136,18 @@ def dashboard_encadrant_acad(request):
         'projets_disponibles': ProjetPFE.objects.filter(encadrant_acad__isnull=True).count(),
         'offres_a_valider': offres_a_valider_pour(request.user).count(),
         'charge': charge_encadrant(request.user),
+        'projets_a_risque': [],
     }
+    try:  # students who may need help soon (item 31)
+        from ia.risque import annoter, couleur
+        actifs = list(ProjetPFE.objects.filter(encadrant_acad=request.user, status__in=['EN_COURS', 'TERMINE'])
+                      .select_related('etudiant', 'evaluation_stage').prefetch_related('livrables', 'historique'))
+        a_risque = [p for p in annoter(actifs) if p.risque and p.risque['niveau'] != 'faible']
+        for p in a_risque:
+            p.risque_couleur = couleur(p.risque['niveau'])
+        context['projets_a_risque'] = sorted(a_risque, key=lambda p: -p.risque['score'])[:5]
+    except Exception:
+        pass
     return render(request, 'accounts/dashboards/encadrant_acad.html', context)
 
 

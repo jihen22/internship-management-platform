@@ -115,7 +115,9 @@ def indexer_pour_ia(sortie):
     """Compute skills and vectors of the demo data now, so AI scores show at once."""
     try:
         from ia.indexation import indexer_tout
+        from ia.risque import entrainer
         n = indexer_tout()
+        entrainer()
         sortie.write(f"  [ia] indexé : {n['offres']} offres, {n['candidatures']} candidatures, "
                      f"{n['etudiants']} étudiants")
     except Exception as exc:  # the demo data never depends on the AI

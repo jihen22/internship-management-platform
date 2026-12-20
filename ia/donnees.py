@@ -51,8 +51,13 @@ def caracteristiques_projet(projet, maintenant=None):
     depots = [l.date_depot for l in livrables]
     corrections = sum(1 for l in livrables if l.status == Livrable.Status.A_CORRIGER)
     valides = sum(1 for l in livrables if l.status == Livrable.Status.VALIDE)
-    en_cours_depuis = projet.historique.filter(nouveau=projet.status).order_by('-date').first()
-    eval_stage = getattr(projet, 'evaluation_stage', None)
+    # .all() so that a prefetch_related('historique') is used (no query per project).
+    changements = [h for h in projet.historique.all() if h.nouveau == projet.status]
+    en_cours_depuis = max(changements, key=lambda h: h.date) if changements else None
+    try:
+        eval_stage = projet.evaluation_stage
+    except Exception:  # no evaluation yet
+        eval_stage = None
     return {
         'statut': projet.status,
         'nb_livrables': len(livrables),
