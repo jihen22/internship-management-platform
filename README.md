@@ -264,11 +264,3 @@ Deployment instructions are in [DEPLOY.md](DEPLOY.md).
 - [Contributing](CONTRIBUTING.md)
 
 *(Documentation is written in French.)*
-
-## Team
-
-Built in an agile (Scrum) team of three as part of the engineering cycle at **Tek-Up** (Development Project module):
-
-- **Jihen Messaoud** — full-stack development and AI
-- **Ilyas Aljane** — analysis and design
-- **Cyrine Bahri** — analysis and design
