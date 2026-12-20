@@ -1,49 +1,118 @@
-# Internship and Final-Year Project Management Platform
+# Internship & Final-Year Project Management Platform
 
-A Django application for managing internships and final-year projects (PFE): offers and
-applications, PFE projects and deliverables, academic supervision, defense scheduling and
-grading, with AI-assisted decision support.
+**A full-stack web platform that digitises the whole internship and final-year project (PFE) lifecycle of an engineering school — from the job offer to the final defense — with explainable, privacy-first AI built in.**
 
-The user interface is in French.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-482%20passing-success)
 
-## AI features
+![Offer catalogue with AI recommendations](docs/screenshots/offers.png)
 
-- Compatibility score between a student's CV and each offer, with « Pourquoi ce score ? » (why this score) and a confidence level
-- Skills detected automatically in CVs
-- Offers recommended to students; received applications ranked by relevance for the company
-- Report similarity and close passages, for the academic supervisor
-- Delay-risk indicator for each project, with its reasons
-- Unusual applications (copied CV or cover letter, bursts…) flagged to the administration
-- Predictive indicators in the administration's analytics dashboard
-- Anonymised data, quality and privacy checks, and the model version recorded with every result
+## Overview
 
-The AI never decides: it suggests and explains, and a user always makes the decision.
-It runs on the server with free libraries (scikit-learn, pandas, pypdf): no data is sent
-to an outside service.
+In many schools, internships and final-year projects are still managed with emails, spreadsheets and paper forms: offers get lost, supervisors juggle dozens of reports, and defense schedules are built by hand.
 
-## Features by role
+This platform brings everyone into one place — **students, company supervisors, academic supervisors, the administration and jury members** — each with a dedicated space and only the permissions they need. On top of the workflow, an AI layer helps every role make better decisions: matching students with offers, ranking applications, spotting similar reports, flagging projects at risk and detecting suspicious applications.
 
-| Role | What they can do |
+The AI is designed to **assist, never decide**: every result comes with a plain-language explanation and a confidence level, and a human always has the final word. All models run locally with open-source libraries — no data ever leaves the platform.
+
+> The user interface is in French, the language of the school.
+
+## Key features
+
+### End-to-end workflow
+
+- **Offers** — companies publish internship and PFE offers through a 5-step wizard; an academic supervisor from the matching field approves them before publication.
+- **Applications** — students apply online with a CV and cover letter, and follow each application's status in real time.
+- **PFE projects** — academic supervisors take charge of projects, review deliverables, request corrections and approve new versions; every project follows a clear lifecycle (waiting → in progress → finished → defense scheduled → defended).
+- **Follow-up space** — a dedicated thread between student and supervisors, with attachments.
+- **Defenses** — the administration schedules defenses by room, time slot and jury; room and jury conflicts are detected automatically and free alternatives are suggested.
+- **Official documents** — internship agreements, certificates and defense reports are generated, numbered, versioned and printable as PDF; companies approve agreements online.
+- **Grading** — jury members access the student's file and enter their grade; the defense average is computed automatically.
+- **Notifications** and a tamper-proof **action log** of every critical operation.
+
+### AI-assisted decisions
+
+| Feature | For | What it does |
+|---|---|---|
+| CV–offer compatibility score | Students | Scores how well a CV fits an offer, explains the matching and missing skills |
+| Skill extraction | Students | Detects skills in an uploaded CV and suggests adding them to the profile |
+| Personalised recommendations | Students | Suggests the open offers that best fit the student's profile |
+| Application ranking | Companies | Ranks received applications by relevance, with the reasons behind each score |
+| Report similarity | Academic supervisors | Compares each uploaded report with the others and highlights close passages side by side |
+| Delay-risk indicator | Academic supervisors | Flags projects likely to fall behind, with the factors that explain it |
+| Anomaly detection | Administration | Flags unusual applications (copied CV or cover letter, bursts of applications, empty CV) for human review |
+| Predictive indicators | Administration | Adds projects at risk and applications to check to the analytics dashboard |
+
+**Responsible AI by design**
+
+- Every result carries a justification, a confidence level and the exact model version that produced it.
+- Training data is anonymised; exports are blocked if they contain personal data or allow re-identification (k-anonymity check).
+- AI runs in a background task queue, so pages never wait for a model — and stay fully usable if the AI is unavailable.
+- Each model has a fallback chain (sentence embeddings → scikit-learn → explainable rules), so results stay reliable even with little data.
+
+### Analytics
+
+An interactive dashboard for the administration: key figures, applications per month, projects by stage and by field, grade distribution, supervisor workload and AI predictive indicators — every chart can also be viewed as a data table.
+
+## Screenshots
+
+| Compatibility score with explanation | Applications ranked by relevance |
 |---|---|
-| Student | Sign up, complete their profile and CV, search offers, see their score and recommendations, apply, follow their applications, upload deliverables and new versions, message their supervisor, see their defense and notice |
-| Company supervisor | Publish an offer (5-step wizard), receive ranked applications, accept or refuse, approve the internship agreement, follow and evaluate their interns |
-| Academic supervisor | Approve offers in their field, take charge of PFE projects, approve deliverables or ask for corrections, see report similarity and each project's risk, follow their workload |
-| Administration | Schedule defenses (conflicts detected, free slots suggested), generate agreements, certificates and defense reports, analytics dashboard, applications to check, AI service, action log |
-| Jury | See their defenses and the student's file, enter their grade |
+| ![Compatibility score](docs/screenshots/compatibility-score.png) | ![Ranked applications](docs/screenshots/ranked-applications.png) |
+| **Analytics dashboard** | **Student project tracking** |
+| ![Analytics dashboard](docs/screenshots/analytics-dashboard.png) | ![Student project](docs/screenshots/student-project.png) |
+| **Flagged applications for human review** | **Offer catalogue** |
+| ![Flagged applications](docs/screenshots/flagged-applications.png) | ![Offers](docs/screenshots/offers.png) |
 
-## Requirements
+## Roles
 
-- Python 3.10+ (tested with 3.10.11)
-- Django 5.2 (see `requirements.txt`)
-- Git
+| Role | Main capabilities |
+|---|---|
+| Student | Profile and CV, offer search with scores and recommendations, applications, deliverables and versions, follow-up with supervisors, defense details |
+| Company supervisor | Publish offers, review ranked applications, accept or refuse, approve internship agreements, follow and evaluate interns |
+| Academic supervisor | Approve offers in their field, take charge of projects, review deliverables, report similarity, project risk, workload overview |
+| Administration | Defense scheduling, official documents, analytics dashboard, flagged applications, AI service monitoring, action log |
+| Jury member | Assigned defenses, student file and reports, grading |
 
-## Installation
+## Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python 3.10+, Django 5.2 |
+| Frontend | Django templates, Bootstrap 5.3, vanilla JavaScript, responsive design with light/dark themes |
+| Database | SQLite |
+| AI / ML | scikit-learn (text vectorisation, logistic regression, Isolation Forest), pandas, NumPy, pypdf; optional sentence-transformers (`all-MiniLM-L6-v2`) |
+| Quality | 482 automated tests (unit, integration, end-to-end user journeys, role-based access) |
+| Deployment | Production settings from environment variables, HTTPS, health check endpoint, PythonAnywhere guide |
+
+## Architecture
+
+The project is split into focused Django apps:
+
+| App | Responsibility |
+|---|---|
+| `accounts` | Users, the five roles, profiles, companies, dashboards and analytics |
+| `offres` | Offers, offer wizard and approval |
+| `candidatures` | Applications and decisions |
+| `pfe` | Projects, lifecycle (state machine), deliverables and versions, follow-up, internship evaluation |
+| `soutenances` | Rooms, time slots, defense scheduling, conflict detection, grading |
+| `documents` | Official documents generation and agreement approval |
+| `notifications` | In-app notifications |
+| `journal` | Audit log of critical actions |
+| `ia` | AI service: task queue and worker, models, results, model versions, data quality |
+
+The AI engine (`ia/moteur/`) is independent from Django: it takes text in and returns numbers, so it could run in a separate process or on another machine. The web app only enqueues tasks and reads stored results.
+
+## Getting started
 
 ```bash
 git clone https://github.com/jihen22/internship-management-platform.git
 cd internship-management-platform
 
-# Virtual environment (recommended)
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -51,172 +120,41 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
-```
-
-## Database and demo data
-
-```bash
 python manage.py migrate
-python manage.py create_demo_users   # one account per role
-python manage.py seed_demo          # offers, applications, profile, notifications
-python manage.py seed_showcase      # PFE projects, deliverables, defenses, grades
-```
-
-`seed_showcase` is **idempotent**: you can run it again without creating duplicates.
-It adds, among other things:
-
-- PFE projects at every stage: one waiting for a supervisor (Ines), one « Terminé » (finished)
-  ready to be scheduled for a defense (Nour), one with a scheduled defense (Sami), one defended (Yassine)
-- deliverables with a downloadable PDF file
-- 4 rooms and a session of 6 time slots two weeks from now, where the upcoming defenses are scheduled
-- a defense that is already graded (16.75/20)
-- 1 student without a project, available in the « Créer un projet » (create a project) form
-- the `admin` account is a superuser, for the Django admin (`/admin/`)
-
-Deliverable files come from `rapportpfe.pdf` at the project root if it exists (a personal,
-unversioned file), otherwise from the neutral PDF `fixtures/demo_report.pdf` shipped with the
-repository. To use another file:
-
-```bash
-python manage.py seed_showcase --report path/to/my-report.pdf
-```
-
-### Large dataset (optional)
-
-To test with a lot of data (long lists, filters, analytics, schedule):
-
-```bash
-python manage.py generate_data --password demo1234
-```
-
-By default: 40 students, 6 academic supervisors, 8 company supervisors, 5 jury members,
-about 30 offers, applications, PFE projects and defenses. Change the numbers with
-`--students`, `--acad`, `--pro`, `--jury`; `--seed` changes the random draw
-(same seed = same data).
-
-- The accounts created are `etu001…`, `acad001…`, `pro001…`, `jury001…`, with the password
-  `demo1234` thanks to `--password`.
-- Without `--password`, each account gets a random password, written to
-  `generated_credentials.csv`. Git ignores this file: do not share it.
-- The data follows the platform's rules:
-  - every offer has a field;
-  - a project is supervised only by an academic supervisor from its field;
-  - projects follow the lifecycle (waiting, in progress, finished, scheduled, defended) and the status history is filled in;
-  - defenses take place on weekdays, between 9 am and 3 pm (Tunis time), with no room or jury conflict.
-- The command is **idempotent**: running it again creates no duplicates.
-
-## Demo accounts
-
-Password: `demo1234`
-
-| Role | Usernames |
-|---|---|
-| Students | `etudiant` (Sami), `etudiant2` (Ines), `etudiant3` (Yassine), `etudiant4` (Nour), `etudiant5` (Mehdi) |
-| Academic supervisors | `encadrant_acad` (Leila), `encadrant_acad2` (Ridha) |
-| Company supervisor | `encadrant_pro` (Karim, fictitious company « NovaSoft Solutions ») |
-| Administration | `admin` |
-| Jury | `jury`, `jury2` |
-
-The personal account `jihenmess22`, if it exists in the database, keeps its own password;
-the command just adds a supervised project to it.
-
-## Run the server
-
-```bash
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Then open http://127.0.0.1:8000/ — or double-click `start.bat` on Windows.
+Then open http://127.0.0.1:8000/.
 
-## Demo walkthrough
-
-With the demo data, the platform can be presented in four parts of two to three minutes
-each, in this order:
-
-1. **Home page and student**: home page, sign-up, profile and CV (skills detected by the AI),
-   offer search, recommendations and compatibility score.
-2. **Offers and applications**: `encadrant_pro` publishes an offer, `encadrant_acad` approves it,
-   `etudiant` applies, `encadrant_pro` accepts the application (ranked by the AI), approves the
-   internship agreement and evaluates an internship.
-3. **PFE follow-up**: `encadrant_acad` takes charge of a project, the student uploads a deliverable
-   and writes in the follow-up space, the supervisor checks the similarity, asks for a correction
-   and then approves the new version; risk indicator; project marked « Terminé ».
-4. **Defenses, administration and AI**: `admin` schedules a defense (conflict detected and free
-   slot suggested) and generates a document; the student's defense notice; `jury` enters a grade;
-   analytics dashboard, applications to check, AI service pages, action log.
-
-## Update your copy
-
-After each pull, apply the new migrations, then reload the demo data (safe: the commands
-are idempotent):
+Optional, for meaning-aware embeddings:
 
 ```bash
-git pull origin main
-python manage.py migrate
-python manage.py seed_demo
-python manage.py seed_showcase
+pip install -r requirements-ai.txt
+# then start the server with the environment variable PFE_IA_EMBEDDINGS=1
 ```
 
-If the server was already running, stop it (Ctrl+C) and start it again, then reload the page
-with Ctrl+F5 to get the new styles.
-
-Branches are sometimes deleted on GitHub once their work is merged into `main`. To remove
-their copies from your local repository too:
+Run the test suite:
 
 ```bash
-git fetch --prune
+python manage.py test --parallel 4
 ```
 
-Do not push a deleted branch again: its content is already in `main`.
-
-> Always run the commands from the project folder, with the virtual environment activated.
-> The error `no such table` means the database is not migrated: run `python manage.py migrate`.
-
-## Tests
-
-```bash
-python manage.py test
-```
-
-482 tests; the full suite takes a few minutes (`python manage.py test --parallel 4` to go faster).
-
-## Local data
-
-Git ignores `db.sqlite3` and `media/`: never push them. The file `rapportpfe.pdf` is also meant
-to stay local (personal report). To share a dataset, use `python manage.py seed_showcase`
-rather than the database itself.
-
-## Artificial intelligence
-
-The AI features (CV–offer score, recommendations, application ranking, report similarity,
-delay risk, unusual applications) work with no setup: `pip install -r requirements.txt`
-installs scikit-learn, pandas and pypdf. The computations run in the background while
-`runserver` is running. Useful commands:
-
-```bash
-python manage.py ia_indexer      # analyse offers, CVs and profiles right away
-python manage.py ia_worker       # in production: process that runs the AI queue
-```
-
-Optional: the `all-MiniLM-L6-v2` model (`pip install -r requirements-ai.txt`, then the
-environment variable `PFE_IA_EMBEDDINGS=1`). Details in the
-[technical documentation](docs/ARCHITECTURE.md#8-service-dia-app-ia).
-
-## Deployment
-
-See [DEPLOY.md](DEPLOY.md) (PythonAnywhere, SQLite, no Docker).
+Deployment instructions are in [DEPLOY.md](DEPLOY.md).
 
 ## Documentation
 
-These documents are written in French:
+- [Technical documentation](docs/ARCHITECTURE.md) — data model, project lifecycle, business rules, AI service
+- [User manual](docs/MANUEL_UTILISATEUR.md) — step-by-step guide for each role
+- [Deployment guide](DEPLOY.md)
+- [Contributing](CONTRIBUTING.md)
 
-- [Technical documentation](docs/ARCHITECTURE.md): apps, data model, PFE lifecycle,
-  business rules, how the AI works, development.
-- [User manual](docs/MANUEL_UTILISATEUR.md): how to use the platform, role by role.
-- [Final acceptance testing](docs/RECETTE.md): checks carried out and result.
-- [Deployment](DEPLOY.md).
+*(Documentation is written in French.)*
 
-## Contributing
+## Team
 
-The workflow (branches, pull requests, commit conventions) is described in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Built in an agile (Scrum) team of three as part of the engineering cycle at **Tek-Up** (Development Project module):
+
+- **Jihen Messaoud** — full-stack development and AI
+- **Ilyas Aljane** — analysis and design
+- **Cyrine Bahri** — analysis and design
