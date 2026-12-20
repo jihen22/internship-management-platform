@@ -100,6 +100,11 @@ def dashboard_etudiant(request):
         'profil': profil,
         'profil_completion': profil.completion,
     }
+    try:  # personalised recommendations (item 29); the dashboard never depends on the AI
+        from ia.recommandation import recommander
+        context['recommandations'] = recommander(request.user)
+    except Exception:
+        context['recommandations'] = []
     return render(request, 'accounts/dashboards/etudiant.html', context)
 
 

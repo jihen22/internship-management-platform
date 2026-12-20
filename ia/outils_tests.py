@@ -48,7 +48,7 @@ def etudiant(nom='etu', competences='', **profil):
     for k, v in profil.items():
         setattr(p, k, v)
     p.save()
-    return user
+    return User.objects.get(pk=user.pk)  # fresh: no stale cached profile
 
 
 def encadrant_pro(nom='pro'):

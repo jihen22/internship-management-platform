@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 28 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 29 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 423 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 429 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **127 j** | 168 j | **75.6 %** |
+| All items | **131 j** | 168 j | **78.0 %** |
 | Non-AI items | **110 j** | 115 j | **95.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 127 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 131 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 31 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 35, 36, 37, 38 |
+| DONE | 32 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 8 | 9, 29, 30, 31, 32, 33, 34, 39 |
+| NOT STARTED | 7 | 9, 30, 31, 32, 33, 34, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -81,7 +81,7 @@ PARTIAL items count for 0 j.
 | 26 | CV–offer match score shown to the student | 8 | Mixed | **DONE** | Engine `ia/moteur/score.py` (65 % skill coverage with synonyms + 35 % CV/offer text proximity, calibrated per vector model). `ia/score.py` (reads stored vectors, 2 queries per page, queues missing ones). `offres/correspondance.py`: `score_ia()` now returns the AI score, falls back to the simple score when vectors are missing or the AI fails; `offres/views.py` passes the student. Screens: `offre_detail.html` (AI breakdown: skills profile + CV, text proximity), `_carte_offre.html` (AI badge), sort « Meilleure correspondance » uses the AI score. Demo data: fictitious CV texts in `seed_demo`, `generate_data`, indexing at the end of `seed_demo`/`seed_showcase`/`generate_data`. Tests: `ia/test_score.py` (7 tests) | — |
 | 27 | Explanation + confidence score | 4 | AI | **DONE** | Engine `ia/moteur/explication.py` (sentences a person can check + confidence 0-100 from data and model quality, levels élevée/moyenne/faible). Model `ResultatIA` (migration `ia/migrations/0003_resultatia.py`: type, subject, target, score, confidence, justification, details, model, version), `ia/resultats.py` (`enregistrer`: new row only when the score or model changes = history). Offer page « Pourquoi ce score ? » (`templates/ia/_justification.html`, reused by items 28-32), results stored when shown (`ia/score.py: journaliser`), simple score explained too. Admin page « Résultats et justifications » (`ia:resultats`, `templates/ia/resultats.html`). Tests: `ia/test_explication.py` (8 tests) | — |
 | 28 | Rank applications by relevance | 3 | AI | **DONE** | `ia/classement.py` (relevance of each application = compatibility of *its* CV + cover letter + profile skills with the offer, justification and confidence, results stored as `CLASSEMENT`, missing vectors queued). `candidatures/views.py` (`CandidaturesRecuesListView`: sort « Pertinence (IA) » by default, « Date de réception » kept), `templates/candidatures/candidatures_recues.html` (score badge, trophy on rank 1, « Pourquoi cette pertinence ? » row). `ia/moteur/score.py`: a CV without any matching skill now counts as 0 % instead of « no score ». Tests: `ia/test_classement.py` (5 tests) | — |
-| 29 | Recommend offers to the student | 4 | AI | NOT STARTED | No code. Only advertised in `templates/home.html:298`. | Everything. |
+| 29 | Recommend offers to the student | 4 | AI | **DONE** | Engine `ia/moteur/recommandation.py` (compatibility + explained bonuses: same field +8, new +4, deadline within 7 days +3; minimum relevance 20). `ia/recommandation.py` (open offers not applied to yet, student's field from their « filière », results stored as `RECOMMANDATION`). Screens: « Recommandées pour vous » on the student dashboard (`accounts/views.py`, `dashboards/etudiant.html`) and on top of the offers list when nothing is filtered (`offres/views.py`, `offre_list.html`), with « Pourquoi cette offre ? » (`templates/ia/_recommandations.html`). Tests: `ia/test_recommandation.py` (6 tests) | — |
 | 30 | Report similarity | 8 | AI | NOT STARTED | No code. Only advertised in `templates/home.html:311`. | Everything. |
 | 31 | Risk indicator (delay/difficulty) | 8 | AI | NOT STARTED | No code. | Everything. |
 | 32 | Detect unusual applications | 6 | AI | NOT STARTED | No code. | Everything. |
@@ -503,6 +503,16 @@ Files changed: `ia/moteur/explication.py`, `ia/resultats.py`, `ia/test_explicati
 - 423 tests pass.
 
 Files changed: `ia/classement.py`, `ia/test_classement.py` (new), `ia/moteur/score.py`, `candidatures/views.py`, `templates/candidatures/candidatures_recues.html`.
+
+### Item 29: personalised offer recommendations (done 2026-12-20)
+
+- The student dashboard and the first page of the offers list show 3 « Recommandées pour vous » offers.
+- Only open offers the student has not applied to yet are considered. They are ranked by the AI compatibility score (profile + CV), with small bonuses that are always explained: offer in the student's field (from their « filière »), recently published, deadline within 7 days. Offers under 20 % are never recommended.
+- Each recommendation has a « Pourquoi cette offre ? » panel (matching skills, skills found in the CV, bonuses) and its confidence. Every recommendation is stored with its model and version.
+- The list hides the recommendations as soon as the student searches or filters; the dashboard never breaks if the AI is unavailable.
+- 429 tests pass.
+
+Files changed: `ia/moteur/recommandation.py`, `ia/recommandation.py`, `ia/test_recommandation.py` (new), `ia/outils_tests.py`, `accounts/views.py`, `offres/views.py`, templates (`ia/_recommandations.html` new; `accounts/dashboards/etudiant.html`, `offres/offre_list.html`).
 
 ## Needs Jane
 

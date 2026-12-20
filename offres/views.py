@@ -100,6 +100,14 @@ class OffreListView(RoleRequiredMixin, ListView):
         context['a_des_competences'] = bool(competences_de(self.request.user))
         filtres = {k: v for k, v in self.request.GET.items() if k != 'page' and v}
         context['filtres_url'] = urlencode(filtres, quote_via=quote)
+        # Recommendations (item 29) on the first page, when nothing is filtered.
+        context['recommandations'] = []
+        if not filtres and context['page_obj'].number == 1:
+            try:
+                from ia.recommandation import recommander
+                context['recommandations'] = recommander(self.request.user)
+            except Exception:
+                pass
         return context
 
 
