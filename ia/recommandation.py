@@ -45,7 +45,7 @@ def recommander(etudiant, n=3, journaliser=True):
     for o in offres:
         o.match = correspondance(o.liste_competences, competences, o, etudiant)
         candidats.append({
-            'offre': o, 'score': o.match['score'], 'meme_domaine': bool(domaine) and o.domaine == domaine,
+            'offre': o, 'titre': o.titre, 'score': o.match['score'], 'meme_domaine': bool(domaine) and o.domaine == domaine,
             'nouvelle': o.est_nouvelle, 'jours_restants': o.jours_restants,
             'justification': o.match.get('justification', []), 'confiance': o.match.get('confiance', 0),
             'modele': o.match.get('backend', 'regles'), 'version': o.match.get('version', ''),

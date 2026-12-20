@@ -56,7 +56,7 @@ def score_offre(offre, etudiant, competences_declarees=()):
     resultat['backend'] = v_off.backend
     resultat['version'] = v_off.backend_version
     resultat['justification'], resultat['confiance'] = explication.compatibilite(
-        resultat, v_etu.nb_caracteres, v_etu.noms_competences, v_off.backend)
+        resultat, v_etu.nb_caracteres, v_etu.noms_competences, v_off.backend, competences_declarees)
     resultat['niveau_confiance'] = explication.niveau(resultat['confiance'])
     return resultat
 

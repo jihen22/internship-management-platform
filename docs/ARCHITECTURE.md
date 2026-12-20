@@ -28,9 +28,10 @@ Pas de Docker ni d'intégration continue : le projet se lance avec `python manag
 | `notifications` | Notifications internes | `Notification` |
 | `documents` | Convention de stage, attestation, procès-verbal de soutenance | `Document` |
 | `journal` | Journal des actions critiques (traçabilité) : `enregistrer()` appelé après chaque action sensible, signaux pour les connexions et les changements de droits, middleware qui mémorise la requête (adresse IP) | `EntreeJournal` |
+| `ia` | Service d'IA asynchrone (items 9, 24 à 34), voir §8 | `TacheIA`, `Vecteur`, `ResultatIA`, `VersionModele`, `JeuDeDonnees`, `ControleQualite`, `TexteLivrable`, `AlerteAnomalie` |
 
-Le projet Django s'appelle `crud` (`crud/settings.py`, `crud/urls.py`).
-L'app `ia` prévue par le cahier des charges n'existe pas encore (voir §8).
+Le projet Django s'appelle `crud` (`crud/settings.py`, `crud/urls.py`). Les réglages de
+production sont lus dans des variables d'environnement (`crud/env.py`, voir `DEPLOY.md`).
 
 ## 3. Rôles et contrôle d'accès
 
@@ -132,15 +133,55 @@ Elle est appelée à chaque événement : candidature reçue/acceptée/refusée,
 encadrant affecté, livrable déposé/validé/à corriger, projet terminé/rouvert, soutenance
 planifiée/déplacée/notée. Le compteur de la cloche vient de `notifications/context_processors.py`.
 
-## 8. Points d'extension pour l'IA
+## 8. Service d'IA (app `ia`)
 
-Les fonctionnalités d'IA (backlog 9, 24 à 34) viendront dans une app `ia`. Les parties web
-des items mixtes sont déjà prêtes, avec un point d'extension vide :
+**Principe.** Le moteur (`ia/moteur/`) n'importe rien de Django : il reçoit des textes et des
+nombres et renvoie des scores, des raisons et une confiance. Le côté Django prépare les
+données, met le travail en file et enregistre les résultats. Une page ne calcule jamais un
+modèle : elle lit des résultats déjà calculés.
 
-| Point d'extension | Rôle prévu |
-|---|---|
-| `pfe.suggestion.ajuster_par_ia(projet, suggestions)` | Reclasser / expliquer les encadrants suggérés (renvoie aujourd'hui la liste inchangée) |
-| `accounts.analytique.indicateurs_predictifs()` | Indicateurs prédictifs du tableau analytique (renvoie aujourd'hui `[]`) |
+**Appel asynchrone (item 24).** `ia.file.soumettre(type, paramètres)` écrit une `TacheIA`
+et rend la main. Exécution selon `PFE_IA_MODE` : `thread` (développement, un fil en arrière-plan
+après la transaction), `worker` (production, processus `python manage.py ia_worker`), `sync`
+(scripts). Trois essais, puis « Échec » avec l'erreur ; une tâche n'est prise qu'une fois.
+Les signaux (`ia/signaux.py`) mettent en file l'analyse à chaque offre, candidature, profil,
+livrable, projet, évaluation ou note enregistrés.
+
+**Repli.** Vecteurs : sentence-transformers `all-MiniLM-L6-v2` (facultatif, `requirements-ai.txt`
++ `PFE_IA_EMBEDDINGS=1`) → scikit-learn (`HashingVectorizer`) → règles Python. Toute erreur de la
+couche IA ramène au comportement sans IA (score simple, liste non triée…).
+
+| Module moteur | Item | Ce qu'il calcule |
+|---|---|---|
+| `texte.py`, `documents.py` | 25, 34 | Normalisation, retrait des e-mails / téléphones / liens, texte des PDF, DOCX, TXT |
+| `competences.py` | 25 | Compétences trouvées dans un texte (≈ 90 compétences et leurs orthographes, + celles des offres) |
+| `vecteurs.py` | 25 | Vecteurs et similarité cosinus |
+| `score.py` | 26, 28 | Compatibilité CV–offre : 65 % compétences (profil + CV, synonymes) + 35 % proximité des textes |
+| `explication.py` | 27 | Phrases de justification et confiance 0-100 (qualité des données et du modèle) |
+| `recommandation.py` | 29 | Offres recommandées : compatibilité + bonus expliqués (filière, nouveauté, date limite) |
+| `similarite.py` | 30 | Part des suites de 5 mots retrouvées dans un autre rapport, passages proches |
+| `risque.py` | 31 | Règles expliquées + régression logistique apprise sur les projets notés (≥ 20) |
+| `anomalies.py` | 32 | Règles (CV / lettre identiques, rafales, CV vide) + Isolation Forest (≥ 30 candidatures) |
+| `qualite.py` | 34 | Contrôles : données personnelles, pseudonymes, k-anonymat (k = 3), manquants, doublons, plages, équilibre |
+| `registre.py` | 33 | Paramètres de chaque modèle et empreinte de version |
+
+**Traçabilité (items 27, 33).** Chaque résultat stocké (`ResultatIA`) garde son score, sa
+justification, sa confiance et la `VersionModele` exacte (nom, version de bibliothèque, paramètres).
+Une nouvelle ligne n'est écrite que si le résultat ou le modèle change : la table est aussi
+l'historique.
+
+**Données (items 9, 34).** `ia/donnees.py` construit les jeux `candidatures` et `projets` :
+pseudonymes HMAC-SHA256 (clé secrète du serveur), ni nom, ni e-mail, ni texte libre, dates au mois
+(à l'année pour les groupes de moins de 3 personnes). Un export est refusé si un contrôle de
+confidentialité est bloquant. Les exports et le modèle de risque appris sont rangés dans
+`ia_donnees/` (hors `media/`, ignoré par Git).
+
+**Commandes.** `ia_worker` (exécuter la file), `ia_indexer` (tout analyser), `ia_exporter_donnees`,
+`ia_purger` (supprimer les tâches terminées de plus de 90 jours). Les commandes `seed_demo`,
+`seed_showcase` et `generate_data` lancent l'analyse à la fin.
+
+**Point d'extension restant.** `pfe.suggestion.ajuster_par_ia(projet, suggestions)` (item 10) garde
+volontairement le classement par règles (domaine + places libres), déjà expliqué à l'encadrant.
 
 ## 9. Développement
 

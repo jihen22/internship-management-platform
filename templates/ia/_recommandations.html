@@ -4,9 +4,9 @@
     <div class="col-md-6 col-xl-4 d-flex flex-column">
       {% include "offres/_carte_offre.html" %}
       <details class="ia-justification small mt-2">
-        <summary class="d-flex align-items-center gap-2 text-muted">
-          <span><i class="bi bi-info-circle me-1"></i>Pourquoi cette offre ?</span>
-          <span class="badge rounded-pill ms-auto text-bg-{% if offre.recommandation.confiance >= 70 %}success{% elif offre.recommandation.confiance >= 45 %}warning{% else %}secondary{% endif %}">confiance {{ offre.match.niveau_confiance }} · {{ offre.recommandation.confiance }} %</span>
+        <summary class="d-flex flex-wrap align-items-center gap-1 text-muted">
+          <span class="text-nowrap me-auto"><i class="bi bi-info-circle me-1"></i>Pourquoi cette offre ?</span>
+          <span class="badge rounded-pill text-bg-{% if offre.recommandation.confiance >= 70 %}success{% elif offre.recommandation.confiance >= 45 %}warning{% else %}secondary{% endif %}">confiance {{ offre.match.niveau_confiance }} · {{ offre.recommandation.confiance }} %</span>
         </summary>
         <ul class="mb-0 mt-2 ps-3">{% for r in offre.recommandation.raisons %}<li>{{ r }}</li>{% endfor %}</ul>
       </details>

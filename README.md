@@ -135,7 +135,8 @@ Ne poussez pas à nouveau une branche supprimée : son contenu est déjà dans `
 python manage.py test
 ```
 
-Environ 320 tests ; la suite complète prend quelques minutes.
+Environ 480 tests ; la suite complète prend quelques minutes
+(`python manage.py test --parallel 4` pour aller plus vite).
 
 ## Données locales
 
@@ -144,11 +145,33 @@ Environ 320 tests ; la suite complète prend quelques minutes.
 partager un jeu de données, utilisez `python manage.py seed_showcase` plutôt
 que la base de données elle-même.
 
+## Intelligence artificielle
+
+Les fonctions d'IA (score CV–offre, recommandations, classement des candidatures, similarité
+des rapports, risque de retard, candidatures inhabituelles) marchent sans réglage :
+`pip install -r requirements.txt` installe scikit-learn, pandas et pypdf. Les calculs tournent
+en arrière-plan pendant que `runserver` est lancé. Commandes utiles :
+
+```bash
+python manage.py ia_indexer      # analyser tout de suite les offres, CV et profils
+python manage.py ia_worker       # en production : processus qui exécute la file IA
+```
+
+Facultatif : le modèle `all-MiniLM-L6-v2` (`pip install -r requirements-ai.txt`, puis la
+variable d'environnement `PFE_IA_EMBEDDINGS=1`). Détails dans la
+[documentation technique](docs/ARCHITECTURE.md#8-service-dia-app-ia).
+
+## Mise en production
+
+Voir [DEPLOY.md](DEPLOY.md) (PythonAnywhere, SQLite, sans Docker).
+
 ## Documentation
 
 - [Documentation technique](docs/ARCHITECTURE.md) : applications, modèle de données, cycle de vie
   d'un PFE, règles métier, points d'extension pour l'IA, développement.
 - [Manuel utilisateur](docs/MANUEL_UTILISATEUR.md) : utilisation de la plateforme, rôle par rôle.
+- [Recette finale](docs/RECETTE.md) : liste de contrôle des 39 items et résultat.
+- [Déploiement](DEPLOY.md).
 - [Avancement du backlog](PROGRESS.md).
 
 ## Contribuer

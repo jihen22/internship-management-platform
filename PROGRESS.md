@@ -1,16 +1,16 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 32 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 39 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 475 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 482 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
-| accounts | 73 (51 in `tests.py` + 16 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
+| accounts | 74 (51 in `tests.py` + 17 in `test_pilotage.py` + 6 in `test_generate_data.py`) |
 | pfe | 124 (30 in `tests.py` + 27 in `test_workflow.py` + 11 in `test_charge.py` + 19 in `test_suggestion.py` + 16 in `test_versions.py` + 10 in `test_suivi.py` + 11 in `test_stage_pro.py`) |
 | soutenances | 79 (17 in `tests.py` + 25 in `test_salles_creneaux.py` + 21 in `test_conflits.py` + 16 in `test_convocation.py`) |
 | notifications | 10 |
@@ -18,7 +18,8 @@ Method: I read the code only and changed nothing.
 | offres | 41 |
 | documents | 29 |
 | journal | 9 |
-| crud (whole platform) | 3 in `crud/test_parcours.py` |
+| ia | 98 (13 in `tests.py` + 12 `test_indexation` + 7 `test_score` + 8 `test_explication` + 5 `test_classement` + 7 `test_recommandation` + 8 `test_donnees` + 5 `test_versions` + 9 `test_qualite` + 7 `test_similarite` + 10 `test_risque` + 7 `test_anomalies`) |
+| crud (whole platform) | 15 (3 in `test_parcours.py` + 7 in `test_deploiement.py` + 5 in `test_recette.py`) |
 
 ## Definition of done (CLAUDE.md)
 
@@ -34,19 +35,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **163 j** | 168 j | **97.0 %** |
-| Non-AI items | **110 j** | 115 j | **95.7 %** |
+| All items | **168 j** | 168 j | **100.0 %** |
+| Non-AI items | **115 j** | 115 j | **100.0 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 30 (8 j) + 31 (8 j) + 32 (6 j) + 33 (3 j) + 34 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 163 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 30 (8 j) + 31 (8 j) + 32 (6 j) + 33 (3 j) + 34 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) + 39 (5 j) = 168 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 38 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 |
+| DONE | 39 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 1 | 39 |
+| NOT STARTED | 0 | — |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -87,21 +88,15 @@ PARTIAL items count for 0 j.
 | 32 | Detect unusual applications | 6 | AI | **DONE** | Engine `ia/moteur/anomalies.py` (explainable rules: same CV as another student, same cover letter, 5+ applications in 24 h, empty/unreadable CV, very short letter; scikit-learn Isolation Forest on the application numbers from 30 applications; alert from 50/100). Model `AlerteAnomalie` (migration `ia/migrations/0008_alerteanomalie.py`: score, reasons, status à vérifier / fausse alerte / confirmée, comment, who verified and when). `ia/anomalies.py` (features from CV text and letter fingerprints, new alerts only, every score stored as `ANOMALIE`, admins notified), task `detecter_anomalies` (after each CV analysis), admin page « Candidatures à vérifier » (`ia:anomalies`, `templates/ia/anomalies.html`, sidebar link). Seeds: detection at the end of `seed_demo`/`seed_showcase`/`generate_data`; `seed_showcase` now also indexes for the AI and adds one fictitious suspicious application (Mehdi reuses Sami's demo CV and letter). Tests: `ia/test_anomalies.py` (7 tests) | — |
 | 33 | Log model versions | 3 | AI | **DONE** | `ia/moteur/registre.py` (parameters of each model: engine version, weights, calibration, thresholds, bonuses; fingerprint of name + version + parameters). Model `VersionModele` + `ResultatIA.version_modele` (migration `ia/migrations/0005_versionmodele_resultatia_version_modele.py`, older results linked to a rebuilt version). `ia/resultats.py`: every stored result gets its exact version, a model change keeps the old results as history. Admin page « Versions des modèles » (`ia:versions`, `templates/ia/versions.html`: parameters, number of results, average confidence, first/last use), results filterable by version. Tests: `ia/test_versions.py` (5 tests) | — |
 | 34 | Data quality / privacy for models | 4 | AI | **DONE** | Engine `ia/moteur/qualite.py` (checks: personal data in values and clear identifiers = blocking; k-anonymity k=3 on quasi-identifiers, missing values > 30 %, duplicates, negative values, class balance = warnings; `generaliser` turns the month of rare groups into the year). `ia/donnees.py` (`REGLES` per dataset, `preparer`, export refused on a blocking check). Model `ControleQualite` (migration `ia/migrations/0006_controlequalite.py`). `ia/qualite.py` (checks of every dataset, indexing coverage: offers/CVs analysed, unreadable CVs, vectors of an old model; purge of finished tasks after 90 days), task `controler_donnees`, command `manage.py ia_purger`. Admin page « Qualité et confidentialité » (`ia:qualite`, `templates/ia/qualite.html`). Tests: `ia/test_qualite.py` (9 tests) | — |
-| 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | **DONE** | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html`, links in the sidebar and the admin dashboard. Tests: `accounts/test_pilotage.py` (14 tests: each figure on known data, empty platform, empty months, period filter, AI predictions shown when provided, admin only) | AI predictions come with the `ia` app (items 31, 35). |
+| 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | **DONE** | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; AI hook `indicateurs_predictifs()`, filled since item 39 by `ia/pilotage.py`). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html`, links in the sidebar and the admin dashboard. Tests: `accounts/test_pilotage.py` (14 tests: each figure on known data, empty platform, empty months, period filter, AI predictions shown when provided, admin only) | AI predictions come with the `ia` app (items 31, 35). |
 | 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | **DONE** | Integration test of the whole chain through the real pages and the 5 roles: `crud/test_parcours.py` (`ParcoursCompletTests`: offer → approval in the right field → search and application → acceptance → PFE created with the offer's field → suggested supervisor takes it → v1 corrected, v2 approved → « Terminer » → room and day of slots → planning → notices and defense file → both grades → « Soutenu », notifications and full status history checked). Query budgets: `QueryBudgetTests` (6 lists and the planning run the same number of queries for 3 or 12 projects / 2 or 10 defenses). Fixes from the audit: « Projets à encadrer » 39 → 7 queries (`pfe/views.py:293`), « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`); error pages `templates/404.html`, `500.html`. 274 tests pass | — |
 | 37 | Stable production URL | 5 | Web | **DONE** | Production settings from environment variables (`crud/env.py`, `crud/settings.py`: `DJANGO_DEBUG`, `DJANGO_SECRET_KEY` required in production, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_DB_PATH`, HTTPS/HSTS/secure cookies when not in debug, logging). `crud/urls.py`: health check `/sante/`, uploaded files behind sign-in. `DEPLOY.md`, `deploy/env.example`, `deploy/pythonanywhere_wsgi.py`. Tests: `crud/test_deploiement.py` (7 tests: env parsing, `check --deploy` passes in production mode, refusal without secret key, health check, media needs sign-in) | Creating the hosting account and putting it online needs a person: see « Needs Jane ». |
 | 38 | Technical docs + user manual | 4 | Web | **DONE** | `docs/ARCHITECTURE.md` (stack, apps, roles and access control, data model diagram, PFE lifecycle diagram, business rules with their code location, notifications, AI extension points, development and migration rules), `docs/MANUEL_UTILISATEUR.md` (step-by-step use for each of the 5 roles + FAQ), both linked from `README.md` (install, demo data, accounts) and `CONTRIBUTING.md` | — (documentation task: the user-story criteria on models and tests don't apply; the content was checked against the code and URLs). |
-| 39 | Final acceptance testing | 5 | Web | NOT STARTED | No acceptance checklist or report. | Everything (comes last). |
+| 39 | Final acceptance testing | 5 | Web | **DONE** | Acceptance checklist and report `docs/RECETTE.md` (each of the 39 items → how to check it by role and page → its automated proof → status; demo scenario; known limits; client sign-off table). Acceptance tests `crud/test_recette.py` (5 tests: each role opens its 38 pages, the 4 other roles and anonymous visitors are refused, public pages open, and the whole AI path through the real pages: CV upload → skills → AI score with justification → recommendations → ranking → anomaly alert to the admin → every result with a model version → anonymised data checked). Walkthrough of the 5 demo accounts on the demo data: 40/40 pages OK; browser check of the student AI screens. Item 35 predictive indicators now filled by the AI (`ia/pilotage.py`). Docs updated: `README.md`, `docs/ARCHITECTURE.md` §8, `docs/MANUEL_UTILISATEUR.md` | — (putting the site online needs a person: see « Needs Jane ») |
 
-## Next non-AI items to build (dependency order)
+## What is left
 
-1. **Item 37: stable production URL** (5 j).
-   - Deployment with SQLite, after the features.
-2. **Item 39: final acceptance testing** (5 j).
-   - Last, once everything is online.
-
-After these: AI items (9, 24–34) → 39 (final acceptance).
-
+All 39 items are DONE. The only open action is outside the code: putting the site online (see « Needs Jane » at the end).
 
 ## Change log
 
@@ -573,8 +568,28 @@ Files changed: `ia/moteur/risque.py`, `ia/risque.py`, `ia/test_risque.py` (new),
 
 Files changed: `ia/moteur/anomalies.py`, `ia/anomalies.py`, `ia/test_anomalies.py` (new), `ia/models.py`, `ia/migrations/0008_alerteanomalie.py`, `ia/taches.py`, `ia/views.py`, `ia/urls.py`, templates (`ia/anomalies.html` new, `ia/_navigation.html`, `partials/_sidebar.html`), `accounts/management/commands/seed_demo.py`, `seed_showcase.py`.
 
+### Item 39: final acceptance testing (done 2026-12-20) (done 2026-12-20)
+
+- `docs/RECETTE.md`: the acceptance checklist. For each of the 39 items: how to check it (role → page → what you should see), the automated test that proves it, and its status. Also a 10-minute demo scenario, the known limits, and a sign-off table for the client.
+- `crud/test_recette.py` (5 tests): every page of every role opens for that role and is refused to the 4 other roles and to anonymous visitors; public pages open; and the full AI path through the real pages, from a CV upload to the admin's anomaly alert, the model version of every result and the anonymised data checks.
+- Walkthrough of the 5 demo accounts on a copy of the demo data: 40/40 pages OK. The student AI screens were also checked in the browser.
+- Fixed during acceptance:
+  - recommendations no longer show the same offer title three times (one per title, from different companies);
+  - the AI justification no longer repeats skills already in the profile as « found in the CV »;
+  - the « Pourquoi ce score ? » badge and the percentages no longer wrap badly on narrow cards;
+  - an application with the same cover letter as another student now opens an alert by itself (50 points, like a shared CV).
+- Item 35: the empty AI hook `indicateurs_predictifs()` now shows real indicators (projects at risk of delay, applications to check, average relevance of applications), and still returns nothing if the AI fails.
+- Home page: the « Bientôt » AI section now says « Disponible ».
+- Docs: `README.md` (AI and deployment sections), `docs/ARCHITECTURE.md` §8 (the `ia` app), `docs/MANUEL_UTILISATEUR.md` (AI features for each role).
+- 482 tests pass.
+
+Files changed: `crud/test_recette.py` (new), `docs/RECETTE.md` (new), `ia/pilotage.py` (new), `accounts/analytique.py`, `accounts/test_pilotage.py`, `ia/moteur/anomalies.py`, `ia/moteur/explication.py`, `ia/moteur/recommandation.py`, `ia/recommandation.py`, `ia/score.py`, `ia/test_recommandation.py`, templates (`home.html`, `partials/_public_navbar.html`, `ia/_justification.html`, `ia/_recommandations.html`, `offres/offre_detail.html`), `README.md`, `docs/ARCHITECTURE.md`, `docs/MANUEL_UTILISATEUR.md`.
+
 ## Needs Jane
 
 Things the code cannot do alone. Everything else is done in the repository.
 
 - **Item 37, PythonAnywhere account**: create the free account, then follow `DEPLOY.md` steps 2 to 6 (clone, `.env` with a new secret key, `migrate`, `collectstatic`, WSGI file, static mapping, Force HTTPS). The production settings, the health check `/sante/` and the `check --deploy` test are ready.
+- **Optional, MiniLM model**: `pip install -r requirements-ai.txt` (downloads about 90 MB), then set `PFE_IA_EMBEDDINGS=1` and run `python manage.py ia_indexer`. Without it, scikit-learn vectors are used and everything works.
+- **In production**: on PythonAnywhere, add an « Always-on task » running `python manage.py ia_worker` and set `PFE_IA_MODE=worker` (the free plan has no always-on task: keep the default `thread` mode, or run `ia_worker --once` as a scheduled task). See `DEPLOY.md`.
+- **Client sign-off**: the professor signs the table at the end of `docs/RECETTE.md` after the demo.

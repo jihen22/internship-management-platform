@@ -33,4 +33,12 @@ def classer(candidats, n=3):
         retenus.append({**c, 'score_final': min(100, round(final)),
                         'raisons': list(c.get('justification', []))[:2] + raisons})
     retenus.sort(key=lambda c: (-c['score_final'], -c['score']))
-    return retenus[:n]
+    # Variety: one offer per title (the same internship posted by several companies).
+    vus, varies = set(), []
+    for c in retenus:
+        titre = (c.get('titre') or '').strip().lower()
+        if titre and titre in vus:
+            continue
+        vus.add(titre)
+        varies.append(c)
+    return varies[:n]

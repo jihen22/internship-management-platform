@@ -134,8 +134,14 @@ class FiguresTests(PilotageTestCase):
         self.assertEqual((ligne['actifs'], ligne['capacite'], ligne['taux'], ligne['niveau']),
                          (1, 2, 50, 'success'))
 
-    def test_predictive_indicators_are_an_empty_ai_extension_point(self):
-        self.assertEqual(analytique.indicateurs_predictifs(), [])
+    def test_predictive_indicators_come_from_the_ai(self):
+        libelles = [i['libelle'] for i in analytique.indicateurs_predictifs()]
+        self.assertIn('Risque de retard', libelles)
+        self.assertIn('Candidatures à vérifier', libelles)
+
+    def test_predictive_indicators_empty_if_the_ai_fails(self):
+        with mock.patch('ia.pilotage.indicateurs', side_effect=RuntimeError('panne')):
+            self.assertEqual(analytique.indicateurs_predictifs(), [])
 
 
 class PageTests(PilotageTestCase):
@@ -147,7 +153,8 @@ class PageTests(PilotageTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['periode'], 6)
         for texte in ('Tableau analytique', 'Candidatures par mois', 'Projets PFE par étape',
-                      'Charge des encadrants académiques', 'Voir les données', 'Bientôt disponibles'):
+                      'Charge des encadrants académiques', 'Voir les données', 'Indicateurs prédictifs',
+                      'Risque de retard', 'Candidatures à vérifier'):
             self.assertContains(response, texte)
         # Interactive charts: clickable bars, their data and the script.
         self.assertContains(response, 'class="viz-barlist-row viz-cible"')

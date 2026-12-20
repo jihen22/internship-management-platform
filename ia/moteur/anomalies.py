@@ -8,7 +8,7 @@ all the others. Nothing is decided automatically: the admin verifies.
 """
 
 PARAMETRES = {
-    'points': {'cv_partage': 60, 'lettre_partagee': 45, 'rafale': 30, 'cv_vide': 25, 'lettre_courte': 10},
+    'points': {'cv_partage': 60, 'lettre_partagee': 50, 'rafale': 30, 'cv_vide': 25, 'lettre_courte': 10},
     'rafale_24h': 5, 'lettre_min_caracteres': 80, 'cv_min_caracteres': 50,
     'seuil_alerte': 50, 'min_isolation': 30, 'poids_isolation': 30, 'contamination': 0.05,
 }

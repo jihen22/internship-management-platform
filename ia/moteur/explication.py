@@ -28,15 +28,21 @@ def _liste(noms, maximum=5):
     return texte + (f' et {len(noms) - maximum} autre(s)' if len(noms) > maximum else '')
 
 
-def compatibilite(resultat, nb_caracteres=0, competences_cv=(), backend='regles'):
-    """``(justification, confiance)`` of a CV–offer score (items 26-27)."""
+def compatibilite(resultat, nb_caracteres=0, competences_cv=(), backend='regles', declarees=()):
+    """``(justification, confiance)`` of a CV–offer score (items 26-27).
+
+    ``declarees``: skills already in the profile, not repeated as « found in the CV ».
+    """
+    from .competences import canonique
+    deja = {canonique(c).lower() for c in declarees}
     communes, manquantes = resultat.get('communes', []), resultat.get('manquantes', [])
     total = len(communes) + len(manquantes)
     phrases = []
     if total:
         phrases.append(f'{len(communes)} compétence(s) demandée(s) sur {total} correspondent'
                        + (f' : {_liste(communes)}.' if communes else '.'))
-    cv = [c for c in communes if c in set(competences_cv)]
+    cv_set = {canonique(c).lower() for c in competences_cv}
+    cv = [c for c in communes if canonique(c).lower() in cv_set and canonique(c).lower() not in deja]
     if cv:
         phrases.append(f'Trouvée(s) dans le CV : {_liste(cv)}.')
     if manquantes:

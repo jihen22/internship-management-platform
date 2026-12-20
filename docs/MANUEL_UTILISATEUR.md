@@ -43,6 +43,12 @@ la couleur d'accent. L'identifiant ne peut pas être modifié.
    (10 Mo max.). Le nombre de messages non lus s'affiche sur le bouton ; chaque message est notifié.
 9. **Mes documents** (« Mon PFE ») : convention de stage, attestation et procès-verbal une fois
    générés par l'administration.
+10. **Aide de l'IA** : quelques instants après le dépôt d'un CV, « Mon profil étudiant » affiche les
+   **compétences détectées dans votre CV** (un clic les ajoute à votre profil). Sur chaque offre, le
+   score de correspondance tient alors compte de votre CV (« Score calculé par l'IA ») ; dépliez
+   **« Pourquoi ce score ? »** pour lire les raisons et le niveau de confiance. Le tableau de bord et
+   la liste des offres proposent trois **offres recommandées pour vous**. Ce sont des conseils :
+   vous restez libre de postuler où vous voulez.
 
 ## 2. Encadrant professionnel (entreprise)
 
@@ -68,7 +74,10 @@ poste obligatoires). Si l'entreprise est déjà inscrite (même nom), vous la re
    une notification indique si elle est publiée ou refusée (avec le motif). Une offre refusée
    peut être corrigée et soumise de nouveau. Après la date limite, les étudiants ne peuvent plus postuler.
 3. **Candidatures reçues** : liste filtrable par offre, CV et lettre ; « Accepter » ou
-   « Refuser » (l'étudiant est notifié).
+   « Refuser » (l'étudiant est notifié). Par défaut, les candidatures sont **classées par pertinence**
+   (score de l'IA entre le CV et l'offre, le meilleur avec un trophée) ; « Pourquoi cette
+   pertinence ? » donne les raisons, et les compétences trouvées dans le CV s'affichent sous chaque
+   candidat. Le tri « Date » reste disponible. La décision vous appartient.
 4. **Mes stagiaires** : les étudiants recrutés sur vos offres, avec l'étape du projet, les derniers
    livrables (téléchargeables), l'encadrant académique, la soutenance et la convention.
    « Espace de suivi » : vous échangez avec l'étudiant et son encadrant académique.
@@ -97,13 +106,18 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
    à un étudiant sans projet.
 3. **Livrables à valider** : chaque dépôt (version la plus récente) avec, s'il s'agit d'une
    nouvelle version, la version précédente et votre remarque. « Valider » ou « À corriger »
-   avec des instructions ; l'étudiant est notifié.
+   avec des instructions ; l'étudiant est notifié. La colonne **« Similarité »** indique la part du
+   rapport retrouvée dans les rapports d'autres projets ; « Voir » montre les passages proches côte
+   à côte. Un score élevé invite à vérifier, il ne prouve pas un plagiat.
 4. **Mes étudiants** : suivi des projets ; le bouton **« Suivi »** ouvre l'espace d'échange avec
    l'étudiant (avec le nombre de messages non lus) ; **« Terminer »** quand au moins un livrable est
    validé et qu'aucun n'attend de relecture (le projet devient planifiable en soutenance),
    **« Rouvrir »** pour revenir en arrière tant que la soutenance n'est pas planifiée.
 5. **Ma charge** : projets actifs par rapport à la capacité (jauge verte / orange / rouge),
    travail en attente, soutenances à venir de vos étudiants.
+6. **Risque de retard** : « Mes étudiants » affiche pour chaque projet un **indicateur de risque**
+   (faible, moyen, élevé) et ses facteurs (livrables en retard ou à corriger, pas de dépôt récent,
+   évaluation de l'entreprise…). Le tableau de bord liste les **étudiants à suivre de près**.
 
 ## 4. Administration
 
@@ -125,8 +139,9 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
    encadrants. Les graphiques sont **interactifs** : survolez une barre pour voir sa valeur et sa
    part du total ; cliquez dessus pour voir le détail (les projets, offres ou soutenances qu'elle
    compte, ou la répartition acceptées / en attente / refusées d'un mois) ; recliquez ou appuyez
-   sur Échap pour revenir. Chaque graphique a aussi un tableau « Voir les données ». Les
-   indicateurs prédictifs arriveront avec le module d'IA.
+   sur Échap pour revenir. Chaque graphique a aussi un tableau « Voir les données ». Le bloc
+   **« Indicateurs prédictifs »** résume les projets à risque de retard, les candidatures à vérifier et
+   la pertinence moyenne des candidatures.
 6. **Documents** : une ligne par projet avec la **convention de stage** (projets issus d'une offre),
    l'**attestation** et le **procès-verbal** (projets « Soutenus »). « Générer » crée le document
    (référence unique) et prévient l'étudiant, l'encadrant académique et, pour la convention,
@@ -141,7 +156,16 @@ Le domaine d'expertise et la capacité d'encadrement sont fixés par l'administr
    Filtres par catégorie, action, rôle, période et texte ; export CSV. Le journal ne peut être ni
    modifié ni effacé, même depuis l'administration Django. Les connexions échouées et les changements
    de droits sont signalés en rouge.
-8. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
+8. **Service IA** (menu « Service IA ») :
+   - **Candidatures à vérifier** : candidatures inhabituelles (même CV ou même lettre que celles d'un
+     autre étudiant, rafale de candidatures, CV vide), avec leurs raisons. Vous êtes notifié à chaque
+     nouvelle alerte ; marquez-la « Fausse alerte » ou « Confirmée » avec un commentaire.
+   - **Résultats et justifications** : chaque score de l'IA avec ses raisons, sa confiance et la
+     version du modèle ; **Versions des modèles** : paramètres de chaque version.
+   - **Données anonymisées** : exports CSV pseudonymisés (aucun nom ni e-mail) ;
+     **Qualité et confidentialité** : « Lancer les contrôles » vérifie ces données avant usage.
+   - **Service** : état de la file de calcul ; « Tester le service » lance une tâche de test.
+9. **Administration Django** (`/admin/`) : créer les comptes encadrants académiques, jurys et
    administrateurs ; fixer le domaine et la capacité des encadrants académiques.
 
 ## 5. Membre du jury

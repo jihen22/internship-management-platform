@@ -180,10 +180,13 @@ def indicateurs_cles():
 
 
 def indicateurs_predictifs():
-    """AI extension point (empty for now).
+    """AI indicators of the analytics page (filled by the ``ia`` app, items 31-32).
 
-    The ``ia`` app will return a list of dicts such as
-    ``{'libelle': ..., 'valeur': ..., 'confiance': ..., 'explication': ...}``
-    (delay risk, expected placement rate, ...). Until then: nothing to show.
+    A list of dicts ``{'libelle', 'valeur', 'explication'}``; empty if the AI
+    layer is unavailable, so the page never depends on it.
     """
-    return []
+    try:
+        from ia.pilotage import indicateurs
+        return indicateurs()
+    except Exception:
+        return []

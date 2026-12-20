@@ -30,6 +30,11 @@ class MoteurTests(TestCase):
         self.assertEqual(res[0]['score_final'], 67)
         self.assertIn('Dans votre filière.', res[0]['raisons'])
 
+    def test_titres_varies(self):
+        res = moteur.classer([{'titre': 'Dev web', 'score': 90}, {'titre': 'dev web ', 'score': 85},
+                              {'titre': 'Data', 'score': 50}])
+        self.assertEqual([r['titre'] for r in res], ['Dev web', 'Data'])
+
     def test_limite_n(self):
         self.assertEqual(len(moteur.classer([{'score': 50 + i} for i in range(10)], n=3)), 3)
 

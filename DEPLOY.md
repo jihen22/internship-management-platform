@@ -76,3 +76,15 @@ The AI features (items 24–34) work without any download: they fall back to
 TF-IDF (scikit-learn) or to plain rules. The optional `sentence-transformers`
 model (`requirements-ai.txt`) is too large for the free PythonAnywhere disk
 quota, so leave `PFE_IA_EMBEDDINGS=0` there.
+
+AI tasks run in the background. On the free plan, keep the default
+`PFE_IA_MODE=thread` (a background thread in the web process). On a paid plan,
+set `PFE_IA_MODE=worker` and add an « Always-on task »:
+
+```bash
+cd ~/crud && ~/.virtualenvs/pfe/bin/python manage.py ia_worker
+```
+
+After the first deploy, analyse the existing data once with
+`python manage.py ia_indexer`. Old finished tasks can be removed with
+`python manage.py ia_purger` (daily scheduled task).
