@@ -1,0 +1,57 @@
+"""Pages of the AI service."""
+
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.db.models import Count
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from accounts.mixins import role_required
+from accounts.models import User
+
+from . import file
+from .models import TacheIA
+from .moteur import VERSION_MOTEUR, vecteurs
+
+
+@role_required(User.Role.ADMIN)
+def service(request):
+    """Admin view of the AI service: queue, engine, recent tasks (item 24)."""
+    par_statut = dict(TacheIA.objects.values_list('statut').annotate(n=Count('id')))
+    backend = vecteurs.backend_actif()
+    return render(request, 'ia/service.html', {
+        'par_statut': [(s, libelle, par_statut.get(s, 0)) for s, libelle in TacheIA.Statut.choices],
+        'taches': TacheIA.objects.select_related('demandeur')[:30],
+        'mode': file.mode(),
+        'moteur': {'version': VERSION_MOTEUR, 'backend': backend.nom,
+                   'backend_version': backend.version, 'bibliotheques': vecteurs.bibliotheques()},
+    })
+
+
+@require_POST
+@role_required(User.Role.ADMIN)
+def lancer_diagnostic(request):
+    tache = file.soumettre('diagnostic', demandeur=request.user)
+    messages.success(request, f'Diagnostic envoyé au service IA (tâche n° {tache.pk}).')
+    return redirect('ia:service')
+
+
+@require_POST
+@role_required(User.Role.ADMIN)
+def traiter_file(request):
+    """Run the waiting tasks now (useful when no worker process is running)."""
+    faites = file.executer_en_attente()
+    messages.success(request, f'{faites} tâche(s) IA exécutée(s).')
+    return redirect('ia:service')
+
+
+def etat_tache(request, pk):
+    """JSON status of a task, for the person who asked for it or an admin."""
+    if not request.user.is_authenticated:
+        raise PermissionDenied
+    tache = get_object_or_404(TacheIA, pk=pk)
+    if request.user.role != User.Role.ADMIN and tache.demandeur_id != request.user.pk:
+        raise PermissionDenied
+    return JsonResponse({'id': tache.pk, 'type': tache.type, 'statut': tache.statut,
+                         'resultat': tache.resultat, 'terminee': tache.terminee})

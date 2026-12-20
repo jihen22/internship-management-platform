@@ -1,0 +1,77 @@
+{% extends "base_app.html" %}
+
+{% block title %}Service IA — Administration{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Service IA</h1>
+    <p class="text-muted mb-0">Les calculs d'IA tournent hors des pages, dans une file de tâches : une page n'attend jamais un modèle.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="post" action="{% url 'ia:traiter' %}">{% csrf_token %}
+      <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-play me-1"></i> Traiter la file</button>
+    </form>
+    <form method="post" action="{% url 'ia:diagnostic' %}">{% csrf_token %}
+      <button class="btn btn-primary btn-sm"><i class="bi bi-activity me-1"></i> Tester le service</button>
+    </form>
+  </div>
+</div>
+
+{% include "ia/_navigation.html" with actif="service" %}
+
+<div class="row g-3 mb-4">
+  {% for code, libelle, n in par_statut %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card h-100{% if code == 'ECHEC' and n %} border-danger{% endif %}"><div class="card-body">
+      <div class="stat-card-value tabular-nums">{{ n }}</div>
+      <div class="stat-card-label text-muted">{{ libelle }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Moteur</h2>
+      <dl class="row small mb-0">
+        <dt class="col-6">Version du moteur</dt><dd class="col-6">{{ moteur.version }}</dd>
+        <dt class="col-6">Modèle de vecteurs</dt><dd class="col-6"><code>{{ moteur.backend }}</code> <span class="text-muted">{{ moteur.backend_version }}</span></dd>
+        <dt class="col-6">Mode d'exécution</dt><dd class="col-6"><code>{{ mode }}</code></dd>
+        {% for nom, ok in moteur.bibliotheques.items %}
+        <dt class="col-6 fw-normal">{{ nom }}</dt>
+        <dd class="col-6">{% if ok %}<span class="badge text-bg-success">installé</span>{% else %}<span class="badge text-bg-secondary">absent</span>{% endif %}</dd>
+        {% endfor %}
+      </dl>
+      <p class="small text-muted mt-3 mb-0">Sans bibliothèque, chaque fonction IA bascule sur des règles simples : rien ne plante.</p>
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Dernières tâches</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>#</th><th>Type</th><th>Statut</th><th>Durée</th><th>Créée</th></tr></thead>
+          <tbody>
+          {% for t in taches %}
+            <tr>
+              <td class="tabular-nums">{{ t.pk }}</td>
+              <td><code>{{ t.type }}</code></td>
+              <td>
+                <span class="badge text-bg-{% if t.statut == 'TERMINEE' %}success{% elif t.statut == 'ECHEC' %}danger{% elif t.statut == 'EN_COURS' %}info{% else %}secondary{% endif %}"
+                      {% if t.erreur %}title="{{ t.erreur|truncatechars:200 }}"{% endif %}>{{ t.get_statut_display }}</span>
+              </td>
+              <td class="tabular-nums small">{% if t.duree_ms is not None %}{{ t.duree_ms }} ms{% else %}—{% endif %}</td>
+              <td class="small text-muted">{{ t.date_creation|date:"d/m H:i:s" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-muted small">Aucune tâche pour l'instant.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

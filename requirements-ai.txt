@@ -1,0 +1,5 @@
+# Optional: meaning-aware embeddings (all-MiniLM-L6-v2, ~90 MB download + PyTorch).
+# Then start the server with the environment variable PFE_IA_EMBEDDINGS=1.
+# Without it the platform uses scikit-learn vectors (requirements.txt).
+-r requirements.txt
+sentence-transformers>=2.7

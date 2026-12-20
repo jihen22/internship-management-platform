@@ -1,0 +1,12 @@
+from django.urls import path
+
+from . import views
+
+app_name = 'ia'
+
+urlpatterns = [
+    path('service/', views.service, name='service'),
+    path('service/diagnostic/', views.lancer_diagnostic, name='diagnostic'),
+    path('service/traiter/', views.traiter_file, name='traiter'),
+    path('taches/<int:pk>/', views.etat_tache, name='etat_tache'),
+]

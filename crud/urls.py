@@ -38,6 +38,7 @@ urlpatterns = [
     path('notifications/', include('notifications.urls')),
     path('documents/', include('documents.urls')),
     path('journal/', include('journal.urls')),
+    path('ia/', include('ia.urls')),
     path('sante/', sante, name='sante'),
     # Uploaded files, development and production alike: sign-in required.
     re_path(r'^media/(?P<path>.*)$', login_required(fichier_media), name='media'),

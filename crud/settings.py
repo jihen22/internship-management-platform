@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'notifications',
     'documents',
     'journal',
+    'ia',
 ]
 
 MIDDLEWARE = [
@@ -104,6 +105,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': env.texte('DJANGO_DB_PATH', str(BASE_DIR / 'db.sqlite3')),
+        # The AI worker writes at the same time as the web app: wait for the lock.
+        'OPTIONS': {'timeout': 20},
     }
 }
 
@@ -187,3 +190,8 @@ LOGGING = {
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
     'root': {'handlers': ['console'], 'level': 'WARNING'},
 }
+
+
+# AI service (items 24 to 34). "thread": background thread (development),
+# "worker": separate process `manage.py ia_worker` (production), "sync": at once.
+PFE_IA_MODE = env.texte('PFE_IA_MODE', 'thread')

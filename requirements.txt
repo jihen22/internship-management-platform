@@ -3,3 +3,10 @@
 # Python requis  :  3.10+
 
 Django==5.2.18
+
+# AI service (items 24-34). Every AI feature also works without them
+# (plain-Python fallback), but they give better results.
+scikit-learn>=1.3
+numpy>=1.24
+pandas>=2.0
+pypdf>=4.0
