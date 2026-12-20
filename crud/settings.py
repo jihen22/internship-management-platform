@@ -12,15 +12,37 @@ from django.contrib.messages import constants as message_constants
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
+# Deployment settings (item 37): read from environment variables, with safe
+# local defaults. See DEPLOY.md for the production values.
+from crud import env  # noqa: E402
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-6zn94z(*qiz$939(z1qx#menqo%2a3$fuxp2bft&jw6bmz6(7r'
+env.charger_fichier_env(BASE_DIR / '.env')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.booleen('DJANGO_DEBUG', defaut=True)
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+_CLE_DEV = 'django-insecure-6zn94z(*qiz$939(z1qx#menqo%2a3$fuxp2bft&jw6bmz6(7r'
+SECRET_KEY = env.texte('DJANGO_SECRET_KEY', _CLE_DEV)
+if not DEBUG and SECRET_KEY == _CLE_DEV:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('DJANGO_SECRET_KEY doit être défini en production (voir DEPLOY.md).')
+
+ALLOWED_HOSTS = env.liste('DJANGO_ALLOWED_HOSTS', ['127.0.0.1', 'localhost', 'testserver'])
+CSRF_TRUSTED_ORIGINS = env.liste('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+if not DEBUG:
+    # HTTPS everywhere once the site is online.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = env.booleen('DJANGO_SSL_REDIRECT', defaut=True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(env.texte('DJANGO_HSTS_SECONDS', '3600'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+    X_FRAME_OPTIONS = 'DENY'
+    # The site lives on a host subdomain (e.g. *.pythonanywhere.com) that we do
+    # not control: HSTS for subdomains and the preload list are not ours to set.
+    SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W021']
 
 
 # Application definition
@@ -81,7 +103,7 @@ WSGI_APPLICATION = 'crud.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': env.texte('DJANGO_DB_PATH', str(BASE_DIR / 'db.sqlite3')),
     }
 }
 
@@ -155,4 +177,13 @@ MESSAGE_TAGS = {
     message_constants.SUCCESS: 'success',
     message_constants.WARNING: 'warning',
     message_constants.ERROR: 'danger',
+}
+
+
+# Server log: errors go to the console (PythonAnywhere keeps it in error.log).
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
 }

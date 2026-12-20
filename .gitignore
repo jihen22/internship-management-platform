@@ -51,3 +51,4 @@ Thumbs.db
 htmlcov/
 .pytest_cache/
 generated_credentials.csv
+db_*.sqlite3
