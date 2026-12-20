@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 24 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 25 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 391 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 403 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **107 j** | 168 j | **63.7 %** |
+| All items | **112 j** | 168 j | **66.7 %** |
 | Non-AI items | **102 j** | 115 j | **88.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 107 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 112 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 27 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 35, 36, 37, 38 |
+| DONE | 28 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 12 | 9, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 39 |
+| NOT STARTED | 11 | 9, 26, 27, 28, 29, 30, 31, 32, 33, 34, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -77,7 +77,7 @@ PARTIAL items count for 0 j.
 | 22 | Student: defense schedule + notice | 2 | Web | **DONE** | Schedule: `soutenances/views.py` (`ma_soutenance`), `templates/soutenances/ma_soutenance.html` (date and time range, room, jury, average) with a « Ma convocation » button. Notice: same printable `convocation` as item 21 with student instructions; a student can only open their own. The planning notification says the notice is available. Tests: `soutenances/test_convocation.py` (`StudentDefenseTests` + student notice test) | — |
 | 23 | Log of critical actions | 3 | Web | **DONE** | App `journal`: `EntreeJournal` (date, person and their role at that time, action, object, description, IP address, details) + migration `journal/migrations/0001_initial.py`; `journal/services.py` (`enregistrer`, never blocks the action), `journal/middleware.py` (current request for the IP), `journal/signaux.py` (logins, failed logins without the password, logouts, changes of role / staff / superuser / active from any page including the Django admin). Recorded actions: password changes, offer approval and refusal, application decisions, every project status change (`pfe/workflow.py:appliquer`), deliverable reviews, internship evaluations, defense planning / changes / moves, grades, document generation, agreement approval and change requests. Page: `journal/views.py` (admin only, filters by category, action, role, dates and text, 50 per page, CSV export, figures for 24 h), URL `journal:journal`, `templates/journal/journal.html`, sidebar link; read-only in the Django admin (no add, change or delete). Tests: `journal/tests.py` (9 tests) | — |
 | 24 | Standalone async AI service | 5 | AI | **DONE** | New app `ia`: engine without Django (`ia/moteur/`: `texte.py`, `vecteurs.py` with minilm → scikit-learn → plain-Python fallback), task queue `TacheIA` (`ia/models.py`, migration `ia/migrations/0001_initial.py`), asynchronous call `ia/file.py` (`soumettre`: thread after commit / separate worker / sync; claim, retries, failures never break a page), task registry `ia/taches.py`, worker `manage.py ia_worker`, admin page « Service IA » (`ia/views.py`, `ia/urls.py`, `templates/ia/service.html`), settings `PFE_IA_MODE`. Tests: `ia/tests.py` (13 tests: queue doesn't block, worker runs it, thread after commit, sync, dedup, unknown type, failure + retries, single claim, fallback without library, fallback when model crashes, admin only, diagnostic, private task status) | — |
-| 25 | Extract skills from CVs + embeddings | 5 | AI | NOT STARTED | No code. | Everything. |
+| 25 | Extract skills from CVs + embeddings | 5 | AI | **DONE** | Engine: `ia/moteur/competences.py` (skill dictionary with ~90 skills and their spellings, whole-word search, offers' skills added as vocabulary), `ia/moteur/documents.py` (text of PDF/DOCX/TXT files), `ia/moteur/vecteurs.py`. Django side: model `Vecteur` (migration `ia/migrations/0002_vecteur.py`), `ia/indexation.py` (texts of offers, CVs and student profiles; skip when the text hasn't changed), tasks `indexer_offre/candidature/etudiant/tout`, signals `ia/signaux.py` (re-index on save, through the queue), command `manage.py ia_indexer`. Screens: detected skills on « Mon profil étudiant » with « Ajouter à mon profil » (`ia:ajouter_competences`), skill chips per CV on « Candidatures reçues ». Tests: `ia/test_indexation.py` (12 tests) | — |
 | 26 | CV–offer match score shown to the student | 8 | Mixed | NOT STARTED | No score field or score display. | Everything (web part + AI part). |
 | 27 | Explanation + confidence score | 4 | AI | NOT STARTED | No code. | Everything. |
 | 28 | Rank applications by relevance | 3 | AI | NOT STARTED | No code. `candidatures/views.py:81-89` sorts by date. | Everything. |
@@ -462,6 +462,17 @@ Files changed: `crud/env.py` (new), `crud/settings.py`, `crud/urls.py`, `crud/te
 - 391 tests pass.
 
 Files changed: `ia/` (new app), `crud/settings.py`, `crud/urls.py`, `templates/ia/` (new), `templates/partials/_sidebar.html`, `requirements.txt`, `requirements-ai.txt` (new).
+
+### Item 25: skills extracted from CVs, vectors of CVs and offers (done 2026-12-20)
+
+- Each CV (PDF, DOCX or text), each offer and each student profile is turned into a list of skills and a vector, in the background, whenever it is created or changed. Nothing is recalculated when the text is the same.
+- Skills come from a dictionary of about 90 skills with their usual spellings (« postgres » → SQL, « sklearn » → scikit-learn…), whole words only, plus every skill already written on an offer.
+- Vectors: scikit-learn hashing TF (word + bigram), or MiniLM when installed, or plain Python. E-mails, phone numbers and links are removed before any text reaches a model.
+- Students see « Compétences détectées dans votre CV » on their profile and can add them in one click. Company supervisors see the skills found in each CV on « Candidatures reçues ».
+- `python manage.py ia_indexer` indexes everything at once.
+- 403 tests pass.
+
+Files changed: `ia/moteur/competences.py`, `ia/moteur/documents.py` (new), `ia/models.py`, `ia/migrations/0002_vecteur.py`, `ia/indexation.py`, `ia/signaux.py`, `ia/taches.py`, `ia/apps.py`, `ia/views.py`, `ia/urls.py`, `ia/management/commands/ia_indexer.py`, `ia/outils_tests.py`, `ia/test_indexation.py` (new), `candidatures/views.py`, `accounts/views.py`, templates (`candidatures_recues.html`, `profil_etudiant.html`).
 
 ## Needs Jane
 

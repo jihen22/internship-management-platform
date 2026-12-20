@@ -65,8 +65,9 @@ class FileTests(TestCase):
         try:
             with override_settings(PFE_IA_MODE='worker'):
                 tache = file.soumettre('_boum')
-            for _ in range(file.MAX_TENTATIVES):
-                file.executer(tache.pk)
+            with self.assertLogs('ia.file', level='ERROR'):
+                for _ in range(file.MAX_TENTATIVES):
+                    file.executer(tache.pk)
             tache.refresh_from_db()
             self.assertEqual(tache.statut, TacheIA.Statut.ECHEC)
             self.assertEqual(tache.tentatives, file.MAX_TENTATIVES)

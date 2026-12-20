@@ -50,6 +50,12 @@
             <tr>
               <td class="fw-semibold">
                 {{ candidature.etudiant.get_full_name|default:candidature.etudiant.username }}
+                {% if candidature.competences_cv %}
+                  <div class="d-flex flex-wrap gap-1 mt-1" title="Compétences détectées dans le CV par l'IA">
+                    <i class="bi bi-stars text-primary small"></i>
+                    {% for c in candidature.competences_cv %}<span class="badge rounded-pill text-bg-light border fw-normal">{{ c }}</span>{% endfor %}
+                  </div>
+                {% endif %}
               </td>
               <td>{{ candidature.offre.titre }}</td>
               <td class="text-muted small">{{ candidature.date_candidature|date:"d/m/Y" }}</td>

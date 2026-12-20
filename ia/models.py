@@ -49,3 +49,34 @@ class TacheIA(models.Model):
     @property
     def terminee(self):
         return self.statut in (self.Statut.TERMINEE, self.Statut.ECHEC)
+
+
+class Vecteur(models.Model):
+    """Embedding and extracted skills of an offer, an application (CV) or a student (item 25)."""
+
+    class Cible(models.TextChoices):
+        OFFRE = 'OFFRE', 'Offre'
+        CANDIDATURE = 'CANDIDATURE', 'Candidature (CV)'
+        ETUDIANT = 'ETUDIANT', 'Profil étudiant'
+
+    cible_type = models.CharField('Type', max_length=12, choices=Cible.choices)
+    cible_id = models.PositiveIntegerField('Identifiant')
+    backend = models.CharField('Modèle de vecteurs', max_length=30)
+    backend_version = models.CharField('Version du modèle', max_length=60, blank=True)
+    vecteur = models.JSONField('Vecteur', default=dict)
+    competences = models.JSONField('Compétences extraites', default=list, blank=True)
+    nb_caracteres = models.PositiveIntegerField('Longueur du texte', default=0)
+    empreinte = models.CharField('Empreinte du texte', max_length=64)
+    date_maj = models.DateTimeField('Mis à jour', auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['cible_type', 'cible_id'], name='vecteur_unique_cible')]
+        verbose_name = 'vecteur IA'
+        verbose_name_plural = 'vecteurs IA'
+
+    def __str__(self):
+        return f'{self.get_cible_type_display()} #{self.cible_id} ({self.backend})'
+
+    @property
+    def noms_competences(self):
+        return [c[0] if isinstance(c, (list, tuple)) else c for c in self.competences]

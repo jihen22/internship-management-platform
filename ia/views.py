@@ -55,3 +55,19 @@ def etat_tache(request, pk):
         raise PermissionDenied
     return JsonResponse({'id': tache.pk, 'type': tache.type, 'statut': tache.statut,
                          'resultat': tache.resultat, 'terminee': tache.terminee})
+
+
+@require_POST
+@role_required(User.Role.ETUDIANT)
+def ajouter_competences(request):
+    """Add skills detected in the student's CV to their profile (item 25)."""
+    from accounts.models import ProfilEtudiant
+    from .indexation import competences_cv
+    profil, _ = ProfilEtudiant.objects.get_or_create(user=request.user)
+    proposees = set(competences_cv(request.user))
+    choisies = [c for c in request.POST.getlist('competences') if c in proposees]
+    if choisies:
+        profil.competences = ', '.join(profil.competences_list + choisies)
+        profil.save()
+        messages.success(request, f"{len(choisies)} compétence(s) ajoutée(s) à votre profil.")
+    return redirect('accounts:profil_etudiant')

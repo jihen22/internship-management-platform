@@ -19,6 +19,24 @@
 
 <div class="row justify-content-center">
   <div class="col-lg-8">
+    {% if competences_cv %}
+    <div class="card border-primary-subtle mb-3">
+      <div class="card-body">
+        <h2 class="h6 mb-1"><i class="bi bi-stars text-primary me-1"></i> Compétences détectées dans votre CV</h2>
+        <p class="small text-muted mb-2">L'IA les a trouvées dans vos CV mais elles ne figurent pas encore dans votre profil. Cochez celles à ajouter.</p>
+        <form method="post" action="{% url 'ia:ajouter_competences' %}">
+          {% csrf_token %}
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            {% for c in competences_cv %}
+              <input type="checkbox" class="btn-check" name="competences" value="{{ c }}" id="cv-{{ forloop.counter }}" checked autocomplete="off">
+              <label class="btn btn-sm btn-outline-primary rounded-pill" for="cv-{{ forloop.counter }}">{{ c }}</label>
+            {% endfor %}
+          </div>
+          <button class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Ajouter à mon profil</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
     <div class="card">
       <div class="card-body p-4">
         <form method="post" enctype="multipart/form-data" novalidate>

@@ -98,6 +98,14 @@ class CandidaturesRecuesListView(RoleRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['mes_offres'] = Offre.objects.filter(encadrant_pro=self.request.user)
         context['offre_selected'] = self.request.GET.get('offre', '')
+        # Skills the AI found in each CV (item 25).
+        from ia.models import Vecteur
+        candidatures = list(context['candidatures'])
+        trouves = {v.cible_id: v.noms_competences for v in Vecteur.objects.filter(
+            cible_type=Vecteur.Cible.CANDIDATURE, cible_id__in=[c.pk for c in candidatures])}
+        for c in candidatures:
+            c.competences_cv = trouves.get(c.pk, [])[:8]
+        context['candidatures'] = candidatures
         return context
 
 

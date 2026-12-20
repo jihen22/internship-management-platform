@@ -7,4 +7,4 @@ class IaConfig(AppConfig):
     verbose_name = 'Service IA'
 
     def ready(self):
-        from . import taches  # noqa: F401  (registers the task types)
+        from . import signaux, taches  # noqa: F401  (task types, re-indexing)

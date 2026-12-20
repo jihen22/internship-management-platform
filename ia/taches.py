@@ -18,3 +18,43 @@ def diagnostic():
     """Health check of the AI engine: which libraries and models are usable."""
     from .moteur import diagnostic as diag
     return diag()
+
+
+@tache('indexer_offre')
+def indexer_offre(offre_id):
+    from offres.models import Offre
+    from .indexation import indexer_offre as indexer
+    offre = Offre.objects.filter(pk=offre_id).first()
+    if offre is None:
+        return {'ignore': 'offre supprimée'}
+    v = indexer(offre)
+    return {'offre': offre_id, 'backend': v.backend, 'competences': v.noms_competences}
+
+
+@tache('indexer_candidature')
+def indexer_candidature(candidature_id):
+    from candidatures.models import Candidature
+    from .indexation import indexer_candidature as indexer, indexer_etudiant
+    c = Candidature.objects.select_related('etudiant').filter(pk=candidature_id).first()
+    if c is None:
+        return {'ignore': 'candidature supprimée'}
+    v = indexer(c)
+    indexer_etudiant(c.etudiant)
+    return {'candidature': candidature_id, 'backend': v.backend, 'competences': v.noms_competences}
+
+
+@tache('indexer_etudiant')
+def indexer_etudiant(user_id):
+    from accounts.models import User
+    from .indexation import indexer_etudiant as indexer
+    user = User.objects.filter(pk=user_id, role=User.Role.ETUDIANT).first()
+    if user is None:
+        return {'ignore': 'étudiant introuvable'}
+    v = indexer(user)
+    return {'etudiant': user_id, 'backend': v.backend, 'competences': v.noms_competences}
+
+
+@tache('indexer_tout')
+def indexer_tout():
+    from .indexation import indexer_tout as tout
+    return tout()

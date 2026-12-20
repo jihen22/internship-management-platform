@@ -281,7 +281,9 @@ def profil_etudiant(request):
             return redirect('accounts:profil_etudiant')
     else:
         form = ProfilEtudiantForm(instance=profil)
-    return render(request, 'accounts/profil_etudiant.html', {'form': form, 'profil': profil})
+    from ia.indexation import competences_cv
+    return render(request, 'accounts/profil_etudiant.html', {
+        'form': form, 'profil': profil, 'competences_cv': competences_cv(request.user)})
 
 
 @login_required

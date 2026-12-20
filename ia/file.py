@@ -53,13 +53,36 @@ def soumettre(type_tache, parametres=None, cle='', demandeur=None):
     return tache
 
 
+_reveil = threading.Event()
+_verrou = threading.Lock()
+_fil = None
+
+
 def _lancer_thread(pk):
-    def cible():
+    """Wake the single background AI thread of this process (started on first use).
+
+    One thread runs the tasks one after the other, so a burst of saves never
+    opens dozens of concurrent writers on SQLite.
+    """
+    global _fil
+    with _verrou:
+        if _fil is None or not _fil.is_alive():
+            _fil = threading.Thread(target=_boucle, name='ia-worker-thread', daemon=True)
+            _fil.start()
+    _reveil.set()
+
+
+def _boucle():
+    while True:
+        _reveil.wait(timeout=30)
+        _reveil.clear()
         try:
-            executer(pk)
+            while executer_en_attente(limite=20):
+                pass
+        except Exception:  # pragma: no cover - keep the thread alive
+            logger.exception('Boucle IA interrompue')
         finally:
             connection.close()
-    threading.Thread(target=cible, name=f'ia-tache-{pk}', daemon=True).start()
 
 
 def executer(pk):

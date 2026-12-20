@@ -1,0 +1,36 @@
+"""Re-index an object for the AI when its text changes (item 25)."""
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from accounts.models import ProfilEtudiant
+from candidatures.models import Candidature
+from offres.models import Offre
+
+from . import file
+
+
+def _soumettre(type_tache, **parametres):
+    try:
+        cle = type_tache + ':' + ':'.join(str(v) for v in parametres.values())
+        file.soumettre(type_tache, parametres, cle=cle)
+    except Exception:  # pragma: no cover - the AI never blocks a save
+        pass
+
+
+@receiver(post_save, sender=Offre, dispatch_uid='ia_offre')
+def offre_modifiee(sender, instance, raw=False, **kwargs):
+    if not raw:
+        _soumettre('indexer_offre', offre_id=instance.pk)
+
+
+@receiver(post_save, sender=Candidature, dispatch_uid='ia_candidature')
+def candidature_modifiee(sender, instance, raw=False, created=False, **kwargs):
+    if not raw and created:
+        _soumettre('indexer_candidature', candidature_id=instance.pk)
+
+
+@receiver(post_save, sender=ProfilEtudiant, dispatch_uid='ia_profil')
+def profil_modifie(sender, instance, raw=False, **kwargs):
+    if not raw:
+        _soumettre('indexer_etudiant', user_id=instance.user_id)
