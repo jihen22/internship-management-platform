@@ -1,0 +1,11 @@
+{# Justification + confidence of an AI result (item 27). #}
+<details class="ia-justification small mb-3">
+  <summary class="d-flex align-items-center gap-2">
+    <span><i class="bi bi-info-circle me-1"></i>Pourquoi ce score ?</span>
+    <span class="badge rounded-pill ms-auto text-bg-{% if confiance >= 70 %}success{% elif confiance >= 45 %}warning{% else %}secondary{% endif %}"
+          title="Confiance dans ce résultat, selon la qualité des données et du modèle">confiance {{ niveau }} · {{ confiance }} %</span>
+  </summary>
+  <ul class="mb-0 mt-2 ps-3">
+    {% for phrase in justification %}<li>{{ phrase }}</li>{% endfor %}
+  </ul>
+</details>

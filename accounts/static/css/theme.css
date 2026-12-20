@@ -1713,3 +1713,9 @@ a.dash-row:hover { background: var(--bs-tertiary-bg); }
 .journal-soutenances { background: rgba(var(--bs-warning-rgb), .18); color: var(--bs-warning-text-emphasis); }
 .journal-documents { background: rgba(var(--bs-info-rgb), .15); color: var(--bs-info-text-emphasis); }
 .journal-sensible td:first-child { box-shadow: inset 3px 0 0 var(--bs-danger); }
+
+/* ---- AI results: justification + confidence (items 26-27) ---- */
+.ia-justification summary { cursor: pointer; list-style: none; }
+.ia-justification summary::-webkit-details-marker { display: none; }
+.ia-justification[open] summary { margin-bottom: .25rem; }
+.ia-justification li { margin-bottom: .2rem; }

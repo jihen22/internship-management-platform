@@ -80,3 +80,46 @@ class Vecteur(models.Model):
     @property
     def noms_competences(self):
         return [c[0] if isinstance(c, (list, tuple)) else c for c in self.competences]
+
+
+class ResultatIA(models.Model):
+    """One result of a model, with its justification and confidence (item 27).
+
+    A new row is written only when the score or the model changes, so the
+    table is also the history of the results and of the models behind them.
+    """
+
+    class Type(models.TextChoices):
+        COMPATIBILITE = 'COMPATIBILITE', 'Compatibilité CV–offre'
+        CLASSEMENT = 'CLASSEMENT', 'Pertinence d’une candidature'
+        RECOMMANDATION = 'RECOMMANDATION', 'Recommandation d’offre'
+        SIMILARITE = 'SIMILARITE', 'Similarité de rapport'
+        RISQUE = 'RISQUE', 'Risque de retard ou de difficulté'
+        ANOMALIE = 'ANOMALIE', 'Candidature anormale'
+
+    type = models.CharField('Type', max_length=20, choices=Type.choices, db_index=True)
+    sujet_type = models.CharField('Sujet', max_length=20)
+    sujet_id = models.PositiveIntegerField('Identifiant du sujet')
+    cible_type = models.CharField('Cible', max_length=20, blank=True)
+    cible_id = models.PositiveIntegerField('Identifiant de la cible', null=True, blank=True)
+    score = models.FloatField('Score', null=True, blank=True)
+    confiance = models.PositiveSmallIntegerField('Confiance (0-100)', default=0)
+    justification = models.JSONField('Justification', default=list, blank=True)
+    details = models.JSONField('Détails', default=dict, blank=True)
+    modele = models.CharField('Modèle', max_length=40)
+    version = models.CharField('Version du modèle', max_length=60, blank=True)
+    date = models.DateTimeField('Calculé le', auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-date', '-id']
+        indexes = [models.Index(fields=['type', 'sujet_type', 'sujet_id'])]
+        verbose_name = 'résultat IA'
+        verbose_name_plural = 'résultats IA'
+
+    def __str__(self):
+        return f'{self.get_type_display()} {self.sujet_type} #{self.sujet_id} = {self.score}'
+
+    @property
+    def niveau_confiance(self):
+        from .moteur.explication import niveau
+        return niveau(self.confiance)

@@ -7,6 +7,7 @@ simple skill comparison until it is ready.
 
 from . import file
 from .models import Vecteur
+from .moteur import explication
 from .moteur.score import compatibilite
 
 
@@ -53,4 +54,21 @@ def score_offre(offre, etudiant, competences_declarees=()):
         v_off.vecteur if meme_modele else None, v_etu.vecteur if meme_modele else None, v_off.backend)
     resultat['source'] = 'ia'
     resultat['backend'] = v_off.backend
+    resultat['version'] = v_off.backend_version
+    resultat['justification'], resultat['confiance'] = explication.compatibilite(
+        resultat, v_etu.nb_caracteres, v_etu.noms_competences, v_off.backend)
+    resultat['niveau_confiance'] = explication.niveau(resultat['confiance'])
     return resultat
+
+
+def journaliser(offre, etudiant):
+    """Store the score shown on the offer page, with its model (items 27 and 33)."""
+    from .models import ResultatIA
+    from .resultats import enregistrer
+    match = getattr(offre, 'match', None) or {}
+    if match.get('source') != 'ia':
+        return None
+    return enregistrer(
+        ResultatIA.Type.COMPATIBILITE, 'ETUDIANT', etudiant.pk, match['score'], match['confiance'],
+        match['justification'], match['backend'], match.get('version', ''), 'OFFRE', offre.pk,
+        {'couverture': match['couverture'], 'semantique': match['semantique']})

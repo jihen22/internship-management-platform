@@ -71,3 +71,18 @@ def ajouter_competences(request):
         profil.save()
         messages.success(request, f"{len(choisies)} compétence(s) ajoutée(s) à votre profil.")
     return redirect('accounts:profil_etudiant')
+
+
+@role_required(User.Role.ADMIN)
+def resultats(request):
+    """Every AI result with its justification, confidence and model (items 27, 33)."""
+    from django.core.paginator import Paginator
+    from .models import ResultatIA
+    qs = ResultatIA.objects.all()
+    type_ = request.GET.get('type', '')
+    if type_ in ResultatIA.Type.values:
+        qs = qs.filter(type=type_)
+    page = Paginator(qs, 25).get_page(request.GET.get('page'))
+    return render(request, 'ia/resultats.html', {
+        'page': page, 'types': ResultatIA.Type.choices, 'type_selected': type_,
+    })

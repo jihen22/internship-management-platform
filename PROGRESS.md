@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 26 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 27 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 410 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 418 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **120 j** | 168 j | **71.4 %** |
+| All items | **124 j** | 168 j | **73.8 %** |
 | Non-AI items | **110 j** | 115 j | **95.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 120 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 124 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 29 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 35, 36, 37, 38 |
+| DONE | 30 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 10 | 9, 27, 28, 29, 30, 31, 32, 33, 34, 39 |
+| NOT STARTED | 9 | 9, 28, 29, 30, 31, 32, 33, 34, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -79,7 +79,7 @@ PARTIAL items count for 0 j.
 | 24 | Standalone async AI service | 5 | AI | **DONE** | New app `ia`: engine without Django (`ia/moteur/`: `texte.py`, `vecteurs.py` with minilm → scikit-learn → plain-Python fallback), task queue `TacheIA` (`ia/models.py`, migration `ia/migrations/0001_initial.py`), asynchronous call `ia/file.py` (`soumettre`: thread after commit / separate worker / sync; claim, retries, failures never break a page), task registry `ia/taches.py`, worker `manage.py ia_worker`, admin page « Service IA » (`ia/views.py`, `ia/urls.py`, `templates/ia/service.html`), settings `PFE_IA_MODE`. Tests: `ia/tests.py` (13 tests: queue doesn't block, worker runs it, thread after commit, sync, dedup, unknown type, failure + retries, single claim, fallback without library, fallback when model crashes, admin only, diagnostic, private task status) | — |
 | 25 | Extract skills from CVs + embeddings | 5 | AI | **DONE** | Engine: `ia/moteur/competences.py` (skill dictionary with ~90 skills and their spellings, whole-word search, offers' skills added as vocabulary), `ia/moteur/documents.py` (text of PDF/DOCX/TXT files), `ia/moteur/vecteurs.py`. Django side: model `Vecteur` (migration `ia/migrations/0002_vecteur.py`), `ia/indexation.py` (texts of offers, CVs and student profiles; skip when the text hasn't changed), tasks `indexer_offre/candidature/etudiant/tout`, signals `ia/signaux.py` (re-index on save, through the queue), command `manage.py ia_indexer`. Screens: detected skills on « Mon profil étudiant » with « Ajouter à mon profil » (`ia:ajouter_competences`), skill chips per CV on « Candidatures reçues ». Tests: `ia/test_indexation.py` (12 tests) | — |
 | 26 | CV–offer match score shown to the student | 8 | Mixed | **DONE** | Engine `ia/moteur/score.py` (65 % skill coverage with synonyms + 35 % CV/offer text proximity, calibrated per vector model). `ia/score.py` (reads stored vectors, 2 queries per page, queues missing ones). `offres/correspondance.py`: `score_ia()` now returns the AI score, falls back to the simple score when vectors are missing or the AI fails; `offres/views.py` passes the student. Screens: `offre_detail.html` (AI breakdown: skills profile + CV, text proximity), `_carte_offre.html` (AI badge), sort « Meilleure correspondance » uses the AI score. Demo data: fictitious CV texts in `seed_demo`, `generate_data`, indexing at the end of `seed_demo`/`seed_showcase`/`generate_data`. Tests: `ia/test_score.py` (7 tests) | — |
-| 27 | Explanation + confidence score | 4 | AI | NOT STARTED | No code. | Everything. |
+| 27 | Explanation + confidence score | 4 | AI | **DONE** | Engine `ia/moteur/explication.py` (sentences a person can check + confidence 0-100 from data and model quality, levels élevée/moyenne/faible). Model `ResultatIA` (migration `ia/migrations/0003_resultatia.py`: type, subject, target, score, confidence, justification, details, model, version), `ia/resultats.py` (`enregistrer`: new row only when the score or model changes = history). Offer page « Pourquoi ce score ? » (`templates/ia/_justification.html`, reused by items 28-32), results stored when shown (`ia/score.py: journaliser`), simple score explained too. Admin page « Résultats et justifications » (`ia:resultats`, `templates/ia/resultats.html`). Tests: `ia/test_explication.py` (8 tests) | — |
 | 28 | Rank applications by relevance | 3 | AI | NOT STARTED | No code. `candidatures/views.py:81-89` sorts by date. | Everything. |
 | 29 | Recommend offers to the student | 4 | AI | NOT STARTED | No code. Only advertised in `templates/home.html:298`. | Everything. |
 | 30 | Report similarity | 8 | AI | NOT STARTED | No code. Only advertised in `templates/home.html:311`. | Everything. |
@@ -483,6 +483,16 @@ Files changed: `ia/moteur/competences.py`, `ia/moteur/documents.py` (new), `ia/m
 - 410 tests pass.
 
 Files changed: `ia/moteur/score.py`, `ia/score.py`, `ia/test_score.py` (new), `offres/correspondance.py`, `offres/views.py`, `templates/offres/offre_detail.html`, `_carte_offre.html`, `accounts/management/commands/seed_demo.py`, `seed_showcase.py`, `generate_data.py`.
+
+### Item 27: justification and confidence for every AI result (done 2026-12-20)
+
+- Every AI result now comes with short sentences a person can check (which skills match, which were found in the CV, which are missing, how close the texts are) and a confidence score from 0 to 100, labelled élevée / moyenne / faible.
+- Confidence depends on the input and the model, not on the score: a missing or very short CV, an offer without listed skills, a weaker model or a disagreement between the skills part and the text part lower it.
+- The offer page has a « Pourquoi ce score ? » panel with the confidence badge. The simple score shown before the AI has run is explained too (low confidence).
+- Every result is stored (`ResultatIA`) with its justification, confidence, model and model version; a new row is written only when something changes, so the table is also the history. Admin page « Résultats et justifications » with a filter by type.
+- 418 tests pass.
+
+Files changed: `ia/moteur/explication.py`, `ia/resultats.py`, `ia/test_explication.py` (new), `ia/models.py`, `ia/migrations/0003_resultatia.py`, `ia/score.py`, `ia/views.py`, `ia/urls.py`, `offres/correspondance.py`, `offres/views.py`, templates (`ia/_justification.html`, `ia/resultats.html` new; `ia/_navigation.html`, `offres/offre_detail.html`), `accounts/static/css/theme.css`.
 
 ## Needs Jane
 

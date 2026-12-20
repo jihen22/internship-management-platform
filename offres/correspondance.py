@@ -30,7 +30,12 @@ def correspondance(competences_offre, competences_etudiant, offre=None, etudiant
     ia = score_ia(competences_offre, competences_etudiant, offre, etudiant)
     if ia is not None and ia['score'] is not None:
         return ia
-    return {'communes': communes, 'manquantes': manquantes, 'score': score, 'source': 'regles'}
+    resultat = {'communes': communes, 'manquantes': manquantes, 'score': score, 'source': 'regles'}
+    if score is not None:
+        from ia.moteur.explication import niveau, regles_simples
+        resultat['justification'], resultat['confiance'] = regles_simples(resultat)
+        resultat['niveau_confiance'] = niveau(resultat['confiance'])
+    return resultat
 
 
 def score_ia(competences_offre, competences_etudiant, offre=None, etudiant=None):

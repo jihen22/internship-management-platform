@@ -119,6 +119,11 @@ class OffreDetailView(RoleRequiredMixin, DetailView):
         offre = self.object
         competences = competences_de(self.request.user)
         annoter_correspondance([offre], competences, self.request.user)
+        try:
+            from ia.score import journaliser
+            journaliser(offre, self.request.user)
+        except Exception:
+            pass
         context['a_des_competences'] = bool(competences)
         context['deja_postule'] = Candidature.objects.filter(
             etudiant=self.request.user, offre=offre

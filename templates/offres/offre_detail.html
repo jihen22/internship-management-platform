@@ -125,6 +125,9 @@
                   <div class="text-muted mt-2"><i class="bi bi-stars text-primary"></i> Score calculé par l'IA à partir de votre profil et de votre CV.</div>
                 </div>
               {% endif %}
+              {% if offre.match.justification %}
+                {% include "ia/_justification.html" with justification=offre.match.justification confiance=offre.match.confiance niveau=offre.match.niveau_confiance %}
+              {% endif %}
               {% if offre.match.manquantes %}
                 <div class="small text-muted mb-1">À mettre en valeur ou à découvrir :</div>
                 <div class="chip-list">{% for c in offre.match.manquantes %}<span class="chip chip-sm chip-more">{{ c }}</span>{% endfor %}</div>
