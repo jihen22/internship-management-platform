@@ -3,4 +3,5 @@
   <li class="nav-item"><a class="nav-link {% if actif == 'resultats' %}active{% endif %}" href="{% url 'ia:resultats' %}"><i class="bi bi-list-check me-1"></i>Résultats et justifications</a></li>
   <li class="nav-item"><a class="nav-link {% if actif == 'donnees' %}active{% endif %}" href="{% url 'ia:donnees' %}"><i class="bi bi-table me-1"></i>Données anonymisées</a></li>
   <li class="nav-item"><a class="nav-link {% if actif == 'versions' %}active{% endif %}" href="{% url 'ia:versions' %}"><i class="bi bi-git me-1"></i>Versions des modèles</a></li>
+  <li class="nav-item"><a class="nav-link {% if actif == 'qualite' %}active{% endif %}" href="{% url 'ia:qualite' %}"><i class="bi bi-shield-check me-1"></i>Qualité et confidentialité</a></li>
 </ul>

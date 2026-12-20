@@ -66,3 +66,9 @@ def exporter_donnees(nom, auteur_id=None):
     from .donnees import exporter
     jeu = exporter(nom, User.objects.filter(pk=auteur_id).first() if auteur_id else None)
     return {'jeu': jeu.pk, 'nom': nom, 'lignes': jeu.nb_lignes}
+
+
+@tache('controler_donnees')
+def controler_donnees():
+    from .qualite import controler_jeux
+    return {c.jeu: c.statut for c in controler_jeux()}

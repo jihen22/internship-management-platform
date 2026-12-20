@@ -94,7 +94,7 @@ def resultats(request):
 @role_required(User.Role.ADMIN)
 def donnees(request):
     """Anonymised datasets: preview, export, download (item 9)."""
-    from .donnees import JEUX
+    from .donnees import JEUX, preparer
     from .models import JeuDeDonnees
     if request.method == 'POST':
         nom = request.POST.get('jeu')
@@ -103,8 +103,8 @@ def donnees(request):
             messages.success(request, f'Export « {nom} » demandé au service IA.')
         return redirect('ia:donnees')
     apercus = {}
-    for nom, fonction in JEUX.items():
-        lignes = fonction()
+    for nom in JEUX:
+        lignes, _ = preparer(nom)
         apercus[nom] = {'total': len(lignes), 'colonnes': list(lignes[0].keys()) if lignes else [],
                         'lignes': [list(l.values()) for l in lignes[:5]]}
     return render(request, 'ia/donnees.html', {'apercus': apercus, 'jeux': JeuDeDonnees.objects.all()[:20]})
@@ -125,3 +125,21 @@ def versions(request):
     from .models import VersionModele
     lignes = VersionModele.objects.annotate(nb=Count('resultats'), confiance=Avg('resultats__confiance'))
     return render(request, 'ia/versions.html', {'versions': lignes})
+
+
+@role_required(User.Role.ADMIN)
+def qualite(request):
+    """Quality and privacy of the AI data (item 34)."""
+    from .models import ControleQualite
+    from .qualite import CONSERVATION_TACHES_JOURS, couverture_indexation
+    if request.method == 'POST':
+        file.soumettre('controler_donnees', demandeur=request.user, cle='controler_donnees')
+        messages.success(request, 'Contrôles demandés au service IA.')
+        return redirect('ia:qualite')
+    derniers = {}
+    for c in ControleQualite.objects.all()[:50]:
+        derniers.setdefault(c.jeu, c)
+    return render(request, 'ia/qualite.html', {
+        'derniers': derniers.values(), 'historique': ControleQualite.objects.all()[:15],
+        'couverture': couverture_indexation(), 'conservation': CONSERVATION_TACHES_JOURS,
+    })

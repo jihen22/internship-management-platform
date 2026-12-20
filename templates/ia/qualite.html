@@ -1,0 +1,65 @@
+{% extends "base_app.html" %}
+
+{% block title %}Qualité et confidentialité — Service IA{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Qualité et confidentialité des données</h1>
+    <p class="text-muted mb-0">Ce que les modèles reçoivent est contrôlé avant chaque export : données personnelles, pseudonymes, k-anonymat, valeurs manquantes, doublons, plages, équilibre.</p>
+  </div>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-primary btn-sm"><i class="bi bi-shield-check me-1"></i> Lancer les contrôles</button>
+  </form>
+</div>
+
+{% include "ia/_navigation.html" with actif="qualite" %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body">
+    <div class="stat-card-value tabular-nums">{{ couverture.offres.0 }}<span class="text-muted fs-6"> / {{ couverture.offres.1 }}</span></div>
+    <div class="stat-card-label text-muted">Offres analysées</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body">
+    <div class="stat-card-value tabular-nums">{{ couverture.candidatures.0 }}<span class="text-muted fs-6"> / {{ couverture.candidatures.1 }}</span></div>
+    <div class="stat-card-label text-muted">CV analysés</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100{% if couverture.cv_illisibles %} border-warning{% endif %}"><div class="card-body">
+    <div class="stat-card-value tabular-nums">{{ couverture.cv_illisibles }}</div>
+    <div class="stat-card-label text-muted">CV illisibles ou vides</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100{% if couverture.perimes %} border-warning{% endif %}"><div class="card-body">
+    <div class="stat-card-value tabular-nums">{{ couverture.perimes }}</div>
+    <div class="stat-card-label text-muted">Vecteurs d'un ancien modèle</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for c in derniers %}
+  <div class="col-lg-6">
+    <div class="card h-100 border-{% if c.statut == 'OK' %}success{% elif c.statut == 'BLOQUANT' %}danger{% else %}warning{% endif %}-subtle">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0 text-capitalize">{{ c.jeu }} <span class="text-muted fw-normal small">· {{ c.nb_lignes }} lignes · {{ c.date|date:"d/m/Y H:i" }}</span></h2>
+          <span class="badge text-bg-{% if c.statut == 'OK' %}success{% elif c.statut == 'BLOQUANT' %}danger{% else %}warning{% endif %}">{{ c.get_statut_display }}</span>
+        </div>
+        <ul class="list-unstyled small mb-0">
+          {% for v in c.verifications %}
+          <li class="mb-1"><i class="bi {% if v.niveau == 'OK' %}bi-check-circle text-success{% elif v.niveau == 'BLOQUANT' %}bi-x-octagon text-danger{% else %}bi-exclamation-triangle text-warning{% endif %} me-1"></i>{{ v.message }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="card"><div class="card-body text-muted small">Aucun contrôle pour l'instant : cliquez sur « Lancer les contrôles ».</div></div></div>
+  {% endfor %}
+</div>
+
+<div class="card"><div class="card-body small">
+  <h2 class="h6">Règles de confidentialité appliquées</h2>
+  <ul class="mb-0">
+    <li>Avant tout calcul, les e-mails, téléphones et liens sont retirés des CV et des offres.</li>
+    <li>Les jeux de données n'ont que des pseudonymes (hachage à clé, non réversible), aucun nom, texte libre ni fichier ; les dates sont réduites au mois, ou à l'année pour les groupes de moins de 3 personnes.</li>
+    <li>Un export est refusé si une donnée personnelle est détectée ; chaque contrôle est conservé.</li>
+    <li>Les tâches IA terminées sont supprimées après {{ conservation }} jours (<code>python manage.py ia_purger</code>).</li>
+    <li>Les exports sont rangés hors du dossier des fichiers déposés et ne sont téléchargeables que par l'administration.</li>
+  </ul>
+</div></div>
+{% endblock %}

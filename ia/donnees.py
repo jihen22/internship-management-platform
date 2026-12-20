@@ -114,6 +114,30 @@ def jeu_projets(maintenant=None):
 
 JEUX = {'candidatures': jeu_candidatures, 'projets': jeu_projets}
 
+# How each dataset is checked (item 34): pseudonymised columns, quasi-identifiers
+# (combinations that could single a person out), generalised date, target column.
+REGLES = {
+    'candidatures': {'identifiants': ['candidature', 'etudiant', 'offre'],
+                     'quasi_identifiants': ['domaine_offre', 'niveau', 'mois_candidature'],
+                     'date': 'mois_candidature', 'cible': 'statut'},
+    'projets': {'identifiants': ['projet', 'etudiant'],
+                'quasi_identifiants': ['domaine', 'mois_creation'],
+                'date': 'mois_creation', 'cible': 'statut'},
+}
+
+
+class DonneesNonConformes(Exception):
+    """The dataset failed a blocking privacy check: it is not exported."""
+
+
+def preparer(nom):
+    """Dataset ``nom`` after generalisation of rare groups, with its quality checks."""
+    from .moteur import qualite
+    regles = REGLES[nom]
+    lignes = qualite.generaliser(JEUX[nom](), regles['quasi_identifiants'], regles['date'])
+    checks = qualite.controler(lignes, regles['identifiants'], regles['quasi_identifiants'], regles['cible'])
+    return lignes, checks
+
 
 def en_csv(lignes):
     sortie = io.StringIO()
@@ -136,11 +160,18 @@ def en_dataframe(lignes):
 def exporter(nom, auteur=None):
     """Build dataset ``nom``, store it as CSV and record it. Returns the JeuDeDonnees."""
     from django.core.files.base import ContentFile
-    from .models import JeuDeDonnees
-    lignes = JEUX[nom]()
+    from .models import ControleQualite, JeuDeDonnees
+    from .moteur import qualite
+    lignes, checks = preparer(nom)
+    controle = ControleQualite.objects.create(jeu=nom, statut=qualite.statut(checks), verifications=checks,
+                                              nb_lignes=len(lignes))
+    if controle.statut == qualite.BLOQUANT:
+        raise DonneesNonConformes(f'Export « {nom} » refusé : contrôle de confidentialité bloquant.')
     contenu = en_csv(lignes)
     jeu = JeuDeDonnees(nom=nom, nb_lignes=len(lignes), colonnes=list(lignes[0].keys()) if lignes else [],
                        empreinte=hashlib.sha256(contenu.encode('utf-8')).hexdigest(), auteur=auteur)
     jeu.fichier.save(f'{nom}_{timezone.now():%Y%m%d_%H%M%S}.csv', ContentFile(contenu.encode('utf-8')), save=False)
     jeu.save()
+    controle.jeu_exporte = jeu
+    controle.save(update_fields=['jeu_exporte'])
     return jeu

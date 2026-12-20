@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 33 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 34 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 442 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 451 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **137 j** | 168 j | **81.5 %** |
+| All items | **141 j** | 168 j | **83.9 %** |
 | Non-AI items | **110 j** | 115 j | **95.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 33 (3 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 137 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 33 (3 j) + 34 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 141 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 34 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 35, 36, 37, 38 |
+| DONE | 35 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 34, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 5 | 30, 31, 32, 34, 39 |
+| NOT STARTED | 4 | 30, 31, 32, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -86,7 +86,7 @@ PARTIAL items count for 0 j.
 | 31 | Risk indicator (delay/difficulty) | 8 | AI | NOT STARTED | No code. | Everything. |
 | 32 | Detect unusual applications | 6 | AI | NOT STARTED | No code. | Everything. |
 | 33 | Log model versions | 3 | AI | **DONE** | `ia/moteur/registre.py` (parameters of each model: engine version, weights, calibration, thresholds, bonuses; fingerprint of name + version + parameters). Model `VersionModele` + `ResultatIA.version_modele` (migration `ia/migrations/0005_versionmodele_resultatia_version_modele.py`, older results linked to a rebuilt version). `ia/resultats.py`: every stored result gets its exact version, a model change keeps the old results as history. Admin page « Versions des modèles » (`ia:versions`, `templates/ia/versions.html`: parameters, number of results, average confidence, first/last use), results filterable by version. Tests: `ia/test_versions.py` (5 tests) | — |
-| 34 | Data quality / privacy for models | 4 | AI | NOT STARTED | No code. | Everything. |
+| 34 | Data quality / privacy for models | 4 | AI | **DONE** | Engine `ia/moteur/qualite.py` (checks: personal data in values and clear identifiers = blocking; k-anonymity k=3 on quasi-identifiers, missing values > 30 %, duplicates, negative values, class balance = warnings; `generaliser` turns the month of rare groups into the year). `ia/donnees.py` (`REGLES` per dataset, `preparer`, export refused on a blocking check). Model `ControleQualite` (migration `ia/migrations/0006_controlequalite.py`). `ia/qualite.py` (checks of every dataset, indexing coverage: offers/CVs analysed, unreadable CVs, vectors of an old model; purge of finished tasks after 90 days), task `controler_donnees`, command `manage.py ia_purger`. Admin page « Qualité et confidentialité » (`ia:qualite`, `templates/ia/qualite.html`). Tests: `ia/test_qualite.py` (9 tests) | — |
 | 35 | Admin analytics dashboards (+ predictive indicators) | 6 | Mixed | **DONE** | Statistics: `accounts/analytique.py` (key figures, applications per month over 3/6/12 months, PFE projects by stage, projects and published offers by field, spread of defense averages, supervisor workload; **empty AI hook `indicateurs_predictifs()`**). Page: `accounts/views.py:139` (`pilotage`, admin only), URL `accounts:pilotage`, `templates/accounts/pilotage.html` + `templates/partials/_bar_list.html`, links in the sidebar and the admin dashboard. Tests: `accounts/test_pilotage.py` (14 tests: each figure on known data, empty platform, empty months, period filter, AI predictions shown when provided, admin only) | AI predictions come with the `ia` app (items 31, 35). |
 | 36 | Fast, stable app (integration tests, optimisation, bug fixes) | 6 | Web | **DONE** | Integration test of the whole chain through the real pages and the 5 roles: `crud/test_parcours.py` (`ParcoursCompletTests`: offer → approval in the right field → search and application → acceptance → PFE created with the offer's field → suggested supervisor takes it → v1 corrected, v2 approved → « Terminer » → room and day of slots → planning → notices and defense file → both grades → « Soutenu », notifications and full status history checked). Query budgets: `QueryBudgetTests` (6 lists and the planning run the same number of queries for 3 or 12 projects / 2 or 10 defenses). Fixes from the audit: « Projets à encadrer » 39 → 7 queries (`pfe/views.py:293`), « Mes étudiants » 27 → 7 (`pfe/workflow.py:46`); error pages `templates/404.html`, `500.html`. 274 tests pass | — |
 | 37 | Stable production URL | 5 | Web | **DONE** | Production settings from environment variables (`crud/env.py`, `crud/settings.py`: `DJANGO_DEBUG`, `DJANGO_SECRET_KEY` required in production, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_DB_PATH`, HTTPS/HSTS/secure cookies when not in debug, logging). `crud/urls.py`: health check `/sante/`, uploaded files behind sign-in. `DEPLOY.md`, `deploy/env.example`, `deploy/pythonanywhere_wsgi.py`. Tests: `crud/test_deploiement.py` (7 tests: env parsing, `check --deploy` passes in production mode, refusal without secret key, health check, media needs sign-in) | Creating the hosting account and putting it online needs a person: see « Needs Jane ». |
@@ -532,6 +532,16 @@ Files changed: `ia/donnees.py`, `ia/test_donnees.py` (new), `ia/models.py`, `ia/
 - 442 tests pass.
 
 Files changed: `ia/moteur/registre.py`, `ia/test_versions.py` (new), `ia/models.py`, `ia/migrations/0005_versionmodele_resultatia_version_modele.py`, `ia/resultats.py`, `ia/views.py`, `ia/urls.py`, templates (`ia/versions.html` new, `ia/resultats.html`, `ia/_navigation.html`).
+
+### Item 34: quality and privacy of the AI data (done 2026-12-20)
+
+- Every dataset is checked before export, and the result is stored: no e-mail or phone in any value and only pseudonyms as identifiers (blocking: the export is refused), k-anonymity (each combination of field + level + month covers at least 3 people), missing values, duplicates, impossible values, balance of the target column.
+- Rare groups are generalised automatically (month → year) so that nobody can be singled out.
+- « Qualité et confidentialité » page (admin): latest result per dataset with each check, how much of the platform the AI has read (offers and CVs analysed, unreadable CVs, vectors of an old model), and the privacy rules applied.
+- Finished AI tasks are deleted after 90 days (`python manage.py ia_purger`).
+- 451 tests pass.
+
+Files changed: `ia/moteur/qualite.py`, `ia/qualite.py`, `ia/test_qualite.py` (new), `ia/donnees.py`, `ia/models.py`, `ia/migrations/0006_controlequalite.py`, `ia/taches.py`, `ia/views.py`, `ia/urls.py`, `ia/management/commands/ia_purger.py` (new), templates (`ia/qualite.html` new, `ia/_navigation.html`).
 
 ## Needs Jane
 

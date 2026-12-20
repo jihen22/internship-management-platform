@@ -191,3 +191,28 @@ class VersionModele(models.Model):
 
     def __str__(self):
         return f'{self.nom} {self.version} [{self.empreinte}]'
+
+
+class ControleQualite(models.Model):
+    """Result of the quality and privacy checks of a dataset (item 34)."""
+
+    class Statut(models.TextChoices):
+        OK = 'OK', 'Conforme'
+        AVERTISSEMENT = 'AVERTISSEMENT', 'À surveiller'
+        BLOQUANT = 'BLOQUANT', 'Bloquant'
+
+    jeu = models.CharField('Jeu de données', max_length=30)
+    statut = models.CharField('Statut', max_length=15, choices=Statut.choices)
+    verifications = models.JSONField('Vérifications', default=list)
+    nb_lignes = models.PositiveIntegerField('Lignes', default=0)
+    jeu_exporte = models.ForeignKey(JeuDeDonnees, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name='controles')
+    date = models.DateTimeField('Contrôlé le', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-date']
+        verbose_name = 'contrôle qualité IA'
+        verbose_name_plural = 'contrôles qualité IA'
+
+    def __str__(self):
+        return f'{self.jeu} : {self.get_statut_display()} ({self.date:%d/%m/%Y})'
