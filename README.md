@@ -147,14 +147,19 @@ Project statuses can only change through the transitions declared in `pfe/workfl
 
 ```mermaid
 stateDiagram-v2
-    [*] --> EN_ATTENTE
-    EN_ATTENTE --> EN_COURS: affecter (a supervisor takes charge)
-    EN_COURS --> EN_ATTENTE: liberer
-    EN_COURS --> TERMINE: terminer (at least one approved deliverable)
-    TERMINE --> EN_COURS: rouvrir
-    TERMINE --> PLANIFIE: planifier (defense scheduled)
-    PLANIFIE --> SOUTENU: soutenir (defense held)
-    SOUTENU --> [*]
+    Waiting: Waiting for a supervisor
+    InProgress: In progress
+    Finished: Finished
+    Scheduled: Defense scheduled
+    Defended: Defended
+    [*] --> Waiting
+    Waiting --> InProgress: assign (a supervisor takes charge)
+    InProgress --> Waiting: release
+    InProgress --> Finished: finish (at least one approved deliverable)
+    Finished --> InProgress: reopen
+    Finished --> Scheduled: schedule (defense planned)
+    Scheduled --> Defended: defend (defense held)
+    Defended --> [*]
 ```
 
 Students can upload deliverables only while the project is waiting or in progress; the jury can grade only once the defense is scheduled.
