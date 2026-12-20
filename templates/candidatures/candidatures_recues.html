@@ -24,6 +24,13 @@
           {% endfor %}
         </select>
       </div>
+      <div class="col-md-3">
+        <label for="tri" class="form-label small text-muted">Trier par</label>
+        <select class="form-select" id="tri" name="tri">
+          <option value="pertinence" {% if tri_selected == 'pertinence' %}selected{% endif %}>Pertinence (IA)</option>
+          <option value="date" {% if tri_selected == 'date' %}selected{% endif %}>Date de réception</option>
+        </select>
+      </div>
       <div class="col-md-2 d-grid">
         <button type="submit" class="btn btn-primary">Filtrer</button>
       </div>
@@ -37,6 +44,7 @@
       <table class="table table-hover mb-0">
         <thead class="table-light">
           <tr>
+            <th class="text-center" title="Pertinence calculée par l'IA">Pertinence</th>
             <th>Étudiant</th>
             <th>Offre</th>
             <th>Reçue le</th>
@@ -48,6 +56,18 @@
         <tbody>
           {% for candidature in candidatures %}
             <tr>
+              <td class="text-center text-nowrap">
+                {% if candidature.pertinence %}
+                  <span class="badge rounded-pill text-bg-{% if candidature.pertinence.score >= 60 %}success{% elif candidature.pertinence.score >= 30 %}warning{% else %}secondary{% endif %} tabular-nums"
+                        title="Rang {{ candidature.rang }} · confiance {{ candidature.pertinence.niveau_confiance }}">
+                    {% if candidature.rang == 1 %}<i class="bi bi-trophy-fill me-1"></i>{% endif %}{{ candidature.pertinence.score }} %
+                  </span>
+                  <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" data-bs-toggle="collapse"
+                          data-bs-target="#pourquoi-{{ candidature.pk }}" title="Pourquoi ce score ?"><i class="bi bi-info-circle"></i></button>
+                {% else %}
+                  <span class="text-muted small" title="Analyse du CV en cours">…</span>
+                {% endif %}
+              </td>
               <td class="fw-semibold">
                 {{ candidature.etudiant.get_full_name|default:candidature.etudiant.username }}
                 {% if candidature.competences_cv %}
@@ -88,8 +108,19 @@
                 {% endif %}
               </td>
             </tr>
+            {% if candidature.pertinence %}
+            <tr class="collapse" id="pourquoi-{{ candidature.pk }}">
+              <td colspan="7" class="bg-light">
+                <div class="small fw-semibold mb-1"><i class="bi bi-stars text-primary me-1"></i>Pourquoi cette pertinence ?
+                  <span class="badge rounded-pill ms-2 text-bg-{% if candidature.pertinence.confiance >= 70 %}success{% elif candidature.pertinence.confiance >= 45 %}warning{% else %}secondary{% endif %}">confiance {{ candidature.pertinence.niveau_confiance }} · {{ candidature.pertinence.confiance }} %</span>
+                </div>
+                <ul class="small mb-1 ps-3">{% for p in candidature.pertinence.justification %}<li>{{ p }}</li>{% endfor %}</ul>
+                <div class="small text-muted">Une aide au tri : la décision reste la vôtre.</div>
+              </td>
+            </tr>
+            {% endif %}
             <tr class="collapse" id="lettre-{{ candidature.pk }}">
-              <td colspan="6" class="bg-light">
+              <td colspan="7" class="bg-light">
                 <strong class="small text-muted">Lettre de motivation :</strong>
                 <p class="mb-0" style="white-space: pre-line;">{{ candidature.lettre_motivation }}</p>
               </td>

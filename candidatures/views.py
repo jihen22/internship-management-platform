@@ -87,7 +87,7 @@ class CandidaturesRecuesListView(RoleRequiredMixin, ListView):
     def get_queryset(self):
         qs = (
             Candidature.objects.filter(offre__encadrant_pro=self.request.user)
-            .select_related('etudiant', 'offre')
+            .select_related('etudiant', 'etudiant__profil_etudiant', 'offre')
         )
         offre_id = self.request.GET.get('offre')
         if offre_id and offre_id.isdigit():
@@ -98,13 +98,23 @@ class CandidaturesRecuesListView(RoleRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['mes_offres'] = Offre.objects.filter(encadrant_pro=self.request.user)
         context['offre_selected'] = self.request.GET.get('offre', '')
-        # Skills the AI found in each CV (item 25).
+        # Skills the AI found in each CV (item 25) and relevance ranking (item 28).
         from ia.models import Vecteur
         candidatures = list(context['candidatures'])
         trouves = {v.cible_id: v.noms_competences for v in Vecteur.objects.filter(
             cible_type=Vecteur.Cible.CANDIDATURE, cible_id__in=[c.pk for c in candidatures])}
         for c in candidatures:
             c.competences_cv = trouves.get(c.pk, [])[:8]
+        tri = self.request.GET.get('tri', 'pertinence')
+        context['tri_selected'] = tri
+        try:
+            from ia.classement import classer
+            classees = classer(candidatures)
+            if tri == 'pertinence':
+                candidatures = classees
+        except Exception:  # the list stays usable without the AI
+            for c in candidatures:
+                c.pertinence, c.rang = None, None
         context['candidatures'] = candidatures
         return context
 

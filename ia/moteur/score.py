@@ -33,8 +33,10 @@ def compatibilite(competences_offre, competences_etudiant, vec_offre=None, vec_e
     etudiant = {_cle(c) for c in competences_etudiant if c and c.strip()}
     communes = [c for c in competences_offre if _cle(c) in etudiant]
     manquantes = [c for c in competences_offre if _cle(c) not in etudiant]
-    couverture = len(communes) / len(competences_offre) if competences_offre and etudiant else None
     semantique = proximite(vec_offre, vec_etudiant, backend) if vec_offre and vec_etudiant else None
+    # With a CV analysed, "no skill found" is a real 0 %, not a missing value.
+    couverture = (len(communes) / len(competences_offre)
+                  if competences_offre and (etudiant or semantique is not None) else None)
     if couverture is not None and semantique is not None:
         score = POIDS_COMPETENCES * couverture + (1 - POIDS_COMPETENCES) * semantique
     elif semantique is not None and not competences_offre:
