@@ -216,3 +216,16 @@ class ControleQualite(models.Model):
 
     def __str__(self):
         return f'{self.jeu} : {self.get_statut_display()} ({self.date:%d/%m/%Y})'
+
+
+class TexteLivrable(models.Model):
+    """Text extracted once from a deliverable, for the similarity check (item 30)."""
+
+    livrable = models.OneToOneField('pfe.Livrable', on_delete=models.CASCADE, related_name='texte_ia')
+    texte = models.TextField('Texte extrait', blank=True)
+    nb_mots = models.PositiveIntegerField('Mots', default=0)
+    date = models.DateTimeField('Extrait le', auto_now=True)
+
+    class Meta:
+        verbose_name = 'texte de livrable'
+        verbose_name_plural = 'textes de livrables'

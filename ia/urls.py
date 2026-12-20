@@ -15,4 +15,5 @@ urlpatterns = [
     path('donnees/<int:pk>/telecharger/', views.telecharger_jeu, name='telecharger_jeu'),
     path('versions/', views.versions, name='versions'),
     path('qualite/', views.qualite, name='qualite'),
+    path('similarite/livrable/<int:pk>/', views.similarite_livrable, name='similarite_livrable'),
 ]

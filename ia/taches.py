@@ -72,3 +72,14 @@ def exporter_donnees(nom, auteur_id=None):
 def controler_donnees():
     from .qualite import controler_jeux
     return {c.jeu: c.statut for c in controler_jeux()}
+
+
+@tache('analyser_similarite')
+def analyser_similarite(livrable_id):
+    from pfe.models import Livrable
+    from .similarite import analyser
+    livrable = Livrable.objects.filter(pk=livrable_id).first()
+    if livrable is None:
+        return {'ignore': 'livrable supprimé'}
+    r = analyser(livrable)
+    return {'livrable': livrable_id, 'score': r.score if r else None}

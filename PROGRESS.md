@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 34 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 30 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 451 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 458 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **141 j** | 168 j | **83.9 %** |
+| All items | **149 j** | 168 j | **88.7 %** |
 | Non-AI items | **110 j** | 115 j | **95.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 33 (3 j) + 34 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 141 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 30 (8 j) + 33 (3 j) + 34 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 149 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 35 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 34, 35, 36, 37, 38 |
+| DONE | 36 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 34, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 4 | 30, 31, 32, 39 |
+| NOT STARTED | 3 | 31, 32, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -82,7 +82,7 @@ PARTIAL items count for 0 j.
 | 27 | Explanation + confidence score | 4 | AI | **DONE** | Engine `ia/moteur/explication.py` (sentences a person can check + confidence 0-100 from data and model quality, levels élevée/moyenne/faible). Model `ResultatIA` (migration `ia/migrations/0003_resultatia.py`: type, subject, target, score, confidence, justification, details, model, version), `ia/resultats.py` (`enregistrer`: new row only when the score or model changes = history). Offer page « Pourquoi ce score ? » (`templates/ia/_justification.html`, reused by items 28-32), results stored when shown (`ia/score.py: journaliser`), simple score explained too. Admin page « Résultats et justifications » (`ia:resultats`, `templates/ia/resultats.html`). Tests: `ia/test_explication.py` (8 tests) | — |
 | 28 | Rank applications by relevance | 3 | AI | **DONE** | `ia/classement.py` (relevance of each application = compatibility of *its* CV + cover letter + profile skills with the offer, justification and confidence, results stored as `CLASSEMENT`, missing vectors queued). `candidatures/views.py` (`CandidaturesRecuesListView`: sort « Pertinence (IA) » by default, « Date de réception » kept), `templates/candidatures/candidatures_recues.html` (score badge, trophy on rank 1, « Pourquoi cette pertinence ? » row). `ia/moteur/score.py`: a CV without any matching skill now counts as 0 % instead of « no score ». Tests: `ia/test_classement.py` (5 tests) | — |
 | 29 | Recommend offers to the student | 4 | AI | **DONE** | Engine `ia/moteur/recommandation.py` (compatibility + explained bonuses: same field +8, new +4, deadline within 7 days +3; minimum relevance 20). `ia/recommandation.py` (open offers not applied to yet, student's field from their « filière », results stored as `RECOMMANDATION`). Screens: « Recommandées pour vous » on the student dashboard (`accounts/views.py`, `dashboards/etudiant.html`) and on top of the offers list when nothing is filtered (`offres/views.py`, `offre_list.html`), with « Pourquoi cette offre ? » (`templates/ia/_recommandations.html`). Tests: `ia/test_recommandation.py` (6 tests) | — |
-| 30 | Report similarity | 8 | AI | NOT STARTED | No code. Only advertised in `templates/home.html:311`. | Everything. |
+| 30 | Report similarity | 8 | AI | **DONE** | Engine `ia/moteur/similarite.py` (5-word shingles: share of the report found in another report; vocabulary proximity; close passages = 40-word windows overlapping ≥ 50 %, best non-overlapping ones kept; justification and confidence). Model `TexteLivrable` (migration `ia/migrations/0007_textelivrable.py`: text extracted once per deliverable). `ia/similarite.py` (corpus = latest version of the other projects' deliverables, result stored as `SIMILARITE` with sources and passages), task `analyser_similarite` queued at each upload (`ia/signaux.py`). Screens: « Similarité » column on « Livrables à valider » (`pfe/views.py`, `livrables_a_valider.html`), page `ia:similarite_livrable` (score, closest reports, passages side by side, « Relancer l'analyse »), restricted to the project's academic supervisor and the admin. Tests: `ia/test_similarite.py` (7 tests) | — |
 | 31 | Risk indicator (delay/difficulty) | 8 | AI | NOT STARTED | No code. | Everything. |
 | 32 | Detect unusual applications | 6 | AI | NOT STARTED | No code. | Everything. |
 | 33 | Log model versions | 3 | AI | **DONE** | `ia/moteur/registre.py` (parameters of each model: engine version, weights, calibration, thresholds, bonuses; fingerprint of name + version + parameters). Model `VersionModele` + `ResultatIA.version_modele` (migration `ia/migrations/0005_versionmodele_resultatia_version_modele.py`, older results linked to a rebuilt version). `ia/resultats.py`: every stored result gets its exact version, a model change keeps the old results as history. Admin page « Versions des modèles » (`ia:versions`, `templates/ia/versions.html`: parameters, number of results, average confidence, first/last use), results filterable by version. Tests: `ia/test_versions.py` (5 tests) | — |
@@ -542,6 +542,16 @@ Files changed: `ia/moteur/registre.py`, `ia/test_versions.py` (new), `ia/models.
 - 451 tests pass.
 
 Files changed: `ia/moteur/qualite.py`, `ia/qualite.py`, `ia/test_qualite.py` (new), `ia/donnees.py`, `ia/models.py`, `ia/migrations/0006_controlequalite.py`, `ia/taches.py`, `ia/views.py`, `ia/urls.py`, `ia/management/commands/ia_purger.py` (new), templates (`ia/qualite.html` new, `ia/_navigation.html`).
+
+### Item 30: report similarity and close passages (done 2026-12-20)
+
+- Each uploaded deliverable is compared, in the background, with the latest deliverables of all the other projects. The score is the share of the report's 5-word sequences found in another report.
+- « Livrables à valider » shows a coloured badge (green < 15 %, orange < 40 %, red above). Its page lists the closest reports and shows the close passages side by side with their overlap, with a justification, a confidence and the model version. The analysis can be run again at any time.
+- Only the project's academic supervisor (and the admin) can see it. The page reminds that quotes, bibliography and imposed parts can be shared: the supervisor judges.
+- Note on demo data: `seed_showcase` attaches the same PDF to every demo report, so they show 100 % between them (it shows the detection; real reports differ).
+- 458 tests pass.
+
+Files changed: `ia/moteur/similarite.py`, `ia/similarite.py`, `ia/test_similarite.py` (new), `ia/models.py`, `ia/migrations/0007_textelivrable.py`, `ia/signaux.py`, `ia/taches.py`, `ia/views.py`, `ia/urls.py`, `pfe/views.py`, templates (`ia/similarite.html` new, `pfe/livrables_a_valider.html`).
 
 ## Needs Jane
 

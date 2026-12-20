@@ -1,0 +1,64 @@
+{% extends "base_app.html" %}
+
+{% block title %}Similarité — {{ livrable.titre }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <a href="{% url 'pfe:livrables_a_valider' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Livrables à valider</a>
+    <h1 class="h3 mb-1 mt-1">Similarité du rapport</h1>
+    <p class="text-muted mb-0">{{ livrable.titre }} v{{ livrable.version }} · {{ livrable.projet.etudiant.get_full_name|default:livrable.projet.etudiant.username }} · {{ livrable.projet.sujet }}</p>
+  </div>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-repeat me-1"></i> {% if resultat %}Relancer{% else %}Lancer{% endif %} l'analyse</button>
+  </form>
+</div>
+
+{% if resultat %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100 border-{{ niveau }}-subtle"><div class="card-body text-center">
+      <div class="display-6 fw-semibold text-{{ niveau }} tabular-nums">{% if resultat.score is not None %}{{ resultat.score|floatformat:0 }} %{% else %}—{% endif %}</div>
+      <div class="small text-muted">de texte retrouvé dans un autre rapport</div>
+    </div></div>
+  </div>
+  <div class="col-md-8">
+    <div class="card h-100"><div class="card-body">
+      {% include "ia/_justification.html" with justification=resultat.justification confiance=resultat.confiance niveau=resultat.niveau_confiance %}
+      <p class="small text-muted mb-0">Indicateur d'aide à la relecture : citations, bibliographie et parties imposées peuvent être communes. C'est vous qui jugez.
+        Modèle : <code>{{ resultat.modele }}</code> {{ resultat.version }} · {{ resultat.date|date:"d/m/Y H:i" }}</p>
+    </div></div>
+  </div>
+</div>
+
+{% if sources %}
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h6 mb-3">Rapports les plus proches</h2>
+  <ul class="list-group list-group-flush small">
+    {% for s in sources %}
+    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+      <span>{% if s.livrable %}{{ s.livrable.titre }} — <span class="text-muted">{{ s.livrable.projet.sujet }} ({{ s.livrable.date_depot|date:"Y" }})</span>{% else %}Livrable supprimé{% endif %}</span>
+      <span class="text-nowrap"><span class="badge text-bg-light border tabular-nums" title="Suites de mots communes">{{ s.score }} %</span>
+        <span class="badge text-bg-light border tabular-nums" title="Proximité du vocabulaire">vocabulaire {{ s.proximite }} %</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+</div></div>
+{% endif %}
+
+<h2 class="h6 mb-3">Passages proches</h2>
+{% for p in resultat.details.passages %}
+<div class="card mb-3"><div class="card-body">
+  <div class="small text-muted mb-2">Recouvrement {{ p.recouvrement }} % · avec « {{ p.source_livrable.titre|default:"autre rapport" }} » ({{ p.source_livrable.projet.sujet|default:"" }})</div>
+  <div class="row g-3 small">
+    <div class="col-md-6"><div class="p-2 rounded bg-warning-subtle h-100"><div class="fw-semibold mb-1">Ce rapport</div>… {{ p.passage }} …</div></div>
+    <div class="col-md-6"><div class="p-2 rounded bg-body-tertiary h-100"><div class="fw-semibold mb-1">Rapport proche</div>… {{ p.passage_source }} …</div></div>
+  </div>
+</div></div>
+{% empty %}
+<div class="card"><div class="card-body small text-muted">Aucun passage proche.</div></div>
+{% endfor %}
+{% else %}
+<div class="card"><div class="card-body small text-muted">Ce livrable n'a pas encore été analysé : l'analyse se lance au dépôt, ou maintenant avec le bouton ci-dessus.</div></div>
+{% endif %}
+{% endblock %}

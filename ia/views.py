@@ -143,3 +143,41 @@ def qualite(request):
         'derniers': derniers.values(), 'historique': ControleQualite.objects.all()[:15],
         'couverture': couverture_indexation(), 'conservation': CONSERVATION_TACHES_JOURS,
     })
+
+
+def _livrable_visible(request, pk):
+    """The deliverable, if the user is its academic supervisor (or an admin)."""
+    from pfe.models import Livrable
+    if not request.user.is_authenticated:
+        raise PermissionDenied
+    livrable = get_object_or_404(Livrable.objects.select_related('projet', 'projet__etudiant'), pk=pk)
+    if request.user.role == User.Role.ADMIN:
+        return livrable
+    if request.user.role == User.Role.ENCADRANT_ACAD and livrable.projet.encadrant_acad_id == request.user.pk:
+        return livrable
+    raise PermissionDenied
+
+
+def similarite_livrable(request, pk):
+    """Similarity of a report with the other reports, close passages side by side (item 30)."""
+    from pfe.models import Livrable
+    from .similarite import analyser, niveau, resultat_de
+    livrable = _livrable_visible(request, pk)
+    if request.method == 'POST':
+        analyser(livrable)
+        messages.success(request, 'Analyse de similarité mise à jour.')
+        return redirect('ia:similarite_livrable', pk=pk)
+    resultat = resultat_de(livrable)
+    sources = []
+    if resultat:
+        projets = {l.pk: l for l in Livrable.objects.filter(
+            pk__in=[s['id'] for s in resultat.details.get('sources', [])]).select_related('projet')}
+        for s in resultat.details.get('sources', []):
+            autre = projets.get(s['id'])
+            sources.append({**s, 'livrable': autre})
+        for p in resultat.details.get('passages', []):
+            p['source_livrable'] = projets.get(p['source'])
+    return render(request, 'ia/similarite.html', {
+        'livrable': livrable, 'resultat': resultat, 'sources': sources,
+        'niveau': niveau(resultat.score if resultat else None),
+    })

@@ -22,6 +22,7 @@
             <th>Projet PFE</th>
             <th>Déposé le</th>
             <th class="text-center">Fichier</th>
+            <th class="text-center" title="Similarité avec les autres rapports (IA)">Similarité</th>
             <th class="text-end">Actions</th>
           </tr>
         </thead>
@@ -71,6 +72,17 @@
                   </a>
                 {% endif %}
               </td>
+              <td class="text-center text-nowrap">
+                <a href="{% url 'ia:similarite_livrable' livrable.pk %}" class="text-decoration-none" title="Voir les passages proches">
+                  {% if livrable.similarite and livrable.similarite.score is not None %}
+                    <span class="badge rounded-pill text-bg-{{ livrable.similarite_niveau }} tabular-nums">{{ livrable.similarite.score|floatformat:0 }} %</span>
+                  {% elif livrable.similarite %}
+                    <span class="badge rounded-pill text-bg-secondary">trop court</span>
+                  {% else %}
+                    <span class="small"><i class="bi bi-search"></i> Analyser</span>
+                  {% endif %}
+                </a>
+              </td>
               <td class="text-end text-nowrap">
                 <form method="post" action="{% url 'pfe:valider_livrable' livrable.pk %}" class="d-inline">
                   {% csrf_token %}
@@ -88,7 +100,7 @@
 
             {# Expandable correction form row #}
             <tr class="collapse" id="corriger-{{ livrable.pk }}">
-              <td colspan="6" class="bg-light p-3">
+              <td colspan="7" class="bg-light p-3">
                 <form method="post" action="{% url 'pfe:corriger_livrable' livrable.pk %}">
                   {% csrf_token %}
                   <div class="mb-2">

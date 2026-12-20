@@ -281,6 +281,18 @@ def livrables_a_valider(request):
         .select_related('projet', 'projet__etudiant', 'projet__offre', 'version_precedente')
         .order_by('-date_depot')
     )
+    try:  # similarity with the other reports (item 30); annotates the cached rows
+        from ia.models import ResultatIA
+        from ia.similarite import niveau
+        resultats = {}
+        for r in ResultatIA.objects.filter(type=ResultatIA.Type.SIMILARITE, sujet_type='LIVRABLE',
+                                           sujet_id__in=[l.pk for l in livrables]).order_by('date'):
+            resultats[r.sujet_id] = r
+        for l in livrables:
+            l.similarite = resultats.get(l.pk)
+            l.similarite_niveau = niveau(l.similarite.score if l.similarite else None)
+    except Exception:
+        pass
     return render(request, 'pfe/livrables_a_valider.html', {'livrables': livrables})
 
 
