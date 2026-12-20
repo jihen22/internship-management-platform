@@ -58,3 +58,11 @@ def indexer_etudiant(user_id):
 def indexer_tout():
     from .indexation import indexer_tout as tout
     return tout()
+
+
+@tache('exporter_donnees')
+def exporter_donnees(nom, auteur_id=None):
+    from accounts.models import User
+    from .donnees import exporter
+    jeu = exporter(nom, User.objects.filter(pk=auteur_id).first() if auteur_id else None)
+    return {'jeu': jeu.pk, 'nom': nom, 'lignes': jeu.nb_lignes}

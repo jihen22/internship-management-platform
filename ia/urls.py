@@ -11,4 +11,6 @@ urlpatterns = [
     path('taches/<int:pk>/', views.etat_tache, name='etat_tache'),
     path('competences/ajouter/', views.ajouter_competences, name='ajouter_competences'),
     path('resultats/', views.resultats, name='resultats'),
+    path('donnees/', views.donnees, name='donnees'),
+    path('donnees/<int:pk>/telecharger/', views.telecharger_jeu, name='telecharger_jeu'),
 ]

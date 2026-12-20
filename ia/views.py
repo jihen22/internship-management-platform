@@ -86,3 +86,30 @@ def resultats(request):
     return render(request, 'ia/resultats.html', {
         'page': page, 'types': ResultatIA.Type.choices, 'type_selected': type_,
     })
+
+
+@role_required(User.Role.ADMIN)
+def donnees(request):
+    """Anonymised datasets: preview, export, download (item 9)."""
+    from .donnees import JEUX
+    from .models import JeuDeDonnees
+    if request.method == 'POST':
+        nom = request.POST.get('jeu')
+        if nom in JEUX:
+            file.soumettre('exporter_donnees', {'nom': nom, 'auteur_id': request.user.pk})
+            messages.success(request, f'Export « {nom} » demandé au service IA.')
+        return redirect('ia:donnees')
+    apercus = {}
+    for nom, fonction in JEUX.items():
+        lignes = fonction()
+        apercus[nom] = {'total': len(lignes), 'colonnes': list(lignes[0].keys()) if lignes else [],
+                        'lignes': [list(l.values()) for l in lignes[:5]]}
+    return render(request, 'ia/donnees.html', {'apercus': apercus, 'jeux': JeuDeDonnees.objects.all()[:20]})
+
+
+@role_required(User.Role.ADMIN)
+def telecharger_jeu(request, pk):
+    from django.http import FileResponse
+    from .models import JeuDeDonnees
+    jeu = get_object_or_404(JeuDeDonnees, pk=pk)
+    return FileResponse(jeu.fichier.open('rb'), as_attachment=True, filename=jeu.fichier.name.split('/')[-1])

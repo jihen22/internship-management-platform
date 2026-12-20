@@ -1,12 +1,12 @@
 # Progress: backlog status
 
-Audit date: 2026-11-28. Last update: item 29 done (2026-12-20).
+Audit date: 2026-11-28. Last update: item 9 done (2026-12-20).
 Rules: CLAUDE.md and BACKLOG.md as of this date (items 1–39, 168 jours-homme, SQLite, no Docker).
 Method: I read the code only and changed nothing.
 
 ## Tests
 
-`python manage.py test` → **Ran 429 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
+`python manage.py test` → **Ran 437 tests, OK** (0 failures, 0 errors), full run on 2026-12-20.
 
 | App | Tests |
 |---|---|
@@ -34,19 +34,19 @@ For criterion 5, a test only counts when it checks the item's main behaviour. A 
 
 | | Done | Total | % |
 |---|---|---|---|
-| All items | **131 j** | 168 j | **78.0 %** |
+| All items | **134 j** | 168 j | **79.8 %** |
 | Non-AI items | **110 j** | 115 j | **95.7 %** |
 
-DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 131 j.
+DONE items: 1 (5 j) + 2 (2 j) + 3 (3 j) + 4 (2 j) + 5 (3 j) + 6 (4 j) + 7 (4 j) + 8 (2 j) + 9 (3 j) + 10 (6 j) + 11 (4 j) + 12 (4 j) + 13 (3 j) + 14 (6 j) + 15 (3 j) + 16 (2 j) + 17 (5 j) + 18 (2 j) + 19 (6 j) + 20 (5 j) + 21 (5 j) + 22 (2 j) + 23 (3 j) + 24 (5 j) + 25 (5 j) + 26 (8 j) + 27 (4 j) + 28 (3 j) + 29 (4 j) + 35 (6 j) + 36 (6 j) + 37 (5 j) + 38 (4 j) = 134 j.
 PARTIAL items count for 0 j.
 
 ## Summary
 
 | Status | Count | Items |
 |---|---|---|
-| DONE | 32 | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 35, 36, 37, 38 |
+| DONE | 33 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 35, 36, 37, 38 |
 | PARTIAL | 0 | — |
-| NOT STARTED | 7 | 9, 30, 31, 32, 33, 34, 39 |
+| NOT STARTED | 6 | 30, 31, 32, 33, 34, 39 |
 | **Total** | **39** | |
 
 ## Detail per item
@@ -61,7 +61,7 @@ PARTIAL items count for 0 j.
 | 6 | Apply with CV + cover letter | 4 | Web | **DONE** | `candidatures/models.py` (CV, letter, unique student+offer), `candidatures/migrations/0001_initial.py`, `candidatures/views.py:32-69`, `templates/candidatures/candidature_form.html`, tests `candidatures/tests.py:58-100` | — |
 | 7 | Track my application + notifications | 4 | Web | **DONE** | `candidatures/views.py:20-29, 98-125`, `templates/candidatures/mes_candidatures.html`, `notifications/models.py`, `notifications/services.py`, `notifications/views.py`, `notifications/context_processors.py`, tests `notifications/tests.py:38-130` | In-app notifications only, no email (not required). |
 | 8 | Company supervisor sees applications received | 2 | Web | **DONE** | `candidatures/views.py:76-125` (list, filter by offer, accept/refuse), `templates/candidatures/candidatures_recues.html`, tests `candidatures/tests.py:76-81`, `notifications/tests.py:71-90` | — |
-| 9 | Anonymised data collection for AI | 3 | AI | NOT STARTED | No `ia` app in `INSTALLED_APPS` (`crud/settings.py:28-42`). | Everything. |
+| 9 | Anonymised data collection for AI | 3 | AI | **DONE** | `ia/donnees.py` (datasets `candidatures` and `projets`; HMAC-SHA256 pseudonyms keyed by the secret key; no name, e-mail, phone, free text or file; dates as months or durations; grades rounded to the half point; `caracteristiques_projet` shared with the risk model; CSV and pandas DataFrame), model `JeuDeDonnees` (migration `ia/migrations/0004_jeudedonnees.py`, files stored outside MEDIA_ROOT in `ia_donnees/`, SHA-256 fingerprint), task `exporter_donnees`, command `manage.py ia_exporter_donnees`, admin page « Données anonymisées » (`ia:donnees`: preview of both datasets, export through the queue, download by the admin only; `templates/ia/donnees.html`). Tests: `ia/test_donnees.py` (8 tests) | — |
 | 10 | Academic supervisor assigns a PFE (+ suggestion by field/workload) | 6 | Mixed | **DONE** | Project field: `ProjetPFE.domaine` (`pfe/models.py:45-51`, migrations `pfe/migrations/0004_projetpfe_domaine.py` + `0005_domaine_depuis_offre.py`), required when a student declares a project (`pfe/forms.py`), copied from the offer for an accepted application (`pfe/views.py:96`). Suggestion: `pfe/suggestion.py` (`suggerer_encadrants`: same field + free places, score /100 with reasons; `raison_refus`; **empty AI hook `ajuster_par_ia`**). Rules: field + capacity enforced in the `affecter` guard (`pfe/workflow.py:37`) and in the creation form (`ProjetEncadrantForm.clean`, offers limited to the supervisor's field). Screen: `pfe/views.py:220-254`, `templates/pfe/affectations.html` (field, suggested supervisors with scores and reasons, « Suggéré pour vous » first, locked button with reason, capacity / missing-field alerts). Tests: `pfe/test_suggestion.py` (19 tests) | AI part (re-ranking, explanations) waits for the `ia` app: items 24–27 plug into `ajuster_par_ia`. |
 | 11 | Discussion space between student and supervisor | 4 | Web | **DONE** | Models: `MessageSuivi` (project, author, text, optional attachment ≤ 10 MB, date) and `LectureSuivi` (last read per person) in `pfe/models.py`, migration `pfe/migrations/0007_espace_de_suivi.py`. Rules: `pfe/suivi.py` (participants = the student and their academic supervisor; unread counts in one query). Page: `pfe/views.py` (`espace_suivi`: conversation + send, the other participant notified, opening marks as read), URL `pfe:suivi`, `templates/pfe/suivi.html`; buttons with unread counts on « Mon PFE » and per student in « Mes étudiants ». Tests: `pfe/test_suivi.py` (10 tests) | — (since item 15 the company supervisor of the offer takes part too). |
 | 12 | Upload deliverables with version history | 4 | Web | **DONE** | Model: `Livrable.version` + `version_precedente` (one-to-one chain), status « Remplacé avant relecture », `dernieres_versions()`, `regrouper_versions()` (`pfe/models.py:124-210`, migration `pfe/migrations/0006_versions_livrables.py`). New version: `pfe/views.py:162` (`nouvelle_version`, student only, latest version only, uploads open, supervisor notified), URL `pfe:nouvelle_version`, `NouvelleVersionForm`. Review limited to the latest version waiting for review (`pfe/views.py:23`). Screens: versions + history on `templates/pfe/mon_pfe.html`, `deposer_livrable.html` (current version + feedback), previous version shown in `livrables_a_valider.html`. Tests: `pfe/test_versions.py` (16 tests) | — |
@@ -513,6 +513,16 @@ Files changed: `ia/classement.py`, `ia/test_classement.py` (new), `ia/moteur/sco
 - 429 tests pass.
 
 Files changed: `ia/moteur/recommandation.py`, `ia/recommandation.py`, `ia/test_recommandation.py` (new), `ia/outils_tests.py`, `accounts/views.py`, `offres/views.py`, templates (`ia/_recommandations.html` new; `accounts/dashboards/etudiant.html`, `offres/offre_list.html`).
+
+### Item 9: anonymised data of the process for the AI (done 2026-12-20)
+
+- Two structured datasets feed the models: one row per application (field, type, level, number of skills in the profile/CV/offer, relevance score, month, days after publication, status) and one row per PFE project (status, deliverables, corrections, days since the last upload, days in the current status, internship and defense grades).
+- Anonymised by design: people, offers and projects become pseudonyms (keyed hash, stable but not reversible without the server key), no name, e-mail, phone, title, free text or file, dates reduced to the month, grades rounded to the half point. A test checks that none of these leaks into the CSV.
+- « Données anonymisées » page (admin): preview of the first rows, CSV export through the AI queue, history of exports with their SHA-256 fingerprint, download for the admin only. The files are kept outside the uploaded-files folder.
+- `python manage.py ia_exporter_donnees` exports from the command line.
+- 437 tests pass.
+
+Files changed: `ia/donnees.py`, `ia/test_donnees.py` (new), `ia/models.py`, `ia/migrations/0004_jeudedonnees.py`, `ia/taches.py`, `ia/views.py`, `ia/urls.py`, `ia/management/commands/ia_exporter_donnees.py` (new), templates (`ia/donnees.html` new, `ia/_navigation.html`), `.gitignore`.
 
 ## Needs Jane
 

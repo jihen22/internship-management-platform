@@ -1,6 +1,9 @@
 """Storage of the AI service: the task queue (item 24)."""
 
+import os
+
 from django.conf import settings
+from django.core.files.storage import FileSystemStorage
 from django.db import models
 
 
@@ -123,3 +126,41 @@ class ResultatIA(models.Model):
     def niveau_confiance(self):
         from .moteur.explication import niveau
         return niveau(self.confiance)
+
+
+class _StockageDonnees(FileSystemStorage):
+    """Folder of the datasets, read from the settings at each use."""
+
+    @property
+    def base_location(self):
+        return str(getattr(settings, 'PFE_IA_DONNEES_DIR', settings.BASE_DIR / 'ia_donnees'))
+
+    @property
+    def location(self):
+        return os.path.abspath(self.base_location)
+
+
+def _stockage_donnees():
+    """Datasets live outside MEDIA_ROOT: only the admin download view serves them."""
+    return _StockageDonnees()
+
+
+class JeuDeDonnees(models.Model):
+    """An anonymised dataset exported for the AI models (item 9)."""
+
+    nom = models.CharField('Jeu de données', max_length=30)
+    fichier = models.FileField('Fichier CSV', storage=_stockage_donnees, upload_to='jeux/')
+    nb_lignes = models.PositiveIntegerField('Lignes', default=0)
+    colonnes = models.JSONField('Colonnes', default=list)
+    empreinte = models.CharField('Empreinte SHA-256', max_length=64)
+    auteur = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                               related_name='+')
+    date = models.DateTimeField('Exporté le', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-date']
+        verbose_name = 'jeu de données IA'
+        verbose_name_plural = 'jeux de données IA'
+
+    def __str__(self):
+        return f'{self.nom} ({self.nb_lignes} lignes, {self.date:%d/%m/%Y})'
