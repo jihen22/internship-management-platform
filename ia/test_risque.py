@@ -1,5 +1,7 @@
 """Item 31: risk of delay or difficulty, with its factors, for the academic supervisor."""
 
+import importlib.util
+import unittest
 from datetime import timedelta
 
 from django.core.files.base import ContentFile
@@ -41,6 +43,7 @@ class MoteurRisqueTests(TestCase):
     def test_projet_inactif_sans_risque(self):
         self.assertEqual(moteur.evaluer(f(statut='SOUTENU', nb_a_corriger=3))['score'], 0)
 
+    @unittest.skipUnless(importlib.util.find_spec('sklearn'), 'scikit-learn non installé')
     def test_modele_appris_si_assez_de_donnees(self):
         lignes = []
         for i in range(30):
@@ -92,6 +95,7 @@ class RisquePagesTests(MediaTemporaireMixin, TestCase):
 
 
 class ModeleFichierTests(MediaTemporaireMixin, TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('sklearn'), 'scikit-learn non installé')
     def test_entrainement_partage_par_fichier(self):
         import tempfile
         from unittest import mock

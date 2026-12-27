@@ -16,6 +16,14 @@
   </div>
 {% endif %}
 
+{% if nb_anomalies %}
+  <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-diamond"></i>
+    <span><strong>{{ nb_anomalies }}</strong> candidature{{ nb_anomalies|pluralize }} inhabituelle{{ nb_anomalies|pluralize }} à vérifier.</span>
+    <a href="{% url 'ia:anomalies' %}" class="btn btn-sm btn-warning ms-auto">Vérifier</a>
+  </div>
+{% endif %}
+
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3">
     {% include "partials/_stat_card.html" with label="Offres en validation" value=offres_en_validation icon="patch-check" color="warning" %}
@@ -56,6 +64,18 @@
       <h5 class="card-title mt-2">Planning des soutenances</h5>
       <p class="card-text text-muted">Planifier les soutenances par créneau, salle et jury.</p>
       <a href="{% url 'soutenances:planning' %}" class="btn btn-info btn-sm">Ouvrir</a>
+    </div></div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card card-hover h-100"><div class="card-body">
+      <div class="dashboard-icon text-warning"><i class="bi bi-cpu"></i></div>
+      <h5 class="card-title mt-2">Service IA &amp; Anomalies</h5>
+      <p class="card-text text-muted">Superviser la file de tâches IA et vérifier les candidatures inhabituelles.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'ia:service' %}" class="btn btn-outline-secondary btn-sm">Service IA</a>
+        <a href="{% url 'ia:anomalies' %}" class="btn btn-warning btn-sm">Candidatures à vérifier</a>
+      </div>
     </div></div>
   </div>
 

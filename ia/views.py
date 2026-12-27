@@ -193,7 +193,11 @@ def anomalies(request):
             file.soumettre('detecter_anomalies', demandeur=request.user, cle='detecter_anomalies')
             messages.success(request, 'Analyse des candidatures demandée au service IA.')
             return redirect('ia:anomalies')
-        alerte = get_object_or_404(AlerteAnomalie, pk=request.POST.get('alerte'))
+        alerte_id = request.POST.get('alerte', '')
+        if not str(alerte_id).isdigit():
+            messages.error(request, 'Alerte introuvable.')
+            return redirect('ia:anomalies')
+        alerte = get_object_or_404(AlerteAnomalie, pk=int(alerte_id))
         statut = request.POST.get('statut')
         if statut in (AlerteAnomalie.Statut.FAUSSE_ALERTE, AlerteAnomalie.Statut.CONFIRMEE,
                       AlerteAnomalie.Statut.A_VERIFIER):
@@ -210,7 +214,17 @@ def anomalies(request):
     if filtre in AlerteAnomalie.Statut.values:
         alertes = alertes.filter(statut=filtre)
     compte = dict(AlerteAnomalie.objects.values_list('statut').annotate(n=Count('id')))
+    analyse_en_cours = TacheIA.objects.filter(
+        type='detecter_anomalies',
+        statut__in=[TacheIA.Statut.EN_ATTENTE, TacheIA.Statut.EN_COURS],
+    ).exists()
+    derniere_analyse = TacheIA.objects.filter(
+        type='detecter_anomalies',
+        statut=TacheIA.Statut.TERMINEE,
+    ).first()
     return render(request, 'ia/anomalies.html', {
         'alertes': alertes, 'filtre': filtre,
         'statuts': [(s, l, compte.get(s, 0)) for s, l in AlerteAnomalie.Statut.choices],
+        'analyse_en_cours': analyse_en_cours,
+        'derniere_analyse': derniere_analyse,
     })

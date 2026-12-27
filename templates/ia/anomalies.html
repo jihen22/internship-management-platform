@@ -16,6 +16,17 @@
 
 {% include "ia/_navigation.html" with actif="anomalies" %}
 
+{% if analyse_en_cours %}
+<div class="alert alert-info small d-flex align-items-center gap-2 mb-3" role="alert">
+  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+  <span>Une analyse des candidatures est en cours en arrière-plan. Actualisez la page dans quelques instants.</span>
+</div>
+{% elif derniere_analyse and derniere_analyse.resultat %}
+<p class="small text-muted mb-3">
+  Dernière analyse le {{ derniere_analyse.date_fin|date:"d/m/Y à H:i" }} : {{ derniere_analyse.resultat.analysees|default:0 }} candidature(s) analysée(s), {{ derniere_analyse.resultat.nouvelles_alertes|default:0 }} nouvelle(s) alerte(s).
+</p>
+{% endif %}
+
 <ul class="nav nav-tabs mb-3">
   {% for code, libelle, n in statuts %}
   <li class="nav-item"><a class="nav-link {% if filtre == code %}active{% endif %}" href="?statut={{ code }}">{{ libelle }} <span class="badge rounded-pill text-bg-{% if code == 'A_VERIFIER' and n %}danger{% else %}light border{% endif %}">{{ n }}</span></a></li>
@@ -31,7 +42,13 @@
       <span class="text-muted small">→ {{ a.candidature.offre.titre }}{% if a.candidature.offre.entreprise %} · {{ a.candidature.offre.entreprise }}{% endif %} · {{ a.candidature.date_candidature|date:"d/m/Y H:i" }}</span>
       {% if a.candidature.cv %}<a class="small ms-auto" href="{{ a.candidature.cv.url }}" target="_blank"><i class="bi bi-file-earmark"></i> CV</a>{% endif %}
     </div>
-    <ul class="small mb-3 ps-3">{% for r in a.raisons %}<li>{{ r }}</li>{% endfor %}</ul>
+    <ul class="small mb-2 ps-3">{% for r in a.raisons %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% if a.candidature.lettre_motivation %}
+    <details class="small mb-3">
+      <summary class="text-muted">Voir la lettre de motivation</summary>
+      <div class="border rounded p-2 mt-1 bg-body-tertiary" style="white-space: pre-line;">{{ a.candidature.lettre_motivation }}</div>
+    </details>
+    {% endif %}
     {% if a.statut == 'A_VERIFIER' %}
     <form method="post" class="row g-2 align-items-center">{% csrf_token %}
       <input type="hidden" name="alerte" value="{{ a.pk }}">
@@ -42,7 +59,7 @@
       </div>
     </form>
     {% else %}
-    <div class="small text-muted">{{ a.get_statut_display }} par {{ a.verifie_par.get_full_name|default:a.verifie_par.username }} le {{ a.date_verification|date:"d/m/Y H:i" }}{% if a.commentaire %} — « {{ a.commentaire }} »{% endif %}
+    <div class="small text-muted">{{ a.get_statut_display }}{% if a.verifie_par %} par {{ a.verifie_par.get_full_name|default:a.verifie_par.username }}{% endif %}{% if a.date_verification %} le {{ a.date_verification|date:"d/m/Y H:i" }}{% endif %}{% if a.commentaire %} — « {{ a.commentaire }} »{% endif %}
       <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="alerte" value="{{ a.pk }}"><button name="statut" value="A_VERIFIER" class="btn btn-link btn-sm p-0 ms-2">Rouvrir</button></form>
     </div>
     {% endif %}

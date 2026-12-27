@@ -58,7 +58,11 @@ def detecter():
                  for r in resultats if r['alerte'] and r['id'] not in deja]
     AlerteAnomalie.objects.bulk_create(nouvelles)
     source = resultats[0]['source'] if resultats else 'regles'
-    enregistrer_lot(ResultatIA.Type.ANOMALIE, source, 'regles-1.0', [
+    version = 'regles-1.0'
+    if source == 'regles+isolation-forest':
+        import sklearn
+        version = f'regles+sklearn-{sklearn.__version__}'
+    enregistrer_lot(ResultatIA.Type.ANOMALIE, source, version, [
         {'sujet_type': 'CANDIDATURE', 'sujet_id': r['id'], 'score': r['score'], 'confiance': r['confiance'],
          'justification': r['raisons'] or ['Aucun signal inhabituel.']} for r in resultats])
     if nouvelles:

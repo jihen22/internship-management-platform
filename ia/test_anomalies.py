@@ -1,6 +1,9 @@
 """Item 32: unusual applications detected and the admin alerted for verification."""
 
-from django.test import TestCase
+import importlib.util
+import unittest
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import User
@@ -8,7 +11,7 @@ from notifications.models import Notification
 
 from . import file
 from .anomalies import detecter
-from .models import AlerteAnomalie, ResultatIA
+from .models import AlerteAnomalie, ResultatIA, TacheIA
 from .moteur import anomalies as moteur
 from .outils_tests import MediaTemporaireMixin, candidature, encadrant_pro, etudiant, offre
 
@@ -34,6 +37,7 @@ class MoteurTests(TestCase):
         self.assertEqual(r['score'], 90)
         self.assertIn('CV identique à celui de 2 autre(s) étudiant(s).', r['raisons'])
 
+    @unittest.skipUnless(importlib.util.find_spec('sklearn'), 'scikit-learn non installé')
     def test_isolation_forest_si_assez_de_donnees(self):
         lignes = [self.ligne(i) for i in range(40)] + [self.ligne(99, nb_total=40, nb_24h=4, cv_caracteres=9000)]
         res = moteur.detecter(lignes)
@@ -81,6 +85,28 @@ class PlateformeTests(MediaTemporaireMixin, TestCase):
                          ('FAUSSE_ALERTE', self.admin, 'Binôme autorisé'))
         rep = self.client.get(reverse('ia:anomalies') + '?statut=FAUSSE_ALERTE')
         self.assertContains(rep, 'Binôme autorisé')
+        self.assertContains(rep, LETTRE[:40])
+
+        # Reopen resets verification metadata.
+        self.client.post(reverse('ia:anomalies'), {'alerte': alerte.pk, 'statut': 'A_VERIFIER'})
+        alerte.refresh_from_db()
+        self.assertEqual(alerte.statut, 'A_VERIFIER')
+        self.assertIsNone(alerte.verifie_par)
+        self.assertIsNone(alerte.date_verification)
+
+    def test_post_alerte_invalide_ne_plante_pas(self):
+        self.client.force_login(self.admin)
+        rep = self.client.post(reverse('ia:anomalies'), {'alerte': '', 'statut': 'FAUSSE_ALERTE'})
+        self.assertEqual(rep.status_code, 302)
+
+    def test_bouton_analyser_soumet_tache_et_affiche_etat(self):
+        self.client.force_login(self.admin)
+        with override_settings(PFE_IA_MODE='worker'):
+            rep = self.client.post(reverse('ia:anomalies'), {'action': 'analyser'})
+        self.assertEqual(rep.status_code, 302)
+        self.assertTrue(TacheIA.objects.filter(type='detecter_anomalies', statut=TacheIA.Statut.EN_ATTENTE).exists())
+        page = self.client.get(reverse('ia:anomalies'))
+        self.assertContains(page, 'analyse des candidatures est en cours')
 
     def test_reserve_admin(self):
         self.client.force_login(self.normale.etudiant)

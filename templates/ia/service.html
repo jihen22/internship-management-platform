@@ -61,6 +61,12 @@
               <td>
                 <span class="badge text-bg-{% if t.statut == 'TERMINEE' %}success{% elif t.statut == 'ECHEC' %}danger{% elif t.statut == 'EN_COURS' %}info{% else %}secondary{% endif %}"
                       {% if t.erreur %}title="{{ t.erreur|truncatechars:200 }}"{% endif %}>{{ t.get_statut_display }}</span>
+                {% if t.erreur %}
+                <details class="mt-1">
+                  <summary class="small text-danger">Détail de l'erreur</summary>
+                  <pre class="small text-danger mb-0 mt-1" style="white-space: pre-wrap;">{{ t.erreur|truncatechars:400 }}</pre>
+                </details>
+                {% endif %}
               </td>
               <td class="tabular-nums small">{% if t.duree_ms is not None %}{{ t.duree_ms }} ms{% else %}—{% endif %}</td>
               <td class="small text-muted">{{ t.date_creation|date:"d/m H:i:s" }}</td>

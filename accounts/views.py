@@ -153,12 +153,14 @@ def dashboard_encadrant_acad(request):
 
 @role_required(User.Role.ADMIN)
 def dashboard_admin(request):
+    from ia.models import AlerteAnomalie
     context = {
         'offres_en_validation': Offre.objects.filter(status=Offre.Status.EN_VALIDATION).count(),
         'offres_publiees': Offre.objects.filter(status=Offre.Status.PUBLIEE).count(),
         'candidatures_total': Candidature.objects.count(),
         'utilisateurs_total': User.objects.count(),
         'nb_conflits': len(detecter_conflits()),
+        'nb_anomalies': AlerteAnomalie.objects.filter(statut=AlerteAnomalie.Statut.A_VERIFIER).count(),
     }
     return render(request, 'accounts/dashboards/admin.html', context)
 
